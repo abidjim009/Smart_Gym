@@ -46,6 +46,46 @@ function showToast(message) {
 }
 
 // ============================================================================
+// CLICK-TO-PLAY YOUTUBE VIDEO HELPER
+// ============================================================================
+window.playExerciseVideo = (containerId, youtubeId, title = 'Exercise Tutorial') => {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  box.innerHTML = `
+    <iframe
+      class="w-full h-full"
+      src="https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}?autoplay=1&rel=0"
+      title="${escapeHtml(title)}"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+    ></iframe>
+  `;
+};
+
+function renderVideoPreviewCard(containerId, youtubeId, title, compact = false) {
+  const safeTitleAttr = escapeHtml(title).replaceAll('&#039;', '');
+  return `
+    <div id="${containerId}" class="relative aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 ${compact ? '' : 'mb-2'} group">
+      <img
+        src="https://i.ytimg.com/vi/${encodeURIComponent(youtubeId)}/hqdefault.jpg"
+        alt="${escapeHtml(title)}"
+        class="w-full h-full object-cover opacity-80 group-hover:opacity-95 transition"
+      />
+      <button
+        type="button"
+        onclick="playExerciseVideo('${containerId}', '${encodeURIComponent(youtubeId)}', '${safeTitleAttr}')"
+        class="absolute inset-0 flex flex-col items-center justify-center bg-black/35 hover:bg-black/20 transition"
+      >
+        <span class="${compact ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-2 text-xs'} rounded-xl bg-emerald-500 text-slate-950 font-bold shadow-lg">
+          ▶ Play Video Tutorial
+        </span>
+      </button>
+    </div>
+  `;
+}
+
+// ============================================================================
 // INITIALIZATION
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -526,7 +566,7 @@ window.loadFitWithAIDayIntoToday = () => {
   activeWorkout = {
     id: Date.now(),
     startedAt: new Date().toISOString(),
-    title: `fitwithAI: ${splitDay.dayTitle}`,
+    title: `FitWithAI: ${splitDay.dayTitle}`,
     items: splitDay.exercises.map((ex) =>
       buildActiveItem({
         exerciseId: EXERCISES.find((e) => e.slug === ex.slug)?.id || 1,
@@ -539,7 +579,7 @@ window.loadFitWithAIDayIntoToday = () => {
     loggedSets: []
   };
   renderToday();
-  showToast(`Loaded "${splitDay.dayTitle}" from fitwithAI!`);
+  showToast(`Loaded "${splitDay.dayTitle}" into Today!`);
 };
 
 window.launchQuickCameraTest = () => {
@@ -759,7 +799,7 @@ function renderActiveWorkout(riskBanner) {
 
   $('today-content').innerHTML = `
     ${riskBanner}
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div><span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">Active Session</span><h2 class="text-2xl font-extrabold mt-0.5">${escapeHtml(activeWorkout.title)}</h2></div>
@@ -780,7 +820,7 @@ function renderActiveWorkout(riskBanner) {
           const demoOpen = expandedDemoIds.has(item.exerciseId);
           return `<div class="p-4 sm:p-5 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-3">
             <div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-extrabold text-lg">${escapeHtml(item.name)}</h3><p class="text-xs text-slate-400">Target: ${item.targetSets} × ${item.targetReps}${item.isStatic ? 's (Static)' : ' reps'} • Logged: <strong class="text-emerald-400">${item.setsCompleted} sets</strong></p></div><div class="flex gap-2">${ex ? `<button onclick="toggleInlineDemo(${item.exerciseId})" class="min-h-[36px] px-3 rounded-xl bg-slate-900 text-sky-300 border border-slate-700 text-xs">${demoOpen ? 'Hide Guide' : '▶ Demo & Steps'}</button>` : ''}<button onclick="swapExercise(${idx})" class="min-h-[36px] px-3 rounded-xl bg-slate-900 border border-slate-600 text-xs">Swap</button></div></div>
-            ${demoOpen && ex ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 grid md:grid-cols-2 gap-3"><div class="aspect-video rounded-lg overflow-hidden"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${ex.youtubeId}?rel=0" title="${escapeHtml(ex.name)}" loading="lazy" allowfullscreen></iframe></div><div><p class="font-bold text-emerald-400 text-xs mb-1">Form Steps:</p><ol class="list-decimal pl-4 text-xs text-slate-300 space-y-1">${ex.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div></div>` : ''}
+            ${demoOpen && ex ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 grid md:grid-cols-2 gap-3">${renderVideoPreviewCard(`active-vid-${item.exerciseId}`, ex.youtubeId, ex.name, true)}<div><p class="font-bold text-emerald-400 text-xs mb-1">Form Steps:</p><ol class="list-decimal pl-4 text-xs text-slate-300 space-y-1">${ex.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div></div>` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><div class="flex justify-between text-[10px] uppercase text-slate-400 mb-1"><span>1. Sets Done</span><button onclick="resetExerciseSets(${idx})" class="px-1.5 rounded bg-slate-800 border border-slate-700 font-bold">↺ 0</button></div><div class="flex justify-between"><strong class="text-xl text-emerald-400">${item.setsCompleted}</strong><span class="text-[11px] text-slate-500">of ${item.targetSets} sets</span></div></div>
               <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><div class="flex justify-between text-[10px] uppercase text-slate-400 mb-1"><span>${item.isStatic ? '2. Static (Sec)' : '2. Reps'}</span><button onclick="toggleExerciseStatic(${idx})" class="px-1.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[9px]">${item.isStatic ? 'Switch Reps' : 'Switch Static'}</button></div><input type="number" min="1" value="${item.targetReps}" onchange="updateExerciseReps(${idx},this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold"></div>
@@ -884,23 +924,23 @@ function renderToday() {
   const waterPct = Math.min(100, Math.round(((habits.waterMl || 0) / (habits.waterGoal || 2500)) * 100));
   const latestScore = liveSessions[0]?.score ?? null;
   const limitations = store.state.limitations?.length
-    ? store.state.limitations.map((l) => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-600/40">🛡 ${escapeHtml(l.replace('_', ' '))}</span>`).join('')
-    : '<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-600/40">✓ Full Joint Mobility</span>';
+    ? store.state.limitations.map((l) => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-600/40">${escapeHtml(l.replace('_', ' '))} protected</span>`).join('')
+    : '<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-600/40">Full Joint Mobility</span>';
 
   container.innerHTML = `
     <div class="space-y-5">
       ${store.state.screening.riskFlagged ? '<div class="p-3.5 rounded-2xl bg-amber-950/80 border border-amber-500 text-amber-200 text-sm"><strong>Health Screening Notice:</strong> Check with your doctor before starting.</div>' : ''}
 
-      <div class="rounded-3xl bg-gradient-to-br from-slate-900 to-emerald-950/50 border border-slate-800 p-5 sm:p-6 shadow-2xl">
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
         <div class="flex flex-wrap justify-between gap-3">
-          <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-400">${getGreeting()}, ${escapeHtml(stats.name)}</p><h1 class="text-2xl sm:text-3xl font-black mt-1">Goal: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-sky-400">${escapeHtml(stats.goalTitle)}</span></h1><div class="flex flex-wrap gap-2 mt-3">${limitations}<span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">🏋️ ${escapeHtml(stats.equipment)}</span></div></div>
+          <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-400">${getGreeting()}, ${escapeHtml(stats.name)}</p><h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Goal: <span class="text-emerald-400">${escapeHtml(stats.goalTitle)}</span></h1><div class="flex flex-wrap gap-2 mt-3">${limitations}<span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 capitalize">${escapeHtml(stats.equipment)}</span></div></div>
           <button type="button" onclick="switchTab('profile')" class="min-h-[38px] px-3.5 rounded-xl bg-slate-800 text-xs font-semibold border border-slate-700">Edit Goal &amp; Metrics</button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-800">
-          <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800"><span class="text-[11px] text-slate-400 block">Body Mass Index</span><strong class="text-xl">${stats.bmi}</strong> <span class="text-xs text-emerald-400">${stats.bmiLabel}</span><p class="text-[10px] text-slate-500">${stats.heightCm} cm • ${stats.weightKg} kg • ${stats.age}y</p></div>
-          <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800"><span class="text-[11px] text-slate-400 block">Daily Energy Burn</span><strong class="text-xl text-sky-400">${stats.dailyKcal.toLocaleString()}</strong> <span class="text-xs text-slate-400">kcal</span></div>
-          <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800"><span class="text-[11px] text-slate-400 block">Weekly Target</span><strong class="text-xl">${Math.min(logs.length, stats.daysPerWeek)} / ${stats.daysPerWeek}</strong><p class="text-[10px] text-slate-500">${stats.minutesPerSession} min/session</p></div>
-          <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800"><span class="text-[11px] text-slate-400 block">AI Form Score</span><strong class="text-xl text-amber-300">${latestScore !== null ? latestScore + '%' : 'Ready'}</strong><p class="text-[10px] text-slate-500">${liveSessions.length} scans</p></div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Body Mass Index</span><strong class="text-xl">${stats.bmi}</strong> <span class="text-xs text-emerald-400">${stats.bmiLabel}</span><p class="text-[10px] text-slate-500">${stats.heightCm} cm • ${stats.weightKg} kg • ${stats.age}y</p></div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Daily Energy Burn</span><strong class="text-xl text-sky-400">${stats.dailyKcal.toLocaleString()}</strong> <span class="text-xs text-slate-400">kcal</span></div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Weekly Target</span><strong class="text-xl">${Math.min(logs.length, stats.daysPerWeek)} / ${stats.daysPerWeek}</strong><p class="text-[10px] text-slate-500">${stats.minutesPerSession} min/session</p></div>
+          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Form Score</span><strong class="text-xl text-emerald-400">${latestScore !== null ? latestScore + '%' : 'Ready'}</strong><p class="text-[10px] text-slate-500">${liveSessions.length} scans</p></div>
         </div>
       </div>
 
@@ -919,24 +959,24 @@ function renderToday() {
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">How Do You Feel?</span>
           <div class="grid grid-cols-3 gap-1.5 mt-2">
-            ${[['energized', '⚡', 'Energized'], ['normal', '💪', 'Ready'], ['tired', '🌿', 'Sore / Light']].map(([key, icon, label]) => `<button type="button" onclick="setTodayReadiness('${key}')" class="py-2 rounded-xl border ${todayReadiness === key ? 'border-emerald-400 bg-emerald-950/60 text-emerald-200' : 'border-slate-800 bg-slate-950 text-slate-400'}"><span class="block">${icon}</span><span class="text-[11px]">${label}</span></button>`).join('')}
+            ${[['energized', 'High Energy'], ['normal', 'Ready'], ['tired', 'Sore / Light']].map(([key, label]) => `<button type="button" onclick="setTodayReadiness('${key}')" class="py-2.5 px-1 rounded-xl border text-xs font-semibold ${todayReadiness === key ? 'border-emerald-400 bg-emerald-950/60 text-emerald-200' : 'border-slate-800 bg-slate-950 text-slate-400'}">${label}</button>`).join('')}
           </div>
         </div>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4"><div><span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">${selectedPlanDay === todayNum ? "Today's Scheduled Session" : `Previewing ${dayNames[selectedPlanDay - 1]} Session`}</span><h2 class="text-2xl font-extrabold">${escapeHtml(selectedDay.title)}</h2></div><div class="flex gap-2">${logs.length ? '<button onclick="repeatLastWorkout()" class="min-h-[48px] px-4 rounded-xl bg-slate-800 border border-slate-700">↻ Repeat Last</button>' : ''}<button onclick="startTodayWorkout()" class="min-h-[48px] px-6 rounded-xl bg-emerald-500 text-slate-950 font-extrabold">${selectedDay.isRest ? 'Start Gentle Stretch →' : 'Start Workout →'}</button></div></div>
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4"><div><span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">${selectedPlanDay === todayNum ? "Today's Scheduled Session" : `Previewing ${dayNames[selectedPlanDay - 1]} Session`}</span><h2 class="text-2xl font-extrabold">${escapeHtml(selectedDay.title)}</h2></div><div class="flex gap-2">${logs.length ? '<button onclick="repeatLastWorkout()" class="min-h-[46px] px-4 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold">Repeat Last</button>' : ''}<button onclick="startTodayWorkout()" class="min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">${selectedDay.isRest ? 'Start Gentle Stretch →' : 'Start Workout →'}</button></div></div>
         ${selectedDay.isRest ? '' : `<div class="grid sm:grid-cols-2 gap-3">${selectedDay.items.map((it) => {
           const ex = EXERCISES.find((e) => e.id === it.exerciseId);
           const open = expandedDemoIds.has(it.exerciseId);
-          return `<div class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700"><div class="flex justify-between gap-2"><div><b>${escapeHtml(it.name)}</b><p class="text-xs text-slate-400">${it.sets} sets × ${it.reps}</p></div><button onclick="toggleInlineDemo(${it.exerciseId})" class="text-[11px] px-2.5 rounded-lg bg-slate-900 text-sky-300 border border-slate-700">${open ? 'Hide' : '▶ Demo'}</button></div>${open && ex ? `<div class="mt-3 aspect-video rounded-xl overflow-hidden bg-black"><iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${ex.youtubeId}?rel=0" title="${escapeHtml(ex.name)}" loading="lazy" allowfullscreen></iframe></div><p class="text-xs text-slate-300 mt-2">${escapeHtml(ex.steps[0])}</p>` : ''}</div>`;
+          return `<div class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700"><div class="flex justify-between gap-2"><div><b>${escapeHtml(it.name)}</b><p class="text-xs text-slate-400">${it.sets} sets × ${it.reps}</p></div><button onclick="toggleInlineDemo(${it.exerciseId})" class="text-[11px] px-2.5 rounded-lg bg-slate-900 text-sky-300 border border-slate-700">${open ? 'Hide' : '▶ Demo'}</button></div>${open && ex ? `<div class="mt-3 space-y-2">${renderVideoPreviewCard(`today-vid-${it.exerciseId}`, ex.youtubeId, ex.name, true)}<p class="text-xs text-slate-300">${escapeHtml(ex.steps[0])}</p></div>` : ''}</div>`;
         }).join('')}</div>`}
       </div>
 
       <div class="grid md:grid-cols-3 gap-4">
-        <div class="p-5 rounded-3xl bg-gradient-to-b from-sky-950/50 to-slate-900 border border-sky-800/50 space-y-4"><div><span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">✨ fitwithAI Split</span>${fit?.generatedPlan ? `<h3 class="font-bold mt-2">${escapeHtml(fit.generatedPlan.programName)}</h3><p class="text-xs text-slate-300 mt-1">${escapeHtml(fit.generatedPlan.days[fit.selectedDayIndex || 0]?.dayTitle || 'Custom Split')} • ${escapeHtml(fit.generatedPlan.strengthGain)} projected gain</p><button onclick="loadFitWithAIDayIntoToday()" class="w-full mt-3 min-h-[40px] rounded-xl bg-sky-500 text-slate-950 font-bold">Load into Today</button>` : '<p class="text-xs text-slate-400 mt-2">Create a personalized strength split.</p>'}</div><button onclick="switchTab('fitwithai')" class="w-full min-h-[40px] rounded-xl bg-slate-800 text-sky-300 border border-slate-700">${fit?.generatedPlan ? 'Open fitwithAI' : 'Build AI Plan →'}</button></div>
-        <div class="p-5 rounded-3xl bg-gradient-to-b from-amber-950/35 to-slate-900 border border-amber-700/40 space-y-4"><div><span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🩺 Prescription Guidance</span>${latestRx ? `<h3 class="font-bold mt-2">Latest Clinical Match</h3><p class="text-xs text-slate-300 mt-1">${escapeHtml(latestRx.summaryNote || 'Prescription exercises analyzed.')}</p>` : '<h3 class="font-bold mt-2">Have a Doctor\'s Note?</h3><p class="text-xs text-slate-400 mt-1">Analyze a prescription for safe exercise matches.</p>'}</div><button onclick="switchTab('prescription')" class="w-full min-h-[40px] rounded-xl bg-slate-800 text-amber-300 border border-slate-700">${latestRx ? 'View Prescription Details →' : 'Analyze Prescription →'}</button></div>
-        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-3"><div class="flex justify-between"><span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">💧 Daily Readiness</span><b class="text-xs">${habits.waterMl} / ${habits.waterGoal} ml</b></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-400" style="width:${waterPct}%"></div></div><div class="flex gap-2"><button onclick="addTodayWater(250)" class="flex-1 py-2 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/50 text-xs font-bold">+250 ml</button><button onclick="addTodayWater(500)" class="flex-1 py-2 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/50 text-xs font-bold">+500 ml</button></div><label class="flex gap-2 text-xs text-slate-300"><input type="checkbox" ${habits.warmup ? 'checked' : ''} onchange="toggleDailyHabit('warmup')" class="accent-emerald-500">5-min mobility warmup</label><label class="flex gap-2 text-xs text-slate-300"><input type="checkbox" ${habits.stretch ? 'checked' : ''} onchange="toggleDailyHabit('stretch')" class="accent-emerald-500">Cooldown stretch</label><button onclick="launchQuickCameraTest()" class="w-full min-h-[40px] rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40">📷 Quick Camera Form Check</button></div>
+        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"><div><span class="text-xs font-bold uppercase tracking-wider text-sky-400">FitWithAI Split</span>${fit?.generatedPlan ? `<h3 class="font-bold mt-2">${escapeHtml(fit.generatedPlan.programName)}</h3><p class="text-xs text-slate-300 mt-1">${escapeHtml(fit.generatedPlan.days[fit.selectedDayIndex || 0]?.dayTitle || 'Custom Split')} • ${escapeHtml(fit.generatedPlan.strengthGain)} projected gain</p><button onclick="loadFitWithAIDayIntoToday()" class="w-full mt-3 min-h-[40px] rounded-xl bg-sky-500 text-white font-bold text-xs">Load into Today</button>` : '<p class="text-xs text-slate-400 mt-2">Create a personalized strength split based on your body metrics.</p>'}</div><button onclick="switchTab('fitwithai')" class="w-full min-h-[40px] rounded-xl bg-slate-800 text-sky-300 border border-slate-700 text-xs font-semibold">${fit?.generatedPlan ? 'Open FitWithAI' : 'Build Split Plan →'}</button></div>
+        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"><div><span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Prescription Guidance</span>${latestRx ? `<h3 class="font-bold mt-2">Latest Clinical Match</h3><p class="text-xs text-slate-300 mt-1">${escapeHtml(latestRx.summaryNote || 'Prescription exercises analyzed.')}</p>` : '<h3 class="font-bold mt-2">Have a Doctor\'s Note?</h3><p class="text-xs text-slate-400 mt-1">Analyze a prescription for safe exercise matches and demo videos.</p>'}</div><button onclick="switchTab('prescription')" class="w-full min-h-[40px] rounded-xl bg-slate-800 text-emerald-300 border border-slate-700 text-xs font-semibold">${latestRx ? 'View Prescription Details →' : 'Analyze Prescription →'}</button></div>
+        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-3"><div class="flex justify-between"><span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Daily Readiness</span><b class="text-xs">${habits.waterMl} / ${habits.waterGoal} ml</b></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-400" style="width:${waterPct}%"></div></div><div class="flex gap-2"><button onclick="addTodayWater(250)" class="flex-1 py-2 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/50 text-xs font-bold">+250 ml</button><button onclick="addTodayWater(500)" class="flex-1 py-2 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/50 text-xs font-bold">+500 ml</button></div><label class="flex gap-2 text-xs text-slate-300"><input type="checkbox" ${habits.warmup ? 'checked' : ''} onchange="toggleDailyHabit('warmup')" class="accent-emerald-500">5-min mobility warmup</label><label class="flex gap-2 text-xs text-slate-300"><input type="checkbox" ${habits.stretch ? 'checked' : ''} onchange="toggleDailyHabit('stretch')" class="accent-emerald-500">Cooldown stretch</label><button onclick="launchQuickCameraTest()" class="w-full min-h-[40px] rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">Quick Camera Form Check</button></div>
       </div>
     </div>
   `;
@@ -1037,24 +1077,22 @@ function initCoach() {
     }
   });
 
-  // Option 1 vs Option 2 Mode Switcher
   $('btn-mode-live')?.addEventListener('click', () => {
     if (coach?.running) coach.stopCamera(false);
     $('panel-coach-live')?.classList.remove('hidden');
     $('panel-coach-upload')?.classList.add('hidden');
-    if ($('btn-mode-live')) $('btn-mode-live').className = 'min-h-[64px] p-3.5 rounded-2xl bg-emerald-600/15 border-2 border-emerald-500 text-left transition';
-    if ($('btn-mode-upload')) $('btn-mode-upload').className = 'min-h-[64px] p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700 hover:border-slate-600 text-left transition';
+    if ($('btn-mode-live')) $('btn-mode-live').className = 'min-h-[60px] p-3.5 rounded-xl bg-emerald-600/15 border-2 border-emerald-500 text-left';
+    if ($('btn-mode-upload')) $('btn-mode-upload').className = 'min-h-[60px] p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-left';
   });
 
   $('btn-mode-upload')?.addEventListener('click', () => {
     if (coach?.running) coach.stopCamera(false);
     $('panel-coach-live')?.classList.add('hidden');
     $('panel-coach-upload')?.classList.remove('hidden');
-    if ($('btn-mode-upload')) $('btn-mode-upload').className = 'min-h-[64px] p-3.5 rounded-2xl bg-sky-600/15 border-2 border-sky-500 text-left transition';
-    if ($('btn-mode-live')) $('btn-mode-live').className = 'min-h-[64px] p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700 hover:border-slate-600 text-left transition';
+    if ($('btn-mode-upload')) $('btn-mode-upload').className = 'min-h-[60px] p-3.5 rounded-xl bg-sky-600/15 border-2 border-sky-500 text-left';
+    if ($('btn-mode-live')) $('btn-mode-live').className = 'min-h-[60px] p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-left';
   });
 
-  // Live Camera Controls
   $('btn-coach-check')?.addEventListener('click', async () => {
     if (!$('coach-consent-check')?.checked) return alert('Please confirm camera consent first.');
     store.state.consents.cameraOnDevice = true;
@@ -1080,7 +1118,6 @@ function initCoach() {
     $('coach-start-controls')?.classList.remove('hidden');
   });
 
-  // Manual Video Upload Controls
   $('btn-upload-analyze')?.addEventListener('click', async () => {
     const file = $('coach-video-file')?.files?.[0];
     if (!file) return alert('Please choose a video file (MP4, WebM, or MOV) first.');
@@ -1105,7 +1142,7 @@ function initCoach() {
 }
 
 // ============================================================================
-// EXERCISE LIBRARY (WITH YOUTUBE EMBEDS + DIRECT YOUTUBE LINKS)
+// EXERCISE LIBRARY (CLICK-TO-PLAY PREVIEWS + DIRECT YOUTUBE LINKS)
 // ============================================================================
 async function syncLibraryFromServer() {
   try {
@@ -1113,7 +1150,14 @@ async function syncLibraryFromServer() {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.exercises) && data.exercises.length > 0) {
-        cachedLibraryExercises = data.exercises;
+        const localBySlug = new Map(EXERCISES.map((item) => [item.slug, item]));
+        cachedLibraryExercises = data.exercises.map((srvEx) => {
+          const verified = localBySlug.get(srvEx.slug);
+          return {
+            ...srvEx,
+            youtubeId: verified?.youtubeId || srvEx.youtubeId
+          };
+        });
         renderLibrary();
       }
     }
@@ -1153,8 +1197,7 @@ function renderLibrary() {
   grid.innerHTML = list
     .map((ex) => {
       const flagged = (ex.bodyPartsLoaded || []).some((p) => store.state.limitations.includes(p));
-      const ytUrl = `https://www.youtube.com/watch?v=${ex.youtubeId}`;
-      const thumbUrl = `https://img.youtube.com/vi/${ex.youtubeId}/hqdefault.jpg`;
+      const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ex.youtubeId)}`;
 
       return `
       <div class="p-4 rounded-2xl bg-slate-900 border ${flagged ? 'border-amber-500/60' : 'border-slate-800'} flex flex-col justify-between space-y-3">
@@ -1167,17 +1210,7 @@ function renderLibrary() {
           <p class="text-xs text-slate-400 mb-3">Muscles: ${escapeHtml((ex.muscles || []).join(', '))}</p>
           ${flagged ? '<p class="text-xs text-amber-300 mb-2">⚠ Loads a body part flagged in your limitations.</p>' : ''}
 
-          <div class="relative aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 mb-2">
-            <img src="${thumbUrl}" alt="${escapeHtml(ex.name)}" class="absolute inset-0 w-full h-full object-cover opacity-40 pointer-events-none" />
-            <iframe
-              class="relative z-10 w-full h-full"
-              src="https://www.youtube-nocookie.com/embed/${ex.youtubeId}?rel=0"
-              title="${escapeHtml(ex.name)}"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
+          ${renderVideoPreviewCard(`lib-vid-${ex.id}`, ex.youtubeId, ex.name, false)}
 
           <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 underline mb-2">
             ▶ Watch Video on YouTube ↗
@@ -1416,7 +1449,8 @@ function bindPrescriptionPage() {
 }
 
 function renderExercisePrescriptionCard(ex, badgeText, badgeClass) {
-  const youtubeUrl = `https://www.youtube.com/watch?v=${ex.youtubeId}`;
+  const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ex.youtubeId)}`;
+  const cardVidId = `rx-vid-${ex.id}-${badgeText.replace(/\s+/g, '')}`;
   return `
     <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-3">
       <div>
@@ -1426,9 +1460,7 @@ function renderExercisePrescriptionCard(ex, badgeText, badgeClass) {
         </div>
         <h4 class="text-lg font-bold text-white">${escapeHtml(ex.name)}</h4>
         <p class="text-xs text-slate-400 mb-3">Muscles: ${escapeHtml((ex.muscles || []).join(', '))}</p>
-        <div class="aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-800 mb-2">
-          <iframe class="w-full h-full" src="https://www.youtube-nocookie.com/embed/${ex.youtubeId}?rel=0" title="${escapeHtml(ex.name)}" loading="lazy" allowfullscreen></iframe>
-        </div>
+        ${renderVideoPreviewCard(cardVidId, ex.youtubeId, ex.name, false)}
         <a href="${youtubeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 underline mb-3">
           ▶ Watch Video Tutorial on YouTube ↗
         </a>
@@ -1518,17 +1550,46 @@ window.addPrescribedExerciseToToday = (exerciseId) => {
 // ATHLETE & SAFETY PROFILE PAGE
 // ============================================================================
 function bindProfilePage() {
+  $('btn-prof-wizard')?.addEventListener('click', () => openWelcomeOverlay(1));
+  $('btn-retake-screening')?.addEventListener('click', () => openWelcomeOverlay(4));
+
+  $('btn-prof-auth-action')?.addEventListener('click', () => {
+    if (store.state.token) {
+      store.logout();
+      renderAll();
+      showToast('Signed out. Switched to local offline mode.');
+    } else {
+      openModal('modal-auth');
+    }
+  });
+
   $('form-profile-prefs')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if ($('prof-name')) store.state.user.displayName = $('prof-name').value.trim() || 'Athlete';
     if ($('prof-goal')) store.state.profile.goal = $('prof-goal').value;
+    if ($('prof-exp')) store.state.profile.experience = $('prof-exp').value;
+    if ($('prof-equip')) store.state.profile.equipment = $('prof-equip').value;
+    if ($('prof-days')) store.state.profile.daysPerWeek = Number($('prof-days').value || 3);
+    if ($('prof-mins')) store.state.profile.minutesPerSession = Number($('prof-mins').value || 25);
+    if ($('prof-units')) store.state.user.units = $('prof-units').value;
+    if ($('prof-lang')) store.state.user.language = $('prof-lang').value;
+    if ($('prof-timezone')) store.state.user.timeZone = $('prof-timezone').value.trim() || 'UTC';
     if ($('prof-height')) store.state.profile.heightCm = Number($('prof-height').value || 178);
     if ($('prof-weight')) store.state.profile.weightKg = Number($('prof-weight').value || 70);
-    if ($('prof-equip')) store.state.profile.equipment = $('prof-equip').value;
+
     store.state.profile.onboarded = true;
     store.save();
     store.syncToFitWithAI?.();
-    await store.api('/me/profile', { method: 'PUT', body: JSON.stringify(store.state.profile) });
+    await store.api('/me/profile', {
+      method: 'PUT',
+      body: JSON.stringify({
+        ...store.state.profile,
+        displayName: store.state.user.displayName,
+        units: store.state.user.units,
+        locale: store.state.user.language,
+        timeZone: store.state.user.timeZone
+      })
+    });
     generateMonthlyPlan();
     renderAll();
     showToast('Athlete preferences saved & plan updated!');
@@ -1545,6 +1606,33 @@ function bindProfilePage() {
       showToast('Joint guardrails updated!');
     });
   });
+
+  $('form-profile-reminders')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    store.state.reminders = {
+      enabled: Boolean($('rem-enabled')?.checked),
+      time: $('rem-time')?.value || '18:00',
+      quietStart: $('rem-quiet-start')?.value || '22:00',
+      quietEnd: $('rem-quiet-end')?.value || '07:00'
+    };
+    store.save();
+    await store.api('/me/reminders', { method: 'PUT', body: JSON.stringify(store.state.reminders) });
+    showToast('Reminder schedule saved!');
+  });
+
+  $('consent-camera')?.addEventListener('change', async (e) => {
+    store.state.consents.cameraOnDevice = e.target.checked;
+    store.save();
+    await store.api('/me/consents', { method: 'POST', body: JSON.stringify({ consentType: 'camera', granted: e.target.checked }) });
+    showToast(e.target.checked ? 'Camera consent granted.' : 'Camera consent withdrawn.');
+  });
+
+  $('consent-health')?.addEventListener('change', async (e) => {
+    store.state.consents.healthData = e.target.checked;
+    store.save();
+    await store.api('/me/consents', { method: 'POST', body: JSON.stringify({ consentType: 'health', granted: e.target.checked }) });
+    showToast(e.target.checked ? 'Health data consent granted.' : 'Health data consent withdrawn.');
+  });
 }
 
 function renderProfile() {
@@ -1554,21 +1642,49 @@ function renderProfile() {
   if ($('prof-hero-avatar')) $('prof-hero-avatar').textContent = name.charAt(0).toUpperCase();
   if ($('prof-hero-name')) $('prof-hero-name').textContent = name;
   if ($('prof-hero-meta')) {
-    $('prof-hero-meta').textContent = `${store.state.user.email} • ${store.state.profile.heightCm || 178} cm • ${store.state.profile.weightKg || 70} kg`;
+    $('prof-hero-meta').textContent = `${store.state.user.email} • Units: ${(store.state.user.units || 'kg').toUpperCase()} • Time Zone: ${store.state.user.timeZone || 'UTC'}`;
   }
   if ($('prof-hero-status')) {
     $('prof-hero-status').textContent = isSynced ? 'Synced with MySQL' : 'Guest Mode';
   }
+  if ($('btn-prof-auth-action')) {
+    $('btn-prof-auth-action').textContent = isSynced ? 'Sign Out' : 'Connect Account';
+  }
 
   if ($('prof-name')) $('prof-name').value = name;
   if ($('prof-goal')) $('prof-goal').value = store.state.profile.goal || 'build_strength';
+  if ($('prof-exp')) $('prof-exp').value = store.state.profile.experience || 'new';
+  if ($('prof-equip')) $('prof-equip').value = store.state.profile.equipment || 'none';
+  if ($('prof-days')) $('prof-days').value = String(store.state.profile.daysPerWeek || 3);
+  if ($('prof-mins')) $('prof-mins').value = String(store.state.profile.minutesPerSession || 25);
+  if ($('prof-units')) $('prof-units').value = store.state.user.units || 'kg';
+  if ($('prof-lang')) $('prof-lang').value = store.state.user.language || 'en';
+  if ($('prof-timezone')) $('prof-timezone').value = store.state.user.timeZone || 'UTC';
   if ($('prof-height')) $('prof-height').value = store.state.profile.heightCm || 178;
   if ($('prof-weight')) $('prof-weight').value = store.state.profile.weightKg || 70;
-  if ($('prof-equip')) $('prof-equip').value = store.state.profile.equipment || 'none';
+
+  const screenBanner = $('prof-screening-banner');
+  if (screenBanner) {
+    if (!store.state.screening.completed) {
+      screenBanner.innerHTML = '<strong>Screening Pending:</strong> Complete the PAR-Q+ check so we can tailor safe movement limits.';
+    } else if (store.state.screening.riskFlagged) {
+      screenBanner.innerHTML = '<strong>Doctor Check Advised:</strong> Gentle movement mode active.';
+    } else {
+      screenBanner.innerHTML = '<strong>Screening Cleared:</strong> Standard training intensity active.';
+    }
+  }
 
   document.querySelectorAll('.prof-lim-check').forEach((chk) => {
     chk.checked = store.state.limitations.includes(chk.value);
   });
+
+  if ($('rem-enabled')) $('rem-enabled').checked = Boolean(store.state.reminders?.enabled);
+  if ($('rem-time')) $('rem-time').value = store.state.reminders?.time || '18:00';
+  if ($('rem-quiet-start')) $('rem-quiet-start').value = store.state.reminders?.quietStart || '22:00';
+  if ($('rem-quiet-end')) $('rem-quiet-end').value = store.state.reminders?.quietEnd || '07:00';
+
+  if ($('consent-camera')) $('consent-camera').checked = Boolean(store.state.consents?.cameraOnDevice);
+  if ($('consent-health')) $('consent-health').checked = Boolean(store.state.consents?.healthData);
 }
 
 // ============================================================================

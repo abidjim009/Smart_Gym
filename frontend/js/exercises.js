@@ -1,69 +1,3 @@
-// Exercise library and camera rule definitions.
-
-export const EXERCISE_RULES = {
-  squat: {
-    id: 'squat',
-    name: 'Bodyweight Squat',
-    version: 1,
-    cameraPosition: 'Side or 45° angle, 2 meters away, full body visible',
-    repType: 'reps',
-    joints: { a: 23, b: 25, c: 27 },
-    upAngle: 160,
-    downAngle: 95,
-    injuryAdjustedDownAngle: { knee: 115, lower_back: 110 },
-    checks: [
-      { id: 'depth', label: 'Squat depth', minAngle: 105, weight: 0.45, cue: 'Go a little lower if comfortable' },
-      { id: 'torso', label: 'Chest upright', maxLean: 45, weight: 0.30, cue: 'Keep your chest up' },
-      { id: 'tempo', label: 'Controlled speed', minMs: 1100, weight: 0.25, cue: 'Slow down on the way down' }
-    ]
-  },
-  pushup: {
-    id: 'pushup',
-    name: 'Push-up (Floor / Knee / Wall)',
-    version: 1,
-    cameraPosition: 'Side view, camera low near floor or bench height',
-    repType: 'reps',
-    joints: { a: 11, b: 13, c: 15 },
-    upAngle: 155,
-    downAngle: 95,
-    injuryAdjustedDownAngle: { shoulder: 115, wrist: 115 },
-    checks: [
-      { id: 'depth', label: 'Elbow bend', minAngle: 100, weight: 0.50, cue: 'Lower your chest closer to the floor' },
-      { id: 'alignment', label: 'Straight body line', maxHipSag: 25, weight: 0.30, cue: 'Brace your core; keep hips level' },
-      { id: 'tempo', label: 'Controlled tempo', minMs: 1000, weight: 0.20, cue: 'Control the lowering phase' }
-    ]
-  },
-  plank: {
-    id: 'plank',
-    name: 'Forearm Plank',
-    version: 1,
-    cameraPosition: 'Side view, full body from head to heels in frame',
-    repType: 'hold',
-    targetSeconds: 30,
-    joints: { a: 11, b: 23, c: 27 },
-    checks: [
-      { id: 'line', label: 'Straight body line', minAngle: 162, maxAngle: 192, weight: 0.70, cue: 'Keep shoulders, hips, and ankles in one line' },
-      { id: 'stability', label: 'Minimal hip sag', weight: 0.30, cue: 'Tighten glutes and abs' }
-    ]
-  },
-  glute_bridge: {
-    id: 'glute_bridge',
-    name: 'Glute Bridge',
-    version: 1,
-    cameraPosition: 'Side view on mat, knees bent, full body visible',
-    repType: 'reps',
-    joints: { a: 11, b: 23, c: 25 },
-    upAngle: 168,
-    downAngle: 125,
-    inverted: true,
-    injuryAdjustedDownAngle: { lower_back: 160 },
-    checks: [
-      { id: 'extension', label: 'Full hip extension', minTopAngle: 165, weight: 0.60, cue: 'Squeeze glutes and lift hips higher' },
-      { id: 'overarch', label: 'No lower-back hyperextension', maxTopAngle: 188, weight: 0.40, cue: 'Stop when hips align with knees and shoulders' }
-    ]
-  }
-};
-
 export const EXERCISES = [
   {
     id: 1,
@@ -72,16 +6,20 @@ export const EXERCISES = [
     muscles: ['Quads', 'Glutes', 'Core'],
     equipment: 'none',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['knee', 'lower_back', 'ankle'],
-    youtubeId: 'aclHkVaku9U',
+    bodyPartsLoaded: ['knee', 'lower_back'],
+    youtubeId: 'P-yaD24bUE8',
     hasLiveCoach: true,
+    alternatives: [8, 4],
     steps: [
       'Stand with feet shoulder-width apart and toes slightly turned out.',
       'Push your hips back and bend your knees as if sitting into a chair.',
-      'Keep your chest proud and heels flat on the floor, then push back up.'
+      'Keep your chest lifted and heels flat on the floor, then drive back up.'
     ],
-    mistakes: ['Knees caving inward', 'Heels lifting off the ground', 'Rounding the lower back'],
-    alternatives: [8, 4]
+    mistakes: [
+      'Letting knees cave inward',
+      'Lifting heels off the floor',
+      'Rounding the lower back'
+    ]
   },
   {
     id: 2,
@@ -90,16 +28,19 @@ export const EXERCISES = [
     muscles: ['Chest', 'Triceps', 'Shoulders'],
     equipment: 'none',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['shoulder', 'wrist', 'elbow'],
-    youtubeId: 'IODxDxX7oi4',
+    bodyPartsLoaded: ['shoulder', 'wrist'],
+    youtubeId: 'i9sTjhN4Z3M',
     hasLiveCoach: true,
+    alternatives: [9, 10],
     steps: [
       'Place hands slightly wider than shoulders with arms straight.',
-      'Lower your chest toward the floor while keeping elbows at a 45° angle.',
-      'Press firmly through your palms to return to the start.'
+      'Lower your chest toward the floor while keeping elbows at a 45-degree angle.',
+      'Keep your core tight and press back up to the starting plank position.'
     ],
-    mistakes: ['Hips sagging toward the floor', 'Flaring elbows out to 90°'],
-    alternatives: [9, 10]
+    mistakes: [
+      'Letting hips sag toward the floor',
+      'Flaring elbows out to 90 degrees'
+    ]
   },
   {
     id: 3,
@@ -109,15 +50,18 @@ export const EXERCISES = [
     equipment: 'none',
     difficulty: 'beginner',
     bodyPartsLoaded: ['shoulder', 'lower_back'],
-    youtubeId: 'pSHjTRCQxIw',
+    youtubeId: '3QZlgJ40LfU',
     hasLiveCoach: true,
+    alternatives: [11, 4],
     steps: [
       'Rest on your forearms with elbows directly beneath your shoulders.',
       'Extend your legs behind you and brace your core and glutes.',
       'Hold a straight line from head to heels without holding your breath.'
     ],
-    mistakes: ['Letting hips drop', 'Piking hips too high'],
-    alternatives: [11]
+    mistakes: [
+      'Piking hips too high',
+      'Dropping the lower back'
+    ]
   },
   {
     id: 4,
@@ -126,34 +70,40 @@ export const EXERCISES = [
     muscles: ['Glutes', 'Hamstrings'],
     equipment: 'none',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['lower_back', 'hip'],
-    youtubeId: 'wPM8icPu6H8',
+    bodyPartsLoaded: [],
+    youtubeId: 'L9KZfxT654Y',
     hasLiveCoach: true,
+    alternatives: [11, 8],
     steps: [
       'Lie on your back with knees bent and feet flat hip-width apart.',
       'Drive through your heels to lift your hips until knees, hips, and shoulders align.',
       'Pause for 1 second at the top and lower slowly.'
     ],
-    mistakes: ['Overarching the lower back at the top', 'Pushing through toes instead of heels'],
-    alternatives: [1]
+    mistakes: [
+      'Overarching the lower back at the top',
+      'Pushing through toes instead of heels'
+    ]
   },
   {
     id: 5,
     slug: 'dumbbell_row',
-    name: 'Single-Arm Dumbbell Row',
+    name: 'One-Arm Dumbbell Row',
     muscles: ['Upper Back', 'Lats', 'Biceps'],
     equipment: 'home_basics',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['shoulder', 'lower_back'],
-    youtubeId: 'pYcpY20QaE8',
-    hasLiveCoach: false,
+    bodyPartsLoaded: ['lower_back', 'shoulder'],
+    youtubeId: 'roCP6wCXPqo',
+    hasLiveCoach: true,
+    alternatives: [12, 11],
     steps: [
-      'Support one hand and knee on a sturdy bench or chair.',
-      'Pull the dumbbell toward your hip, squeezing your shoulder blade back.',
-      'Lower the weight with control.'
+      'Support one hand and knee on a sturdy bench or chair with a flat back.',
+      'Pull the dumbbell toward your hip while squeezing your shoulder blade.',
+      'Lower the weight with control until your arm is fully extended.'
     ],
-    mistakes: ['Twisting the torso', 'Shrugging the shoulder toward the ear'],
-    alternatives: [12]
+    mistakes: [
+      'Twisting the torso to yank the weight up',
+      'Shrugging the shoulder toward the ear'
+    ]
   },
   {
     id: 6,
@@ -162,34 +112,39 @@ export const EXERCISES = [
     muscles: ['Quads', 'Glutes', 'Core'],
     equipment: 'home_basics',
     difficulty: 'intermediate',
-    bodyPartsLoaded: ['knee', 'lower_back', 'wrist'],
-    youtubeId: 'MeIiIdhvXT4',
+    bodyPartsLoaded: ['knee', 'lower_back'],
+    youtubeId: '6mf0oa2GGUc',
     hasLiveCoach: false,
+    alternatives: [1, 8],
     steps: [
-      'Hold a dumbbell vertically against your chest with both hands.',
-      'Squat down between your knees while keeping elbows tucked.',
-      'Drive back up to standing.'
+      'Hold a dumbbell vertically against your chest with both hands under the top bell.',
+      'Squat down between your knees while keeping your torso upright.',
+      'Drive through mid-foot to return to standing.'
     ],
-    mistakes: ['Letting the weight pull your chest forward'],
-    alternatives: [1, 4]
+    mistakes: [
+      'Letting the dumbbell pull your chest forward'
+    ]
   },
   {
     id: 7,
     slug: 'barbell_bench',
     name: 'Barbell Bench Press',
-    muscles: ['Chest', 'Triceps', 'Front Delts'],
+    muscles: ['Chest', 'Shoulders', 'Triceps'],
     equipment: 'full_gym',
     difficulty: 'intermediate',
-    bodyPartsLoaded: ['shoulder', 'wrist', 'elbow'],
-    youtubeId: 'rT7DgCr-3pg',
+    bodyPartsLoaded: ['shoulder', 'wrist'],
+    youtubeId: '4Y2ZdHCOXok',
     hasLiveCoach: false,
+    alternatives: [10, 2],
     steps: [
-      'Lie flat on the bench with eyes under the bar and feet planted.',
-      'Lower the bar with control to mid-chest.',
-      'Press up until arms are extended.'
+      'Lie flat on the bench with eyes under the bar and feet planted firmly.',
+      'Lower the bar with control to mid-chest with wrists stacked over elbows.',
+      'Press the bar back up until elbows lock out smoothly.'
     ],
-    mistakes: ['Bouncing the bar off the chest', 'Lifting hips off the bench'],
-    alternatives: [2, 10]
+    mistakes: [
+      'Bouncing the bar off the chest',
+      'Bending wrists backward under load'
+    ]
   },
   {
     id: 8,
@@ -199,31 +154,37 @@ export const EXERCISES = [
     equipment: 'none',
     difficulty: 'beginner',
     bodyPartsLoaded: ['knee'],
-    youtubeId: 'y-wV4Venusw',
+    youtubeId: 'sT0jUNnb9dk',
     hasLiveCoach: false,
+    alternatives: [4, 11],
     steps: [
-      'Slide your back down a wall until knees are at a comfortable 90° to 110° angle.',
-      'Keep ankles directly under knees and hold steady.'
+      'Press your upper and lower back flat against a smooth wall.',
+      'Slide down until your knees are bent at a comfortable angle (45° to 90°).',
+      'Hold steady while breathing evenly, then push back up.'
     ],
-    mistakes: ['Knees pushing far past toes'],
-    alternatives: [4]
+    mistakes: [
+      'Resting hands on thighs to support weight'
+    ]
   },
   {
     id: 9,
     slug: 'wall_pushup',
-    name: 'Incline / Wall Push-up',
+    name: 'Incline Wall Push-up',
     muscles: ['Chest', 'Shoulders', 'Triceps'],
     equipment: 'none',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['shoulder'],
-    youtubeId: 'a6YHbXD2XlU',
+    bodyPartsLoaded: [],
+    youtubeId: 'YB0egDzsu18',
     hasLiveCoach: false,
+    alternatives: [2, 10],
     steps: [
-      'Place hands on a wall or counter at chest height.',
-      'Bend elbows to bring chest toward the wall, then push back.'
+      'Stand arm-length away from a wall and place palms flat at chest height.',
+      'Bend your elbows to bring your chest toward the wall in a straight body line.',
+      'Push through your palms back to the starting position.'
     ],
-    mistakes: ['Sagging lower back'],
-    alternatives: [2]
+    mistakes: [
+      'Standing too close to the wall'
+    ]
   },
   {
     id: 10,
@@ -232,49 +193,144 @@ export const EXERCISES = [
     muscles: ['Chest', 'Triceps'],
     equipment: 'home_basics',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['shoulder', 'wrist'],
+    bodyPartsLoaded: ['shoulder'],
     youtubeId: 'uUGDRwge4F8',
     hasLiveCoach: false,
+    alternatives: [9, 2],
     steps: [
-      'Lie on the floor holding dumbbells with upper arms resting on the mat.',
-      'Press weights straight up and lower until triceps gently touch the floor.'
+      'Lie on your back on a mat with knees bent and hold a dumbbell in each hand.',
+      'Press the dumbbells straight up over your chest.',
+      'Lower slowly until the backs of your upper arms lightly touch the floor.'
     ],
-    mistakes: ['Dropping elbows rapidly onto the floor'],
-    alternatives: [9]
+    mistakes: [
+      'Dropping elbows hard onto the floor'
+    ]
   },
   {
     id: 11,
     slug: 'bird_dog',
     name: 'Bird-Dog Core Stability',
-    muscles: ['Core', 'Lower Back', 'Glutes'],
+    muscles: ['Core', 'Glutes', 'Back'],
     equipment: 'none',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['wrist'],
-    youtubeId: 'wiFNA3sqjCA',
+    bodyPartsLoaded: [],
+    youtubeId: 'xEDnlOxeJH4',
     hasLiveCoach: false,
+    alternatives: [4, 3],
     steps: [
       'Start on hands and knees with a neutral spine.',
-      'Extend opposite arm and leg slowly without tilting your hips.',
-      'Return and switch sides.'
+      'Extend opposite arm and leg while keeping hips level.',
+      'Pause and return, then switch sides.'
     ],
-    mistakes: ['Arching the lower back when kicking the leg up'],
-    alternatives: [3]
+    mistakes: [
+      'Arching the lower back as the leg lifts'
+    ]
   },
   {
     id: 12,
     slug: 'band_row',
-    name: 'Seated Resistance Band Row',
-    muscles: ['Upper Back', 'Biceps'],
+    name: 'Resistance Band Row',
+    muscles: ['Upper Back', 'Lats', 'Biceps'],
     equipment: 'home_basics',
     difficulty: 'beginner',
-    bodyPartsLoaded: ['elbow'],
-    youtubeId: 'GZbfZ033f74',
-    hasLiveCoach: false,
+    bodyPartsLoaded: [],
+    youtubeId: 'ysAjxPSFC7M',
+    hasLiveCoach: true,
+    alternatives: [5, 11],
     steps: [
-      'Sit tall with legs extended and loop a resistance band around your feet.',
-      'Pull handles toward your ribs and squeeze shoulder blades together.'
+      'Anchor a resistance band securely at chest height.',
+      'Pull handles toward your ribs while keeping elbows near your body.',
+      'Return slowly to the start.'
     ],
-    mistakes: ['Rounding shoulders forward'],
-    alternatives: [5]
+    mistakes: [
+      'Leaning back to pull the band'
+    ]
   }
 ];
+
+export const EXERCISE_RULES = {
+  squat: {
+    id: 'squat',
+    name: 'Bodyweight Squat',
+    repType: 'rep',
+    cameraPosition: 'Side or 45° angle, 2 meters away, full body visible',
+    joints: [24, 26, 28],
+    downAngle: 105,
+    upAngle: 160,
+    cues: {
+      ready: 'Stand tall with feet shoulder-width apart',
+      down: 'Good depth — drive back up through your heels',
+      shallow: 'Bend knees a little deeper if comfortable'
+    }
+  },
+  pushup: {
+    id: 'pushup',
+    name: 'Push-up',
+    repType: 'rep',
+    cameraPosition: 'Side angle at floor level, 2 meters away, full body visible',
+    joints: [12, 14, 16],
+    downAngle: 95,
+    upAngle: 155,
+    cues: {
+      ready: 'Hold a straight plank line from shoulders to ankles',
+      down: 'Solid chest depth — press smoothly back up',
+      shallow: 'Lower chest slightly closer to the floor'
+    }
+  },
+  plank: {
+    id: 'plank',
+    name: 'Forearm Plank',
+    repType: 'hold',
+    cameraPosition: 'Side angle at floor level, 2 meters away, head to heels visible',
+    joints: [12, 24, 28],
+    minAngle: 160,
+    maxAngle: 195,
+    cues: {
+      ready: 'Brace core and keep hips level with shoulders',
+      hold: 'Great alignment — keep breathing steadily',
+      adjust: 'Level your hips so your back stays straight'
+    }
+  },
+  glute_bridge: {
+    id: 'glute_bridge',
+    name: 'Glute Bridge',
+    repType: 'rep',
+    cameraPosition: 'Side angle on mat, 2 meters away, knees to shoulders visible',
+    joints: [12, 24, 26],
+    downAngle: 125,
+    upAngle: 168,
+    cues: {
+      ready: 'Lie flat with knees bent and heels planted',
+      down: 'Full hip extension — squeeze glutes and lower slowly',
+      shallow: 'Lift hips slightly higher until aligned with knees'
+    }
+  },
+  dumbbell_row: {
+    id: 'dumbbell_row',
+    name: 'One-Arm Dumbbell Row',
+    repType: 'rep',
+    cameraPosition: 'Side angle, 2 meters away, torso and pulling arm visible',
+    joints: [12, 14, 16],
+    downAngle: 95,
+    upAngle: 155,
+    cues: {
+      ready: 'Keep spine flat and brace your core',
+      down: 'Good elbow pull — lower the weight with control',
+      shallow: 'Pull elbow slightly higher past your ribs'
+    }
+  },
+  band_row: {
+    id: 'band_row',
+    name: 'Resistance Band Row',
+    repType: 'rep',
+    cameraPosition: 'Side or 45° angle, 2 meters away, torso and arms visible',
+    joints: [12, 14, 16],
+    downAngle: 95,
+    upAngle: 155,
+    cues: {
+      ready: 'Stand tall with chest lifted and tension on the band',
+      down: 'Great squeeze — return hands forward slowly',
+      shallow: 'Draw elbows back beside your ribs'
+    }
+  }
+};

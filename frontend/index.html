@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Smart Gym — Personal Training &amp; Form Tracker</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
@@ -224,8 +225,8 @@
           <span class="font-bold text-xl tracking-tight">Smart<span class="text-emerald-400">Gym</span></span>
         </div>
         <div class="flex gap-2.5">
-          <button onclick="openAuthGateway('login')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm">Log In</button>
-          <button onclick="openAuthGateway('register')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Register</button>
+          <button type="button" onclick="openAuthGateway('login')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm">Log In</button>
+          <button type="button" onclick="openAuthGateway('register')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Register</button>
         </div>
       </div>
     </header>
@@ -242,8 +243,8 @@
           Log your sets and reps, follow a safe 4-week routine tailored to your equipment and joint health, and check your exercise posture privately on your own device.
         </p>
         <div class="flex flex-wrap gap-3 pt-1">
-          <button onclick="openAuthGateway('register')" class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Create Athlete Account</button>
-          <button onclick="openAuthGateway('login')" class="px-6 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm">Sign In</button>
+          <button type="button" onclick="openAuthGateway('register')" class="px-6 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Create Athlete Account</button>
+          <button type="button" onclick="openAuthGateway('login')" class="px-6 py-3 rounded-xl bg-sky-600 text-white font-semibold text-sm">Sign In</button>
         </div>
         <div class="grid grid-cols-3 gap-4 pt-5 border-t border-slate-800 text-xs">
           <div><p class="text-lg font-bold text-white">4-Week Plans</p><p class="text-slate-400">Adapted to your schedule</p></div>
@@ -303,8 +304,8 @@
   <!-- ===================================================================== -->
   <div id="auth-page" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-950">
     <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-2xl p-6">
-      <div class="flex justify-between mb-5"><button onclick="openLandingPage()" class="text-xs text-slate-400 hover:text-white">← Back to Home</button><span class="text-xs font-semibold text-emerald-400">Athlete Account</span></div>
-      <div class="flex p-1 rounded-xl bg-slate-950 mb-5"><button id="tab-btn-register" class="flex-1 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">Register</button><button id="tab-btn-login" class="flex-1 py-2.5 rounded-lg text-slate-400 text-sm">Log In</button></div>
+      <div class="flex justify-between mb-5"><button type="button" onclick="openLandingPage()" class="text-xs text-slate-400 hover:text-white">← Back to Home</button><span class="text-xs font-semibold text-emerald-400">Athlete Account</span></div>
+      <div class="flex p-1 rounded-xl bg-slate-950 mb-5"><button type="button" id="tab-btn-register" class="flex-1 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">Register</button><button type="button" id="tab-btn-login" class="flex-1 py-2.5 rounded-lg text-slate-400 text-sm">Log In</button></div>
       <div id="auth-panel-register">
         <h2 class="text-xl font-bold mb-4">Create Athlete Profile</h2><p id="reg-error" class="hidden text-xs text-rose-300 mb-3"></p>
         <form id="form-athlete-register" class="space-y-3">
@@ -317,7 +318,7 @@
           <button id="btn-reg-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Create Account &amp; Continue</button>
         </form>
       </div>
-      <div id="auth-panel-login" class="hidden"><h2 class="text-xl font-bold mb-4">Sign In</h2><p id="login-error" class="hidden text-xs text-rose-300 mb-3"></p><form id="form-athlete-login" class="space-y-3"><input id="login-email" type="email" required placeholder="Email" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"><input id="login-password" type="password" required placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"><button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-sky-500 text-white font-bold text-sm">Sign In</button></form><button id="btn-enter-demo-mode" class="w-full text-xs text-slate-400 mt-4 underline">Continue in Offline Guest Mode</button></div>
+      <div id="auth-panel-login" class="hidden"><h2 class="text-xl font-bold mb-4">Sign In</h2><p id="login-error" class="hidden text-xs text-rose-300 mb-3"></p><form id="form-athlete-login" class="space-y-3"><input id="login-email" type="email" required placeholder="Email" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"><input id="login-password" type="password" required placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"><button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-sky-500 text-white font-bold text-sm">Sign In</button></form><button type="button" id="btn-enter-demo-mode" class="w-full text-xs text-slate-400 mt-4 underline">Continue in Offline Guest Mode</button></div>
     </div>
   </div>
 
@@ -327,26 +328,27 @@
   <div id="main-app-shell" class="hidden min-h-screen flex flex-col">
     <header class="border-b border-slate-800 bg-slate-900 sticky top-0 z-30">
       <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <button data-tab="today" class="flex items-center gap-2 text-left">
+        <button type="button" data-tab="today" class="flex items-center gap-2 text-left">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           <span class="font-bold text-lg tracking-tight text-white">Smart Gym</span>
         </button>
-        <div class="flex items-center gap-2.5 text-sm">
+        <div class="flex items-center gap-2 text-sm">
           <button id="btn-reopen-welcome" type="button" class="hidden sm:inline-flex min-h-[38px] px-3 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs">Setup Wizard</button>
           <button id="btn-header-profile" type="button" title="Open Athlete Profile & Settings" class="min-h-[38px] px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-2 text-slate-200 font-medium"><span id="header-user-avatar" class="w-6 h-6 rounded-full bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 text-xs font-bold flex items-center justify-center">A</span><span id="header-user-name">Athlete</span><span id="header-sync-badge" class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">Guest</span></button>
           <button id="btn-header-auth" type="button" class="min-h-[38px] px-3.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs">Sync / Sign In</button>
+          <button type="button" onclick="signOutToLanding()" class="min-h-[38px] px-3 py-1 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-semibold">Log Out</button>
         </div>
       </div>
 
       <nav class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto text-sm font-medium">
-        <button data-tab="today" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-600 text-white whitespace-nowrap">Today</button>
-        <button data-tab="fitwithai" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">FitWithAI</button>
-        <button data-tab="coach" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Coach</button>
-        <button data-tab="prescription" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Prescription</button>
-        <button data-tab="plan" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Monthly Plan</button>
-        <button data-tab="library" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Library</button>
-        <button data-tab="progress" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Progress</button>
-        <button data-tab="profile" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Athlete &amp; Safety</button>
+        <button type="button" data-tab="today" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-emerald-600 text-white whitespace-nowrap">Today</button>
+        <button type="button" data-tab="fitwithai" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">FitWithAI</button>
+        <button type="button" data-tab="coach" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Coach</button>
+        <button type="button" data-tab="prescription" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Prescription</button>
+        <button type="button" data-tab="plan" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Monthly Plan</button>
+        <button type="button" data-tab="library" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Library</button>
+        <button type="button" data-tab="progress" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Progress</button>
+        <button type="button" data-tab="profile" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-300 hover:bg-slate-800 whitespace-nowrap">Athlete &amp; Safety</button>
       </nav>
     </header>
 
@@ -386,7 +388,7 @@
           </div>
 
           <div class="relative max-w-xl mx-auto rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video">
-            <video id="coach-video" class="w-full h-full object-contain bg-black" muted></video>
+            <video id="coach-video" class="w-full h-full object-contain bg-black" playsinline muted></video>
             <canvas id="coach-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between bg-slate-950/90 px-4 py-2 rounded-xl border border-slate-800"><div><span class="text-[11px] text-slate-400 block">Reps / Secs</span><span id="coach-rep-count" class="text-xl font-bold text-emerald-400">0</span></div><p id="coach-live-cue" class="text-xs sm:text-sm font-medium text-center px-2">Ready when you are</p><div class="text-right"><span class="text-[11px] text-slate-400 block">Last Rep</span><span id="coach-last-score" class="text-base font-bold text-sky-400">—</span></div></div>
           </div>
@@ -458,6 +460,7 @@
           <form id="form-profile-prefs" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <h2 class="text-lg font-bold">Athlete Identity &amp; Plan Settings</h2>
             <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-400">Display Name</label><input id="prof-name" type="text" required title="Display name" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"></div><div><label class="text-xs text-slate-400">Primary Goal</label><select id="prof-goal" title="Primary goal" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"><option value="build_strength">Build Strength</option><option value="lose_weight">Lose Weight</option><option value="move_more">Move More</option><option value="stay_mobile">Stay Mobile</option><option value="recover">Recover Gently</option></select></div></div>
+            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-400">Height (cm)</label><input id="prof-height" type="number" step="0.1" min="100" max="250" title="Height in centimeters" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"></div><div><label class="text-xs text-slate-400">Weight (kg)</label><input id="prof-weight" type="number" step="0.1" min="30" max="300" title="Weight in kilograms" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"></div></div>
             <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-400">Experience</label><select id="prof-exp" title="Experience" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"><option value="new">New</option><option value="some">Some Experience</option><option value="experienced">Experienced</option></select></div><div><label class="text-xs text-slate-400">Equipment</label><select id="prof-equip" title="Equipment" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"><option value="none">None</option><option value="home_basics">Home Basics</option><option value="full_gym">Full Gym</option></select></div></div>
             <div class="grid grid-cols-3 gap-2.5"><div><label class="text-xs text-slate-400">Days</label><select id="prof-days" title="Days per week" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2 text-sm"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div><div><label class="text-xs text-slate-400">Minutes</label><select id="prof-mins" title="Minutes per session" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2 text-sm"><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="60">60</option></select></div><div><label class="text-xs text-slate-400">Units</label><select id="prof-units" title="Weight units" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-2 text-sm"><option value="kg">kg</option><option value="lb">lb</option></select></div></div>
             <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-400">Language</label><select id="prof-lang" title="Language" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-sm"><option value="en">English</option><option value="bn">বাংলা</option></select></div><div><label class="text-xs text-slate-400">Time Zone</label><input id="prof-timezone" type="text" title="Time zone" class="w-full min-h-[42px] mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 text-xs"></div></div>
@@ -469,7 +472,7 @@
             <div id="prof-screening-banner" class="p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-xs"></div>
             <p class="text-xs font-medium">Protected Joints &amp; Limitations</p>
             <div id="prof-limitations-grid" class="grid grid-cols-2 gap-2.5 text-xs"><label class="min-h-[42px] px-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" value="knee" class="prof-lim-check accent-emerald-500">Knee</label><label class="min-h-[42px] px-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" value="lower_back" class="prof-lim-check accent-emerald-500">Lower Back</label><label class="min-h-[42px] px-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" value="shoulder" class="prof-lim-check accent-emerald-500">Shoulder</label><label class="min-h-[42px] px-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" value="wrist" class="prof-lim-check accent-emerald-500">Wrist</label></div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400">Flagged areas automatically exclude high-load exercises and reduce Live Coach depth targets.</div>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400">Flagged areas automatically exclude high-load exercises and reduce Form Coach depth targets.</div>
           </div>
 
           <form id="form-profile-reminders" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -545,7 +548,7 @@
             <label class="flex justify-between items-center p-3 rounded-xl bg-slate-800 border border-slate-700"><span>Chest pain during activity?</span><select name="q_chest" title="Chest pain during activity" class="min-h-[36px] bg-slate-900 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
             <label class="flex justify-between items-center p-3 rounded-xl bg-slate-800 border border-slate-700"><span>Lose balance from dizziness?</span><select name="q_dizzy" title="Dizziness concern" class="min-h-[36px] bg-slate-900 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
             <label class="flex justify-between items-center p-3 rounded-xl bg-slate-800 border border-slate-700"><span>Bone or joint issue worsened by movement?</span><select name="q_bone" title="Bone or joint concern" class="min-h-[36px] bg-slate-900 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
-            <label class="flex justify-between items-center p-3 rounded-xl bg-slate-800 border border-slate-700"><span>Prescribed heart or blood pressure medication?</span><select name="q_meds" title="Medication concern" class="min-h-[36px] bg-slate-900 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
+            <label class="flex justify-between items-center p-3 rounded-xl bg-slate-800 border border-slate-700"><span>Prescribed heart or blood pressure medication?</span><select name="q_meds" title="Medication concern" class="min-h-[36px] bg-slate-800 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
           </div>
           <div><span class="text-xs text-slate-300 block mb-2">Sensitive areas to protect</span><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" name="limitations" value="knee" class="accent-emerald-500">Knee</label><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" name="limitations" value="lower_back" class="accent-emerald-500">Lower Back</label><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" name="limitations" value="shoulder" class="accent-emerald-500">Shoulder</label><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 flex items-center gap-2"><input type="checkbox" name="limitations" value="wrist" class="accent-emerald-500">Wrist</label></div></div>
           <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-800 text-xs text-slate-300"><input type="checkbox" required checked class="mt-0.5 accent-emerald-500"><span>I understand this provides fitness guidance, not medical care.</span></label>
@@ -575,7 +578,7 @@
       </form>
     </div>
 
-    <script type="module" src="js/app.js?v=7"></script>
+    <script type="module" src="js/app.js?v=9"></script>
     <script>
       if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     </script>
