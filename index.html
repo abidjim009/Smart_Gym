@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en" class="light scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Smart Gym — Personal Training &amp; Form Tracker</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ======================================================================
+       CLEAN LIGHT (WHITE) THEME SYSTEM WITH ELECTRIC BLUE UNIFIED CONTROLS
+       60% Main:      Pure & Soft White (#F4F7FB / #FFFFFF)
+       30% Secondary: Electric Blue     (#1E5EFF)
+       10% Accent:    Warm Amber/Orange (#FF7A1A) for badges & highlights
+       ====================================================================== */
+    :root {
+      --light-base: #F4F7FB;
+      --light-surface: #FFFFFF;
+      --light-elevated: #F1F5F9;
+      --ink-primary: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --electric-blue: #1E5EFF;
+      --electric-blue-bright: #1D4ED8;
+      --electric-blue-tint: rgba(30, 94, 255, 0.08);
+      --electric-blue-border: rgba(30, 94, 255, 0.25);
+      --sunset-orange: #FF7A1A;
+      --sunset-orange-hover: #EA680C;
+      --sunset-orange-tint: rgba(255, 122, 26, 0.10);
+      --sunset-orange-border: rgba(255, 122, 26, 0.38);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-step { animation: fadeSlideUp 0.22s ease-out forwards; }
+    .choice-card {
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 60% Main: Crisp White & Soft Slate Canvas */
+    body,
+    #landing-page,
+    #auth-page,
+    #main-app-shell {
+      background-color: var(--light-base) !important;
+      background-image: none !important;
+      color: var(--ink-primary) !important;
+    }
+
+    header {
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(10px);
+      border-bottom-color: #E2E8F0 !important;
+    }
+
+    .bg-slate-950,
+    .bg-slate-950\/70,
+    .bg-slate-950\/80,
+    .bg-slate-950\/85,
+    .bg-slate-950\/90,
+    .bg-slate-950\/95 {
+      background-color: var(--light-base) !important;
+    }
+
+    .bg-slate-900,
+    .bg-slate-900\/70,
+    .bg-slate-900\/80,
+    .bg-slate-900\/90,
+    .bg-slate-900\/95,
+    .bg-\[\#070b1e\] {
+      background-color: var(--light-surface) !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    .bg-slate-800,
+    .bg-slate-800\/50,
+    .bg-slate-800\/60,
+    .bg-slate-800\/70,
+    .bg-slate-800\/80,
+    .bg-slate-800\/90 {
+      background-color: var(--light-elevated) !important;
+      border-color: #CBD5E1 !important;
+    }
+
+    /* High-Contrast Typography for White Surfaces */
+    .text-white,
+    .text-slate-100 {
+      color: var(--ink-primary) !important;
+    }
+
+    .text-slate-200,
+    .text-slate-300 {
+      color: var(--ink-secondary) !important;
+    }
+
+    .text-slate-400,
+    .text-slate-500 {
+      color: var(--ink-muted) !important;
+    }
+
+    /* Keep White Text on Solid Primary & Secondary Buttons */
+    .bg-sky-600,
+    .bg-sky-500,
+    .bg-sky-700,
+    .bg-indigo-600,
+    .bg-emerald-600,
+    .bg-emerald-500,
+    .bg-rose-600,
+    .bg-rose-700,
+    .bg-sky-600 *,
+    .bg-sky-500 *,
+    .bg-emerald-600 *,
+    .bg-emerald-500 * {
+      color: #FFFFFF !important;
+    }
+
+    /* Inputs, Selects & Textareas */
+    input,
+    select,
+    textarea {
+      background-color: #FFFFFF !important;
+      color: var(--ink-primary) !important;
+      border-color: #CBD5E1 !important;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #94A3B8 !important;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--electric-blue) !important;
+      box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.14) !important;
+      outline: none !important;
+    }
+
+    /* Unified Electric Blue Primary Action Buttons (Login, Register & Submit) */
+    .border-slate-800,
+    .border-slate-800\/80,
+    .border-slate-800\/90,
+    .border-slate-700,
+    .border-slate-700\/80 {
+      border-color: #E2E8F0 !important;
+    }
+
+    .bg-sky-600,
+    .bg-sky-500,
+    .bg-sky-700,
+    .bg-indigo-600,
+    .bg-emerald-600,
+    .bg-emerald-500 {
+      background-color: var(--electric-blue) !important;
+      border-color: var(--electric-blue) !important;
+      box-shadow: 0 6px 16px -4px rgba(30, 94, 255, 0.32) !important;
+    }
+
+    .bg-sky-600:hover,
+    .bg-sky-500:hover,
+    .bg-sky-700:hover,
+    .bg-emerald-600:hover,
+    .bg-emerald-500:hover {
+      background-color: var(--electric-blue-bright) !important;
+    }
+
+    .bg-sky-950,
+    .bg-sky-950\/30,
+    .bg-sky-950\/40,
+    .bg-sky-950\/50,
+    .bg-sky-950\/70,
+    .bg-sky-600\/15,
+    .bg-sky-600\/25,
+    .bg-sky-500\/15,
+    .bg-sky-500\/20 {
+      background-color: var(--electric-blue-tint) !important;
+      border-color: var(--electric-blue-border) !important;
+    }
+
+    .text-sky-400,
+    .text-sky-300,
+    .text-sky-200 {
+      color: var(--electric-blue) !important;
+    }
+
+    .border-sky-400,
+    .border-sky-500,
+    .border-sky-700\/50,
+    .border-sky-800\/50 {
+      border-color: var(--electric-blue) !important;
+    }
+
+    .from-slate-900.to-emerald-950\/50,
+    .from-sky-950\/50.to-slate-900,
+    .from-emerald-950\/70.via-slate-900.to-sky-950\/60 {
+      background-image: none !important;
+      background-color: var(--light-surface) !important;
+      border-color: #E2E8F0 !important;
+    }
+
+    /* Subtle Tints & Selected Cards */
+    .bg-emerald-600\/15,
+    .bg-emerald-600\/20,
+    .bg-emerald-600\/25,
+    .bg-emerald-600\/30,
+    .bg-emerald-500\/10,
+    .bg-emerald-500\/15,
+    .bg-emerald-500\/20,
+    .bg-emerald-950,
+    .bg-emerald-950\/30,
+    .bg-emerald-950\/50,
+    .bg-emerald-950\/60,
+    .bg-emerald-950\/70,
+    .bg-emerald-950\/90 {
+      background-color: var(--electric-blue-tint) !important;
+      border-color: var(--electric-blue-border) !important;
+    }
+
+    .text-emerald-400,
+    .text-emerald-300,
+    .text-emerald-200 {
+      color: var(--electric-blue) !important;
+    }
+
+    .border-emerald-500,
+    .border-emerald-400,
+    .border-emerald-500\/30,
+    .border-emerald-500\/40,
+    .border-emerald-500\/50,
+    .border-emerald-600\/40,
+    .border-emerald-600\/50 {
+      border-color: var(--electric-blue) !important;
+    }
+
+    .choice-card.selected {
+      border-color: var(--electric-blue) !important;
+      background-color: var(--electric-blue-tint) !important;
+    }
+
+    .from-emerald-500.to-sky-400,
+    .from-emerald-400.to-sky-400 {
+      background-image: none !important;
+      background-color: var(--electric-blue) !important;
+    }
+
+    #toast-banner {
+      background-color: var(--ink-primary) !important;
+      color: #FFFFFF !important;
+      border: 1px solid var(--electric-blue) !important;
+    }
+
+    /* Keep Form Coach Video Feed Dark for Skeleton Contrast */
+    #coach-video {
+      background-color: #0B0D12 !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-lg"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. INTERACTIVE MODERN LANDING PAGE                                    -->
+  <!-- ===================================================================== -->
+  <div id="landing-page" class="min-h-screen flex flex-col bg-slate-50">
+    <!-- Sticky Navigation -->
+    <header class="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+        <a href="#landing-hero" class="flex items-center gap-2.5">
+          <img src="logo.jpg" alt="Smart Gym Logo" class="w-8 h-8 rounded-xl object-contain border border-slate-300 bg-white">
+          <span class="font-extrabold text-xl tracking-tight">Smart<span class="text-sky-600">Gym</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+          <a href="#section-about" class="hover:text-sky-600 transition">About Gym</a>
+          <a href="#section-strength" class="hover:text-sky-600 transition">Physical Strength</a>
+          <a href="#section-modules" class="hover:text-sky-600 transition">Core Modules</a>
+          <a href="#section-manual" class="hover:text-sky-600 transition">User Manual</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="openAuthGateway('login')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm transition">Log In</button>
+          <button type="button" onclick="openAuthGateway('register')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">Register</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- HERO SECTION WITH INTERACTIVE ROUTINE PREVIEWER -->
+      <section id="landing-hero" class="max-w-6xl mx-auto px-4 py-12 lg:py-16 grid lg:grid-cols-2 gap-10 items-center">
+        <div class="animate-step space-y-5">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
+            <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+            Personal Workout Planner &amp; On-Device Form Tracker
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight text-slate-900">
+            Structured workouts built around <span class="text-sky-600">your body and goals.</span>
+          </h1>
+          <p class="text-slate-600 text-base leading-relaxed">
+            Log your sets and reps, follow a safe 4-week routine tailored to your equipment and joint health, and check your exercise posture privately on your own device.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" onclick="openAuthGateway('register')" class="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">Create Athlete Account</button>
+            <a href="#section-manual" class="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-sm transition">Explore User Manual ↓</a>
+          </div>
+          <div class="grid grid-cols-3 gap-4 pt-5 border-t border-slate-200 text-xs">
+            <div><p class="text-lg font-extrabold text-slate-900">4-Week Plans</p><p class="text-slate-500">Adapted to your schedule</p></div>
+            <div><p class="text-lg font-extrabold text-sky-600">Private Video</p><p class="text-slate-500">Processed on your device</p></div>
+            <div><p class="text-lg font-extrabold text-sky-600">Injury Safe</p><p class="text-slate-500">Joint-aware exercise filter</p></div>
+          </div>
+        </div>
+
+        <!-- Interactive Routine Switcher Card -->
+        <div class="rounded-3xl bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div>
+              <span class="text-[11px] font-bold text-sky-600 uppercase tracking-wider">Interactive Session Preview</span>
+              <h2 id="hero-preview-title" class="text-lg font-bold text-slate-900 mt-0.5">Full-Body Strength Session</h2>
+            </div>
+            <span id="hero-preview-duration" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">30 mins</span>
+          </div>
+
+          <!-- Routine Mode Switcher Buttons -->
+          <div class="grid grid-cols-3 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+            <button type="button" data-hero-preset="strength" class="py-2 px-2 rounded-lg bg-sky-600 text-white font-bold transition">Strength</button>
+            <button type="button" data-hero-preset="core" class="py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition">Core &amp; Burn</button>
+            <button type="button" data-hero-preset="mobility" class="py-2 px-2 rounded-lg text-slate-600 hover:text-slate-900 font-semibold transition">Joint Safe</button>
+          </div>
+
+          <div id="hero-preview-list" class="space-y-2.5 text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-slate-900">Bodyweight Squat</p>
+                <p class="text-xs text-slate-500">3 sets × 12 reps • Quads &amp; Glutes</p>
+              </div>
+              <span class="text-xs font-semibold text-sky-600">Live Coach</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-slate-900">Push-up (Standard or Knee)</p>
+                <p class="text-xs text-slate-500">3 sets × 10 reps • Chest &amp; Triceps</p>
+              </div>
+              <span class="text-xs font-semibold text-sky-600">Live Coach</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-slate-900">Forearm Plank</p>
+                <p class="text-xs text-slate-500">3 sets × 30 sec hold • Core Stability</p>
+              </div>
+              <span class="text-xs font-semibold text-sky-600">Live Coach</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+            <span id="hero-preview-focus" class="text-slate-600">Target: Progressive overload &amp; balanced hypertrophy</span>
+            <strong id="hero-preview-score" class="text-sky-600 text-sm">94 / 100</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 2: ABOUT SMART GYM                                          -->
+      <!-- =================================================================== -->
+      <section id="section-about" class="border-t border-slate-200 bg-white py-14">
+        <div class="max-w-6xl mx-auto px-4 space-y-8">
+          <div class="max-w-3xl space-y-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">About Smart Gym</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Intelligent training designed around human biomechanics and privacy.</h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Most fitness apps hand out generic routines without checking joint history, available equipment, or movement posture. Smart Gym combines structured periodization, clinical safety screening, and real-time computer vision inside a fast, offline-ready workspace.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5">
+            <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 font-extrabold flex items-center justify-center text-sm">01</div>
+              <h3 class="text-lg font-bold text-slate-900">Adaptive Periodization</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Every 4-week cycle automatically scales sets and reps across Weeks 1–3 before introducing a lighter Week 4 deload to prevent overtraining and plateaus.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 font-extrabold flex items-center justify-center text-sm">02</div>
+              <h3 class="text-lg font-bold text-slate-900">On-Device Pose Intelligence</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Powered by MediaPipe 33-landmark pose estimation running directly in your browser. Your webcam video is never recorded or uploaded to any external server.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 font-extrabold flex items-center justify-center text-sm">03</div>
+              <h3 class="text-lg font-bold text-slate-900">PAR-Q+ &amp; Joint Guardrails</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Flagging sensitive areas—such as knees, lower back, shoulders, or wrists—filters out high-impact loads and adjusts depth targets automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 3: PHYSICAL STRENGTH & TRAINING PILLARS (INTERACTIVE)       -->
+      <!-- =================================================================== -->
+      <section id="section-strength" class="border-t border-slate-200 py-14">
+        <div class="max-w-6xl mx-auto px-4 space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Physical Strength Science</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Four pillars of complete physical capability.</h2>
+              <p class="text-sm text-slate-600">
+                Select any physical strength dimension below to inspect how Smart Gym structures rep ranges, rest intervals, and exercise selection for your body.
+              </p>
+            </div>
+            <span class="text-xs px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600">Click a pillar to inspect →</span>
+          </div>
+
+          <!-- 4 Interactive Pillar Cards -->
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3" id="strength-pillar-tabs">
+            <button type="button" data-pillar="hypertrophy" class="choice-card selected p-4 rounded-2xl bg-white border border-slate-200 text-left">
+              <span class="text-[11px] font-bold uppercase text-sky-600">Pillar 01</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Muscular Strength</h3>
+              <p class="text-xs text-slate-500 mt-1">Force production &amp; progressive load</p>
+            </button>
+
+            <button type="button" data-pillar="core" class="choice-card p-4 rounded-2xl bg-white border border-slate-200 text-left">
+              <span class="text-[11px] font-bold uppercase text-sky-600">Pillar 02</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Core &amp; Posture</h3>
+              <p class="text-xs text-slate-500 mt-1">Spinal bracing &amp; anti-rotation control</p>
+            </button>
+
+            <button type="button" data-pillar="endurance" class="choice-card p-4 rounded-2xl bg-white border border-slate-200 text-left">
+              <span class="text-[11px] font-bold uppercase text-sky-600">Pillar 03</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Metabolic Stamina</h3>
+              <p class="text-xs text-slate-500 mt-1">Work capacity &amp; daily calorie burn</p>
+            </button>
+
+            <button type="button" data-pillar="mobility" class="choice-card p-4 rounded-2xl bg-white border border-slate-200 text-left">
+              <span class="text-[11px] font-bold uppercase text-sky-600">Pillar 04</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Joint Mobility</h3>
+              <p class="text-xs text-slate-500 mt-1">Pain-free range of motion &amp; recovery</p>
+            </button>
+          </div>
+
+          <!-- Dynamic Pillar Detail Panel -->
+          <div id="strength-pillar-detail" class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 grid lg:grid-cols-3 gap-6 items-center shadow-sm">
+            <div class="lg:col-span-2 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="pillar-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Maximal Force &amp; Hypertrophy</span>
+                <span id="pillar-protocol" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">3–4 Sets × 6–10 Reps • 60–90s Rest</span>
+              </div>
+              <h3 id="pillar-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Building Functional &amp; Structural Strength</h3>
+              <p id="pillar-desc" class="text-sm text-slate-600 leading-relaxed">
+                Strength training recruits high-threshold motor units, increases bone mineral density, and reinforces tendons around major joints. Smart Gym tracks your previous weights and rep targets so every session applies safe, measurable progressive overload.
+              </p>
+              <div class="pt-1 flex flex-wrap gap-2" id="pillar-exercises">
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700">Goblet Squat</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700">Barbell Bench Press</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700">One-Arm Dumbbell Row</span>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-600">Key Physiological Impact</p>
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-slate-600">Neuromuscular Output</span><strong id="pillar-stat-1" class="text-sky-600">92%</strong></div>
+                  <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="pillar-bar-1" class="h-full bg-sky-600" style="width:92%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-slate-600">Joint &amp; Tendon Resilience</span><strong id="pillar-stat-2" class="text-sky-600">85%</strong></div>
+                  <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="pillar-bar-2" class="h-full bg-sky-600" style="width:85%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="text-slate-600">Resting Metabolic Lift</span><strong id="pillar-stat-3" class="text-sky-600">88%</strong></div>
+                  <div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="pillar-bar-3" class="h-full bg-sky-600" style="width:88%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 4: PLATFORM WORKSPACE MODULES                               -->
+      <!-- =================================================================== -->
+      <section id="section-modules" class="border-t border-slate-200 bg-white py-14">
+        <div class="max-w-6xl mx-auto px-4 space-y-8">
+          <div class="max-w-2xl space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Integrated Ecosystem</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">Everything you need inside one unified workspace.</h2>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-600">TODAY DASHBOARD</span>
+              <h3 class="text-base font-bold text-slate-900">4-Block Active Set Logger</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Track sets completed, switch between reps and static hold timers, enter manual load or camera scan codes, and run automatic rest timers.</p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-600">FITWITHAI ENGINE</span>
+              <h3 class="text-base font-bold text-slate-900">Biometric Split Generator</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Calculates BMI, basal metabolic rate, and daily calorie expenditure from your height, weight, and age to build customized multi-day splits.</p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-600">FORM COACH</span>
+              <h3 class="text-base font-bold text-slate-900">Live Camera &amp; Video Analysis</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Count reps in real time via webcam or upload recorded MP4/WebM clips for instant joint-angle feedback and numeric form scoring.</p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-600">PRESCRIPTION MATCHER</span>
+              <h3 class="text-base font-bold text-slate-900">Physio &amp; Rehab Guidance</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Upload or paste doctor recommendations to automatically match safe low-impact exercises with written instructions and video tutorials.</p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-600">EXERCISE LIBRARY</span>
+              <h3 class="text-base font-bold text-slate-900">Verified Video Tutorials</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Filter exercises by equipment (`No Equipment`, `Home Basics`, `Full Gym`) with step-by-step form cues and click-to-play video previews.</p>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-600">DATA PORTABILITY</span>
+              <h3 class="text-base font-bold text-slate-900">Offline Mode &amp; JSON Backup</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Train with zero internet connection via local storage, sync seamlessly with MySQL when online, and export personal data as JSON anytime.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 5: INTERACTIVE USER MANUAL                                  -->
+      <!-- =================================================================== -->
+      <section id="section-manual" class="border-t border-slate-200 py-14">
+        <div class="max-w-6xl mx-auto px-4 space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl space-y-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Interactive User Manual</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">How to use Smart Gym in 5 simple steps.</h2>
+              <p class="text-sm text-slate-600">Walk through the quick-start manual below before creating your athlete account.</p>
+            </div>
+            <button type="button" onclick="openAuthGateway('register')" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs">Launch App Now →</button>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Step Selector -->
+            <div class="lg:col-span-5 space-y-2" id="manual-step-buttons">
+              <button type="button" data-manual-step="0" class="choice-card selected w-full p-4 rounded-2xl bg-white border border-slate-200 text-left flex items-center gap-3.5 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-sky-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">01</span>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Create Athlete Profile &amp; Metrics</p>
+                  <p class="text-xs text-slate-500">Set age, height, weight, goal, and gear</p>
+                </div>
+              </button>
+
+              <button type="button" data-manual-step="1" class="choice-card w-full p-4 rounded-2xl bg-white border border-slate-200 text-left flex items-center gap-3.5 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-sky-600 font-extrabold text-xs flex items-center justify-center shrink-0">02</span>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Complete PAR-Q+ Safety Check</p>
+                  <p class="text-xs text-slate-500">Protect sensitive joints automatically</p>
+                </div>
+              </button>
+
+              <button type="button" data-manual-step="2" class="choice-card w-full p-4 rounded-2xl bg-white border border-slate-200 text-left flex items-center gap-3.5 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-sky-600 font-extrabold text-xs flex items-center justify-center shrink-0">03</span>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Follow Today's 4-Block Session</p>
+                  <p class="text-xs text-slate-500">Log sets, swap movements, and track rest</p>
+                </div>
+              </button>
+
+              <button type="button" data-manual-step="3" class="choice-card w-full p-4 rounded-2xl bg-white border border-slate-200 text-left flex items-center gap-3.5 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-sky-600 font-extrabold text-xs flex items-center justify-center shrink-0">04</span>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Run On-Device AI Form Check</p>
+                  <p class="text-xs text-slate-500">Live camera or recorded clip evaluation</p>
+                </div>
+              </button>
+
+              <button type="button" data-manual-step="4" class="choice-card w-full p-4 rounded-2xl bg-white border border-slate-200 text-left flex items-center gap-3.5 shadow-sm">
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-sky-600 font-extrabold text-xs flex items-center justify-center shrink-0">05</span>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">Track Progress &amp; Export Backup</p>
+                  <p class="text-xs text-slate-500">Review streaks and download JSON data</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Right Interactive Manual Reader -->
+            <div class="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5 shadow-sm">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <span id="manual-step-tag" class="text-xs font-bold uppercase tracking-wider text-sky-600">Step 01 of 05 • Onboarding</span>
+                <div class="flex gap-2">
+                  <button type="button" id="btn-manual-prev" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">← Prev</button>
+                  <button type="button" id="btn-manual-next" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Next →</button>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h3 id="manual-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">Create Your Athlete Profile &amp; Body Metrics</h3>
+                <p id="manual-summary" class="text-sm text-slate-600 leading-relaxed">
+                  Click Register at the top right to enter your name, age, gender, height, and weight. Smart Gym immediately computes your live Body Mass Index (BMI) and daily calorie target, or lets you explore immediately in Offline Guest Mode.
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <p class="text-xs font-bold uppercase text-sky-600">Action Checklist</p>
+                <ul id="manual-checklist" class="text-xs sm:text-sm text-slate-600 list-disc pl-5 space-y-1.5">
+                  <li>Select your primary goal: Build Muscle, Lose Weight, Move More, Stay Mobile, or Recovery.</li>
+                  <li>Choose your equipment level: No Equipment, Home Basics, or Full Gym.</li>
+                  <li>Verify your live BMI zone and estimated daily energy burn before submitting.</li>
+                </ul>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <span id="manual-tip" class="text-slate-700"><strong class="text-sky-600">Pro Tip:</strong> You can switch between kg/lb and cm/ft anytime inside Athlete &amp; Safety.</span>
+                <button type="button" onclick="openAuthGateway('register')" class="px-3.5 py-1.5 rounded-lg bg-sky-600 text-white font-bold">Try Step 01 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 py-6 px-4 text-xs text-slate-500 bg-white">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <p>Smart Gym provides general fitness guidance and is <strong>not medical software</strong>.</p>
+        <p class="text-slate-700 font-medium">MD. Abid Hasan , undergraduate SWE student</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. ATHLETE / INDIVIDUAL LOGIN & REGISTRATION GATEWAY (UNIFIED BLUE)   -->
+  <!-- ===================================================================== -->
+  <div id="auth-page" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50">
+    <div class="max-w-lg w-full bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+      <div class="flex justify-between mb-5"><button type="button" onclick="openLandingPage()" class="text-xs text-slate-500 hover:text-slate-900">← Back to Home</button><span class="text-xs font-semibold text-sky-600">Athlete Account</span></div>
+      <div class="flex p-1 rounded-xl bg-slate-100 mb-5"><button type="button" id="tab-btn-register" class="flex-1 py-2.5 rounded-lg bg-sky-600 text-white text-sm font-bold">Register</button><button type="button" id="tab-btn-login" class="flex-1 py-2.5 rounded-lg text-slate-500 text-sm">Log In</button></div>
+      <div id="auth-panel-register">
+        <h2 class="text-xl font-bold mb-4 text-slate-900">Create Athlete Profile</h2><p id="reg-error" class="hidden text-xs text-rose-600 mb-3"></p>
+        <form id="form-athlete-register" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3"><input id="reg-name" required placeholder="Full Name" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"><input id="reg-email" type="email" required placeholder="Email" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></div>
+          <div class="grid sm:grid-cols-2 gap-3"><input id="reg-password" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"><input id="reg-age" type="number" min="16" max="100" value="23" required title="Age" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"></div>
+          <div class="grid grid-cols-2 gap-2"><button type="button" data-reg-gender="male" class="py-2.5 rounded-xl border-2 border-sky-600 bg-sky-50 text-slate-900 text-sm font-semibold">Male</button><button type="button" data-reg-gender="female" class="py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Female</button></div>
+          <div class="grid sm:grid-cols-2 gap-3"><div class="flex gap-1"><input id="reg-height" type="number" value="178" step="0.1" title="Height" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"><select id="reg-height-unit" title="Height unit" class="bg-slate-50 border border-slate-300 rounded-xl px-2 text-xs"><option value="cm">cm</option><option value="ft">ft</option></select></div><div class="flex gap-1"><input id="reg-weight" type="number" value="70" step="0.1" title="Weight" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"><select id="reg-weight-unit" title="Weight unit" class="bg-slate-50 border border-slate-300 rounded-xl px-2 text-xs"><option value="kg">kg</option><option value="lb">lb</option></select></div></div>
+          <div id="reg-live-metrics" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex justify-between text-slate-700"><span>BMI Summary</span><span>Daily Calorie Estimate</span></div>
+          <div class="grid sm:grid-cols-2 gap-3"><select id="reg-goal" title="Primary goal" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"><option value="build_strength">Build Muscle</option><option value="lose_weight">Lose Weight</option><option value="move_more">Move More</option><option value="stay_mobile">Stay Mobile</option><option value="recover">Recovery</option></select><select id="reg-equipment" title="Equipment" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"><option value="none">No Equipment</option><option value="home_basics">Home Basics</option><option value="full_gym">Full Gym</option></select></div>
+          <button id="btn-reg-submit" type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">Create Account &amp; Continue</button>
+        </form>
+      </div>
+      <div id="auth-panel-login" class="hidden"><h2 class="text-xl font-bold mb-4 text-slate-900">Sign In</h2><p id="login-error" class="hidden text-xs text-rose-600 mb-3"></p><form id="form-athlete-login" class="space-y-3"><input id="login-email" type="email" required placeholder="Email" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"><input id="login-password" type="password" required placeholder="Password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm"><button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">Sign In</button></form><button type="button" id="btn-enter-demo-mode" class="w-full text-xs text-slate-500 mt-4 underline">Continue in Offline Guest Mode</button></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN APPLICATION WORKSPACE                                         -->
+  <!-- ===================================================================== -->
+  <div id="main-app-shell" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" data-tab="today" class="flex items-center gap-2.5 text-left">
+          <img src="logo.jpg" alt="Smart Gym Logo" class="w-7 h-7 rounded-lg object-contain border border-slate-300 bg-white">
+          <span class="font-bold text-lg tracking-tight text-slate-900">Smart Gym</span>
+        </button>
+        <div class="flex items-center gap-2 text-sm">
+          <button id="btn-reopen-welcome" type="button" class="hidden sm:inline-flex min-h-[38px] px-3 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs">Setup Wizard</button>
+          <button id="btn-header-profile" type="button" title="Open Athlete Profile & Settings" class="min-h-[38px] px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center gap-2 text-slate-800 font-medium"><span id="header-user-avatar" class="w-6 h-6 rounded-full bg-sky-100 border border-sky-300 text-sky-700 text-xs font-bold flex items-center justify-center">A</span><span id="header-user-name">Athlete</span><span id="header-sync-badge" class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Guest</span></button>
+          <button id="btn-header-auth" type="button" class="min-h-[38px] px-3.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs">Sync / Sign In</button>
+          <button type="button" onclick="signOutToLanding()" class="min-h-[38px] px-3 py-1 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 text-xs font-semibold">Log Out</button>
+        </div>
+      </div>
+
+      <nav class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto text-sm font-medium">
+        <button type="button" data-tab="today" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-sky-600 text-white whitespace-nowrap shadow-sm">Today</button>
+        <button type="button" data-tab="fitwithai" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">FitWithAI</button>
+        <button type="button" data-tab="coach" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">Coach</button>
+        <button type="button" data-tab="prescription" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">Prescription</button>
+        <button type="button" data-tab="plan" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">Monthly Plan</button>
+        <button type="button" data-tab="library" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">Library</button>
+        <button type="button" data-tab="progress" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">Progress</button>
+        <button type="button" data-tab="profile" class="min-h-[38px] px-4 py-1.5 rounded-xl text-slate-700 hover:bg-slate-100 whitespace-nowrap">Athlete &amp; Safety</button>
+      </nav>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+      <section id="tab-today" class="tab-panel"><div id="today-content"></div></section>
+      <section id="tab-fitwithai" class="tab-panel hidden"><div id="fitwithai-root"></div></section>
+      <section id="tab-plan" class="tab-panel hidden"><div id="plan-content"></div></section>
+
+      <section id="tab-coach" class="tab-panel hidden">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div><h2 class="text-xl font-bold text-slate-900">Form Coach</h2><p class="text-xs text-slate-500">Pose tracking runs locally in your browser. Video is never uploaded to the server.</p></div>
+            <select id="coach-exercise-select" title="Coach exercise" aria-label="Coach exercise" class="min-h-[42px] bg-slate-50 border border-slate-300 rounded-xl px-3.5 text-sm"></select>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3 mb-4">
+            <button type="button" id="btn-mode-live" class="min-h-[60px] p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-600 text-left"><div class="flex justify-between"><span class="font-bold text-sm text-slate-900">1. Live Camera</span><span class="text-[10px] px-2 py-0.5 rounded bg-sky-100 text-sky-800">Real-Time</span></div><p class="text-xs text-slate-600 mt-1">Use your webcam for live rep counting and posture tips.</p></button>
+            <button type="button" id="btn-mode-upload" class="min-h-[60px] p-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-left"><div class="flex justify-between"><span class="font-bold text-sm text-slate-900">2. Manual Video Upload</span><span class="text-[10px] px-2 py-0.5 rounded bg-sky-100 text-sky-800">Recorded Clip</span></div><p class="text-xs text-slate-500 mt-1">Analyze an MP4, WebM, or MOV recording locally.</p></button>
+          </div>
+
+          <p id="coach-setup-guide" class="text-xs text-sky-800 bg-sky-50 border border-sky-200 px-3 py-2 rounded-xl mb-4">Camera setup: Side or 45° angle, 2 meters away, full body visible</p>
+
+          <div id="panel-coach-live">
+            <div id="coach-start-controls" class="space-y-3 mb-4">
+              <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm cursor-pointer"><input id="coach-consent-check" type="checkbox" class="w-4 h-4 accent-sky-600"><span>I consent to on-device camera pose tracking.</span></label>
+              <button id="btn-coach-check" type="button" class="min-h-[44px] px-5 py-2.5 rounded-xl bg-sky-600 text-white font-bold text-sm">1. Start Camera &amp; Run Setup Check</button>
+            </div>
+            <div id="coach-active-controls" class="hidden space-y-3 mb-4"><div id="coach-setup-status" class="text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200">Initializing camera...</div><div class="flex flex-wrap gap-2.5"><button id="btn-coach-begin-set" type="button" disabled class="min-h-[44px] px-5 rounded-xl bg-sky-600 disabled:opacity-40 font-bold text-sm">2. Begin Rep Counting</button><button id="btn-coach-finish" type="button" class="min-h-[44px] px-5 rounded-xl bg-sky-600 font-bold text-sm">Finish &amp; Save Set</button><button id="btn-coach-stop" type="button" class="min-h-[44px] px-5 rounded-xl bg-rose-600 font-bold text-sm">STOP</button></div></div>
+          </div>
+
+          <div id="panel-coach-upload" class="hidden space-y-3 mb-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-3"><div><label for="coach-video-file" class="block text-sm font-semibold text-slate-900">Choose Workout Video File</label><p class="text-xs text-slate-500">Processed locally—never sent to a server.</p></div><select id="coach-upload-speed" title="Video playback speed" class="min-h-[38px] bg-white border border-slate-300 rounded-xl px-3 text-xs"><option value="1">1.0x Normal</option><option value="0.75">0.75x Slow</option></select></div>
+              <input id="coach-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-200 file:text-slate-800">
+              <div class="flex flex-wrap gap-2.5"><button id="btn-upload-analyze" type="button" class="min-h-[44px] px-5 rounded-xl bg-sky-600 text-white font-bold text-sm">Analyze Uploaded Video</button><button id="btn-upload-finish" type="button" class="hidden min-h-[44px] px-5 rounded-xl bg-sky-600 text-white font-bold text-sm">Finish &amp; Save Report</button><button id="btn-upload-stop" type="button" class="hidden min-h-[44px] px-4 rounded-xl bg-rose-600 text-white font-bold text-sm">Cancel</button></div>
+            </div>
+          </div>
+
+          <div class="relative max-w-xl mx-auto rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video">
+            <video id="coach-video" class="w-full h-full object-contain bg-black" playsinline muted></video>
+            <canvas id="coach-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between bg-slate-950/90 px-4 py-2 rounded-xl border border-slate-800"><div><span class="text-[11px] text-slate-400 block">Reps / Secs</span><span id="coach-rep-count" class="text-xl font-bold text-sky-400">0</span></div><p id="coach-live-cue" class="text-xs sm:text-sm font-medium text-center px-2 text-white">Ready when you are</p><div class="text-right"><span class="text-[11px] text-slate-400 block">Last Rep</span><span id="coach-last-score" class="text-base font-bold text-sky-400">—</span></div></div>
+          </div>
+          <div id="coach-report-box" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-sky-600/50"></div>
+        </div>
+      </section>
+
+      <section id="tab-prescription" class="tab-panel hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div><span class="text-xs uppercase tracking-wider text-sky-600 font-semibold">Consent-Based Guidance</span><h2 class="text-xl font-bold mt-0.5 text-slate-900">Prescription &amp; Physio Note Analyzer</h2><p class="text-xs text-slate-500 mt-1">Upload or paste doctor recommendations and match them with verified exercise instructions and demos.</p></div>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">Not Medical Software</span>
+          </div>
+
+          <div class="mb-4"><span class="text-[11px] text-slate-500 block mb-1.5">Quick test examples:</span><div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" data-rx-sample="Doctor advised: Glute bridge and Bird-dog daily for mild lower back stiffness. Avoid heavy spinal loading." class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-700">Back Rehab Sample</button>
+            <button type="button" data-rx-sample="Patient recovering from mild right knee strain. Needs gentle low-impact leg and core movement without deep knee bending." class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-700">Knee Precaution Sample</button>
+            <button type="button" data-rx-sample="Physio note: Wall push-up, Seated band row, and Forearm plank 3x/week for shoulder posture." class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-700">Upper-Body Rehab Sample</button>
+          </div></div>
+
+          <form id="form-prescription-analyze" class="space-y-4">
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-3"><div><label for="rx-file-input" class="block text-sm font-semibold text-slate-900">1. Upload Prescription</label><p class="text-xs text-slate-500 mt-0.5">Image, PDF, or TXT file.</p></div><input id="rx-file-input" type="file" accept="image/*,.pdf,.txt" class="block w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-200 file:text-slate-800"><div id="rx-image-preview-wrap" class="hidden"><img id="rx-image-preview" alt="Prescription preview" class="max-h-36 rounded-xl border border-slate-300 object-contain bg-white p-1"></div></div>
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"><label for="rx-text-input" class="block text-sm font-semibold text-slate-900">2. Prescription Notes</label><textarea id="rx-text-input" rows="4" placeholder="Paste doctor or physiotherapist recommendations..." class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm"></textarea></div>
+            </div>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs cursor-pointer text-slate-700"><input id="rx-consent-check" type="checkbox" required class="w-4 h-4 mt-0.5 accent-sky-600"><span><strong>Explicit Consent:</strong> I consent to analyzing this note for library exercise matches. This is fitness guidance, not medical diagnosis.</span></label>
+            <div class="flex flex-wrap gap-3"><button type="submit" id="btn-rx-submit" class="min-h-[44px] px-6 rounded-xl bg-sky-600 text-white font-bold text-sm">Analyze Prescription &amp; Match Exercises</button><button type="button" id="btn-rx-clear" class="min-h-[44px] px-4 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Clear</button></div>
+          </form>
+        </div>
+        <div id="rx-results-container" class="hidden space-y-5"></div>
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm"><h3 class="text-base font-bold mb-3 text-slate-900">Saved Prescription Analyses</h3><div id="rx-history-list" class="space-y-2.5 text-sm"></div></div>
+      </section>
+
+      <section id="tab-library" class="tab-panel hidden">
+        <div class="flex flex-wrap gap-3 mb-4">
+          <input id="library-search" class="flex-1 min-w-48 p-3 rounded-xl bg-white border border-slate-300" placeholder="Search exercises">
+          <select id="library-equip-filter" title="Filter exercises by equipment" aria-label="Filter exercises by equipment" class="p-3 rounded-xl bg-white border border-slate-300">
+            <option value="all">All equipment</option><option value="none">No equipment</option><option value="home_basics">Home basics</option><option value="full_gym">Full gym</option>
+          </select>
+        </div>
+        <div id="library-grid" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="tab-progress" class="tab-panel hidden">
+        <div class="grid sm:grid-cols-3 gap-3 mb-4">
+          <div class="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Workouts</div><strong id="stat-workouts" class="text-2xl text-slate-900">0</strong></div>
+          <div class="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Recent streak</div><strong id="stat-streak" class="text-2xl text-slate-900">0 days</strong></div>
+          <div class="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Average form</div><strong id="stat-form-score" class="text-2xl text-slate-900">—</strong></div>
+        </div>
+        <div id="progress-history" class="space-y-3"></div>
+      </section>
+
+      <section id="tab-profile" class="tab-panel hidden space-y-5">
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div id="prof-hero-avatar" class="w-14 h-14 rounded-2xl bg-sky-100 border border-sky-300 text-sky-800 text-xl font-bold flex items-center justify-center">A</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2"><h1 id="prof-hero-name" class="text-xl font-bold text-slate-900">Athlete</h1><span id="prof-hero-status" class="text-xs px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">Guest Mode</span><span class="text-xs px-2.5 py-0.5 rounded-lg bg-slate-100 text-sky-700 border border-slate-300">Free Plan</span></div>
+                <p id="prof-hero-meta" class="text-xs text-slate-500 mt-1">guest@smartgym.local • Units: KG • Time Zone: UTC</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2"><button id="btn-prof-wizard" type="button" class="min-h-[40px] px-4 rounded-xl bg-slate-100 text-xs font-semibold border border-slate-300 text-slate-700">Run Guided Setup</button><button id="btn-prof-auth-action" type="button" class="min-h-[40px] px-4 rounded-xl bg-sky-600 text-white text-xs font-bold">Connect Account</button></div>
+          </div>
+          <details class="mt-4 pt-3 border-t border-slate-200 text-xs"><summary class="cursor-pointer font-semibold text-sky-600">Compare Free vs. Paid Individual Plan Features</summary><div class="grid sm:grid-cols-2 gap-3 mt-3"><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><p class="font-bold mb-1 text-slate-900">Free Plan (Active)</p><ul class="space-y-1 text-slate-600 list-disc pl-4"><li>Exercise library and demos</li><li>Today, rest timer, and workout logging</li><li>Starter live camera coach</li></ul></div><div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200"><p class="font-bold text-sky-800 mb-1">Paid Plan (Coming Soon)</p><ul class="space-y-1 text-slate-700 list-disc pl-4"><li>Unlimited plan rebuilds</li><li>Unlimited coach sessions</li><li>Advanced exports and sync</li></ul></div></div></details>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-5">
+          <form id="form-profile-prefs" class="bg-white border border-slate-200 rounded-3xl p-5 space-y-4 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900">Athlete Identity &amp; Plan Settings</h2>
+            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-500">Display Name</label><input id="prof-name" type="text" required title="Display name" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="text-xs text-slate-500">Primary Goal</label><select id="prof-goal" title="Primary goal" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"><option value="build_strength">Build Strength</option><option value="lose_weight">Lose Weight</option><option value="move_more">Move More</option><option value="stay_mobile">Stay Mobile</option><option value="recover">Recover Gently</option></select></div></div>
+            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-500">Height (cm)</label><input id="prof-height" type="number" step="0.1" min="100" max="250" title="Height in centimeters" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"></div><div><label class="text-xs text-slate-500">Weight (kg)</label><input id="prof-weight" type="number" step="0.1" min="30" max="300" title="Weight in kilograms" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"></div></div>
+            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-500">Experience</label><select id="prof-exp" title="Experience" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"><option value="new">New</option><option value="some">Some Experience</option><option value="experienced">Experienced</option></select></div><div><label class="text-xs text-slate-500">Equipment</label><select id="prof-equip" title="Equipment" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"><option value="none">None</option><option value="home_basics">Home Basics</option><option value="full_gym">Full Gym</option></select></div></div>
+            <div class="grid grid-cols-3 gap-2.5"><div><label class="text-xs text-slate-500">Days</label><select id="prof-days" title="Days per week" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-2 text-sm"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div><div><label class="text-xs text-slate-500">Minutes</label><select id="prof-mins" title="Minutes per session" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-2 text-sm"><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="60">60</option></select></div><div><label class="text-xs text-slate-500">Units</label><select id="prof-units" title="Weight units" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-2 text-sm"><option value="kg">kg</option><option value="lb">lb</option></select></div></div>
+            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-slate-500">Language</label><select id="prof-lang" title="Language" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-sm"><option value="en">English</option><option value="bn">বাংলা</option></select></div><div><label class="text-xs text-slate-500">Time Zone</label><input id="prof-timezone" type="text" title="Time zone" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs"></div></div>
+            <button type="submit" class="w-full min-h-[44px] rounded-xl bg-sky-600 font-bold text-sm text-white">Save Preferences &amp; Refresh Plan</button>
+          </form>
+
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between"><h2 class="text-lg font-bold text-slate-900">Health Screening &amp; Injuries</h2><button id="btn-retake-screening" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-sky-700 border border-slate-300">Retake PAR-Q+</button></div>
+            <div id="prof-screening-banner" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+            <p class="text-xs font-medium text-slate-800">Protected Joints &amp; Limitations</p>
+            <div id="prof-limitations-grid" class="grid grid-cols-2 gap-2.5 text-xs"><label class="min-h-[42px] px-3 rounded-xl bg-slate-50 border border-slate-300 flex items-center gap-2 text-slate-700"><input type="checkbox" value="knee" class="prof-lim-check accent-sky-600">Knee</label><label class="min-h-[42px] px-3 rounded-xl bg-slate-50 border border-slate-300 flex items-center gap-2 text-slate-700"><input type="checkbox" value="lower_back" class="prof-lim-check accent-sky-600">Lower Back</label><label class="min-h-[42px] px-3 rounded-xl bg-slate-50 border border-slate-300 flex items-center gap-2 text-slate-700"><input type="checkbox" value="shoulder" class="prof-lim-check accent-sky-600">Shoulder</label><label class="min-h-[42px] px-3 rounded-xl bg-slate-50 border border-slate-300 flex items-center gap-2 text-slate-700"><input type="checkbox" value="wrist" class="prof-lim-check accent-sky-600">Wrist</label></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500">Flagged areas automatically exclude high-load exercises and reduce Form Coach depth targets.</div>
+          </div>
+
+          <form id="form-profile-reminders" class="bg-white border border-slate-200 rounded-3xl p-5 space-y-4 shadow-sm">
+            <div class="flex items-center justify-between"><div><h2 class="text-lg font-bold text-slate-900">Reminders &amp; Motivation</h2><p class="text-xs text-slate-500">Gentle nudges with rest-day streak protection.</p></div><label class="text-xs text-sky-600 font-semibold"><input id="rem-enabled" type="checkbox" class="accent-sky-600 mr-1">Enabled</label></div>
+            <div class="grid grid-cols-3 gap-2.5"><div><label class="text-xs text-slate-500">Reminder</label><input id="rem-time" type="time" title="Reminder time" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-2 text-sm"></div><div><label class="text-xs text-slate-500">Quiet Start</label><input id="rem-quiet-start" type="time" title="Quiet hours start" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-2 text-sm"></div><div><label class="text-xs text-slate-500">Quiet End</label><input id="rem-quiet-end" type="time" title="Quiet hours end" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-2 text-sm"></div></div>
+            <button type="submit" class="w-full min-h-[44px] rounded-xl bg-slate-100 border border-slate-300 font-semibold text-sm text-slate-800">Save Reminder Schedule</button>
+          </form>
+
+          <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-4 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900">Privacy Consents &amp; Data</h2>
+            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><div><p class="font-semibold text-slate-900">On-Device Camera Tracking</p><p class="text-slate-500">Video never leaves your device.</p></div><input id="consent-camera" type="checkbox" class="w-4 h-4 accent-sky-600"></label>
+            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><div><p class="font-semibold text-slate-900">Health Screening Storage</p><p class="text-slate-500">Enables injury-aware plan filtering.</p></div><input id="consent-health" type="checkbox" class="w-4 h-4 accent-sky-600"></label>
+            <div class="grid grid-cols-2 gap-2.5"><button id="btn-export-data" type="button" class="min-h-[42px] rounded-xl bg-sky-600 text-white text-xs font-bold">Export JSON</button><button id="btn-delete-account" type="button" class="min-h-[42px] rounded-xl bg-rose-600 text-white text-xs font-bold">Delete Account &amp; Data</button></div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-3 shadow-sm"><h2 class="text-lg font-bold text-slate-900">Help &amp; Quick FAQ</h2><details class="p-3 rounded-xl bg-slate-50 border border-slate-200"><summary class="font-semibold cursor-pointer text-slate-800">Does the camera upload or record my video?</summary><p class="text-xs text-slate-500 mt-2">No. Pose tracking runs on your device. Only rep counts and numeric scores are stored.</p></details><details class="p-3 rounded-xl bg-slate-50 border border-slate-200"><summary class="font-semibold cursor-pointer text-slate-800">How are injuries protected?</summary><p class="text-xs text-slate-500 mt-2">Flagged body parts exclude high-load exercises and adjust Form Coach targets.</p></details><details class="p-3 rounded-xl bg-slate-50 border border-slate-200"><summary class="font-semibold cursor-pointer text-slate-800">Can I use the app offline?</summary><p class="text-xs text-slate-500 mt-2">Yes. Plans and logs stay locally and sync to the backend after login.</p></details></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 bg-white">
+      Smart Gym is fitness guidance, <strong>not medical software</strong>. It does not diagnose or treat any condition.
+    </footer>
+
+    <div id="onboarding-overlay" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
+      <div class="max-w-xl w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div id="wizard-progress-header" class="hidden mb-6">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span id="wizard-step-label" class="font-semibold text-sky-600">Step 1 of 4</span>
+            <button type="button" id="btn-wizard-skip-top" class="text-slate-500 hover:text-slate-900 underline">Skip for now</button>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="wizard-progress-bar" class="h-full bg-sky-600 transition-all duration-300"></div></div>
+        </div>
+
+        <div id="wizard-step-0" class="animate-step space-y-6">
+          <span class="inline-block px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-xs">Quick Setup • Offline Ready</span>
+          <div><h1 class="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">Train safely anywhere—with a plan built around you.</h1><p class="text-slate-600 text-sm mt-2.5 leading-relaxed">Tell Smart Gym your goal, equipment, and sensitive joints for a safe plan and private on-device form feedback.</p></div>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs"><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><p class="font-bold mb-1 text-slate-900">Safe Monthly Plan</p><p class="text-slate-500">Avoids movements that load flagged injuries.</p></div><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><p class="font-bold mb-1 text-slate-900">One-Tap Today</p><p class="text-slate-500">Set logging, rest timer, and safe swaps.</p></div><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200"><p class="font-bold mb-1 text-slate-900">Private Camera</p><p class="text-slate-500">Video stays on your device.</p></div></div>
+          <div class="space-y-3 pt-2"><button type="button" id="btn-welcome-start" class="w-full min-h-[48px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Personalize My Plan (2 Minutes)</button><div class="grid grid-cols-2 gap-2.5"><button type="button" id="btn-welcome-skip" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-semibold border border-slate-300 hover:bg-slate-200">Skip &amp; Try Demo Now</button><button type="button" id="btn-welcome-signin" class="min-h-[44px] rounded-xl bg-slate-100 text-sky-700 font-semibold border border-slate-300 hover:bg-slate-200">Sign In / Sync</button></div></div>
+        </div>
+
+        <div id="wizard-step-1" class="hidden animate-step space-y-5">
+          <div><h2 class="text-xl font-bold text-slate-900">What should we call you, and what's your main goal?</h2><p class="text-xs text-slate-500 mt-1">Editable anytime in Athlete &amp; Safety.</p></div>
+          <div><label class="text-xs text-slate-700">First Name or Nickname</label><input id="wiz-name" type="text" placeholder="e.g. Abid" class="w-full min-h-[44px] mt-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3.5 text-sm"></div>
+          <div class="grid sm:grid-cols-2 gap-2.5" id="wiz-goal-cards">
+            <button type="button" data-value="build_strength" class="choice-card selected min-h-[54px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Build Strength</p><p class="text-xs text-slate-500">Progressive reps &amp; resistance</p></button>
+            <button type="button" data-value="lose_weight" class="choice-card min-h-[54px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Lose Weight</p><p class="text-xs text-slate-500">Higher-tempo sessions</p></button>
+            <button type="button" data-value="move_more" class="choice-card min-h-[54px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Move More</p><p class="text-xs text-slate-500">Daily energy &amp; habit</p></button>
+            <button type="button" data-value="stay_mobile" class="choice-card min-h-[54px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Stay Mobile</p><p class="text-xs text-slate-500">Joint control and posture</p></button>
+            <button type="button" data-value="recover" class="choice-card sm:col-span-2 min-h-[54px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Recover Gently</p><p class="text-xs text-slate-500">Low-impact movement</p></button>
+          </div>
+          <div class="flex justify-between pt-2"><button type="button" data-wiz-prev="0" class="min-h-[44px] px-5 rounded-xl bg-slate-100 text-slate-700 text-sm">Back</button><button type="button" data-wiz-next="2" class="min-h-[44px] px-6 rounded-xl bg-sky-600 text-white text-sm font-bold">Next: Experience &amp; Gear</button></div>
+        </div>
+
+        <div id="wizard-step-2" class="hidden animate-step space-y-5">
+          <div><h2 class="text-xl font-bold text-slate-900">Your experience &amp; available equipment</h2><p class="text-xs text-slate-500 mt-1">Only matching exercises will enter your plan.</p></div>
+          <div class="grid grid-cols-3 gap-2.5" id="wiz-exp-cards"><button type="button" data-value="new" class="choice-card selected min-h-[54px] p-3 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">New</p><p class="text-[11px] text-slate-500">Starting fresh</p></button><button type="button" data-value="some" class="choice-card min-h-[54px] p-3 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Some</p><p class="text-[11px] text-slate-500">Know basics</p></button><button type="button" data-value="experienced" class="choice-card min-h-[54px] p-3 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Experienced</p><p class="text-[11px] text-slate-500">Train regularly</p></button></div>
+          <div class="space-y-2" id="wiz-equip-cards"><button type="button" data-value="none" class="choice-card selected w-full min-h-[52px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">No Equipment</p><p class="text-xs text-slate-500">Bodyweight, outdoors, or home</p></button><button type="button" data-value="home_basics" class="choice-card w-full min-h-[52px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Home Basics</p><p class="text-xs text-slate-500">Dumbbells, bands, mat, or chair</p></button><button type="button" data-value="full_gym" class="choice-card w-full min-h-[52px] p-3.5 rounded-xl bg-slate-50 border border-slate-300 text-left"><p class="font-bold text-sm text-slate-900">Full Gym</p><p class="text-xs text-slate-500">Barbells, benches, cables, and weights</p></button></div>
+          <div class="flex justify-between pt-2"><button type="button" data-wiz-prev="1" class="min-h-[44px] px-5 rounded-xl bg-slate-100 text-slate-700 text-sm">Back</button><button type="button" data-wiz-next="3" class="min-h-[44px] px-6 rounded-xl bg-sky-600 text-white text-sm font-bold">Next: Schedule &amp; Units</button></div>
+        </div>
+
+        <div id="wizard-step-3" class="hidden animate-step space-y-5">
+          <div><h2 class="text-xl font-bold text-slate-900">Your weekly rhythm &amp; preferences</h2><p class="text-xs text-slate-500 mt-1">Rest days and a lighter final week are included.</p></div>
+          <div class="grid grid-cols-2 gap-3"><div><label class="text-xs text-slate-700">Workouts / Week</label><select id="wiz-days" title="Workouts per week" aria-label="Workouts per week" class="w-full min-h-[44px] mt-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3"><option value="2">2 days</option><option value="3" selected>3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div><div><label class="text-xs text-slate-700">Minutes / Session</label><select id="wiz-minutes" title="Minutes per session" aria-label="Minutes per session" class="w-full min-h-[44px] mt-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3"><option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="40">40 minutes</option><option value="60">60 minutes</option></select></div></div>
+          <div class="grid grid-cols-2 gap-3"><div><label class="text-xs text-slate-700">Weight Units</label><select id="wiz-units" title="Weight units" aria-label="Weight units" class="w-full min-h-[44px] mt-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3"><option value="kg" selected>Kilograms</option><option value="lb">Pounds</option></select></div><div><label class="text-xs text-slate-700">Language</label><select id="wiz-lang" title="Language" aria-label="Language" class="w-full min-h-[44px] mt-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3"><option value="en" selected>English</option><option value="bn">বাংলা</option></select></div></div>
+          <div><label class="text-xs text-slate-700" for="wiz-timezone">Time Zone (Auto-Detected)</label><input id="wiz-timezone" type="text" placeholder="UTC" title="Time zone" class="w-full min-h-[42px] mt-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3.5 text-xs"></div>
+          <div class="flex justify-between pt-2"><button type="button" data-wiz-prev="2" class="min-h-[44px] px-5 rounded-xl bg-slate-100 text-slate-700 text-sm">Back</button><button type="button" data-wiz-next="4" class="min-h-[44px] px-6 rounded-xl bg-sky-600 text-white text-sm font-bold">Next: Quick Safety Check</button></div>
+        </div>
+
+        <form id="form-wizard-complete" class="hidden animate-step space-y-4">
+          <div><h2 class="text-xl font-bold text-slate-900">Quick Health &amp; Injury Safety Check</h2><p class="text-xs text-slate-500 mt-1">Any Yes keeps the plan gentle and advises a doctor check.</p></div>
+          <div class="space-y-2 text-sm">
+            <label class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"><span>Chest pain during activity?</span><select name="q_chest" title="Chest pain during activity" class="min-h-[36px] bg-white border border-slate-300 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
+            <label class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"><span>Lose balance from dizziness?</span><select name="q_dizzy" title="Dizziness concern" class="min-h-[36px] bg-white border border-slate-300 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
+            <label class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"><span>Bone or joint issue worsened by movement?</span><select name="q_bone" title="Bone or joint concern" class="min-h-[36px] bg-white border border-slate-300 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
+            <label class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"><span>Prescribed heart or blood pressure medication?</span><select name="q_meds" title="Medication concern" class="min-h-[36px] bg-white border border-slate-300 rounded-lg px-2"><option value="no">No</option><option value="yes">Yes</option></select></label>
+          </div>
+          <div><span class="text-xs text-slate-700 block mb-2">Sensitive areas to protect</span><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2 text-slate-700"><input type="checkbox" name="limitations" value="knee" class="accent-sky-600">Knee</label><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2 text-slate-700"><input type="checkbox" name="limitations" value="lower_back" class="accent-sky-600">Lower Back</label><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2 text-slate-700"><input type="checkbox" name="limitations" value="shoulder" class="accent-sky-600">Shoulder</label><label class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-2 text-slate-700"><input type="checkbox" name="limitations" value="wrist" class="accent-sky-600">Wrist</label></div></div>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 text-xs text-slate-700"><input type="checkbox" required checked class="mt-0.5 accent-sky-600"><span>I understand this provides fitness guidance, not medical care.</span></label>
+          <div class="flex justify-between pt-2"><button type="button" data-wiz-prev="3" class="min-h-[44px] px-5 rounded-xl bg-slate-100 text-slate-700 text-sm">Back</button><button type="submit" class="min-h-[46px] px-6 rounded-xl bg-sky-600 text-white text-sm font-bold">Build My Plan &amp; Start</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="modal-auth" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+      <form id="form-auth" class="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 space-y-3 shadow-xl">
+        <div class="flex justify-between items-center">
+          <h2 class="text-lg font-bold text-slate-900">Account Sync</h2>
+          <button type="button" data-close-modal="modal-auth" class="text-slate-500 hover:text-slate-900 px-2 py-1">✕</button>
+        </div>
+        <p id="auth-error" class="hidden text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl"></p>
+        <label class="block text-sm text-slate-700">Authentication mode
+          <select name="authMode" title="Authentication mode" aria-label="Authentication mode" class="w-full min-h-[42px] mt-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="register">Create New Account</option>
+            <option value="login">Sign In to Existing Account</option>
+          </select>
+        </label>
+        <input name="displayName" type="text" placeholder="Display name (for registration)" class="w-full min-h-[42px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+        <input name="email" type="email" required placeholder="you@example.com" class="w-full min-h-[42px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+        <input name="password" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full min-h-[42px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+        <input name="birthYear" type="number" value="2000" min="1930" max="2010" placeholder="Birth year" title="Birth year" class="w-full min-h-[42px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+        <button type="submit" class="w-full min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">Continue</button>
+      </form>
+    </div>
+
+    <script type="module" src="js/app.js?v=12"></script>
+    <script>
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    </script>
+  </div>
+</body>
+</html>

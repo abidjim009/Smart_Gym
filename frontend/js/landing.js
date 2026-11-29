@@ -2,10 +2,288 @@ import { store } from './store.js';
 
 let regState = { gender: 'male' };
 
+const HERO_PRESETS = {
+  strength: {
+    title: 'Full-Body Strength Session',
+    duration: '30 mins',
+    focus: 'Target: Progressive overload & balanced hypertrophy',
+    score: '94 / 100',
+    items: [
+      { name: 'Bodyweight Squat', meta: '3 sets × 12 reps • Quads & Glutes', badge: 'Live Coach' },
+      { name: 'Push-up (Standard or Knee)', meta: '3 sets × 10 reps • Chest & Triceps', badge: 'Live Coach' },
+      { name: 'Forearm Plank', meta: '3 sets × 30 sec hold • Core Stability', badge: 'Live Coach' }
+    ]
+  },
+  core: {
+    title: 'Core & Metabolic Conditioning',
+    duration: '25 mins',
+    focus: 'Target: Elevated heart rate & trunk endurance',
+    score: '91 / 100',
+    items: [
+      { name: 'Forearm Plank', meta: '4 sets × 40 sec hold • Deep Core', badge: 'Static Timer' },
+      { name: 'Glute Bridge', meta: '3 sets × 15 reps • Posterior Chain', badge: 'Low Impact' },
+      { name: 'Bird-Dog Core Stability', meta: '3 sets × 10 reps/side • Balance', badge: 'Spine Safe' }
+    ]
+  },
+  mobility: {
+    title: 'Joint-Safe Recovery Session',
+    duration: '20 mins',
+    focus: 'Target: Knee & lower-back protected movement',
+    score: '96 / 100',
+    items: [
+      { name: 'Wall Push-Up', meta: '3 sets × 12 reps • Shoulder Friendly', badge: 'Protected' },
+      { name: 'Glute Bridge', meta: '3 sets × 12 reps • Zero Knee Shear', badge: 'Protected' },
+      { name: 'Bird-Dog Core Stability', meta: '2 sets × 8 reps • Lumbar Control', badge: 'Protected' }
+    ]
+  }
+};
+
+const STRENGTH_PILLARS = {
+  hypertrophy: {
+    badge: 'Maximal Force & Hypertrophy',
+    protocol: '3–4 Sets × 6–10 Reps • 60–90s Rest',
+    title: 'Building Functional & Structural Strength',
+    desc: 'Strength training recruits high-threshold motor units, increases bone mineral density, and reinforces tendons around major joints. Smart Gym tracks your previous weights and rep targets so every session applies safe, measurable progressive overload.',
+    exercises: ['Goblet Squat', 'Barbell Bench Press', 'One-Arm Dumbbell Row', 'Dumbbell Floor Press'],
+    stats: [
+      { label: 'Neuromuscular Output', val: '92%', color: 'emerald' },
+      { label: 'Joint & Tendon Resilience', val: '85%', color: 'sky' },
+      { label: 'Resting Metabolic Lift', val: '88%', color: 'emerald' }
+    ]
+  },
+  core: {
+    badge: 'Trunk Stability & Spinal Bracing',
+    protocol: '3 Sets × 30–45s Holds • 45s Rest',
+    title: 'Protecting the Spine & Transferring Power',
+    desc: 'A strong core resists unwanted lumbar flexion and transfers force cleanly between upper and lower limbs. Smart Gym pairs isometric holds with anti-rotation drills and switches effortlessly between rep counters and static timers.',
+    exercises: ['Forearm Plank', 'Bird-Dog Core Stability', 'Glute Bridge'],
+    stats: [
+      { label: 'Lumbar Spine Protection', val: '95%', color: 'emerald' },
+      { label: 'Postural Endurance', val: '90%', color: 'sky' },
+      { label: 'Force Transfer Efficiency', val: '86%', color: 'emerald' }
+    ]
+  },
+  endurance: {
+    badge: 'Work Capacity & Caloric Expenditure',
+    protocol: '3–4 Sets × 12–15 Reps • 30–45s Rest',
+    title: 'Sustained Stamina & Daily Energy Burn',
+    desc: 'Higher-repetition training with shorter rest intervals improves mitochondrial density, cardiovascular recovery, and fat oxidation. FitWithAI calibrates your daily calorie burn using the Mifflin-St Jeor equation tailored to your biometrics.',
+    exercises: ['Bodyweight Squat', 'Push-up', 'Seated Resistance Band Row'],
+    stats: [
+      { label: 'Aerobic & Muscular Stamina', val: '91%', color: 'emerald' },
+      { label: 'Active Caloric Expenditure', val: '94%', color: 'sky' },
+      { label: 'Inter-Set Recovery Speed', val: '87%', color: 'emerald' }
+    ]
+  },
+  mobility: {
+    badge: 'Range of Motion & Injury Prevention',
+    protocol: '2–3 Sets × 8–12 Controlled Reps • 60s Rest',
+    title: 'Pain-Free Movement Across Every Joint',
+    desc: 'Controlled eccentric tempos strengthen muscles at end-range positions while protecting sensitive knees, shoulders, wrists, and lower backs. Any joint flagged during PAR-Q+ screening automatically filters out high-stress movements.',
+    exercises: ['Wall Push-Up', 'Wall Sit', 'Glute Bridge', 'Bird-Dog Core Stability'],
+    stats: [
+      { label: 'Joint Safety & Low Impact', val: '98%', color: 'emerald' },
+      { label: 'Active Range Control', val: '89%', color: 'sky' },
+      { label: 'Week 4 Deload Recovery', val: '93%', color: 'emerald' }
+    ]
+  }
+};
+
+const MANUAL_STEPS = [
+  {
+    tag: 'Step 01 of 05 • Onboarding',
+    title: 'Create Your Athlete Profile & Body Metrics',
+    summary:
+      'Click Register at the top right to enter your name, age, gender, height, and weight. Smart Gym immediately computes your live Body Mass Index (BMI) and daily calorie target, or lets you explore immediately in Offline Guest Mode.',
+    checklist: [
+      'Select your primary goal: Build Muscle, Lose Weight, Move More, Stay Mobile, or Recovery.',
+      'Choose your equipment level: No Equipment, Home Basics, or Full Gym.',
+      'Verify your live BMI zone and estimated daily energy burn before submitting.'
+    ],
+    tip: 'You can switch between kg/lb and cm/ft anytime inside Athlete & Safety.'
+  },
+  {
+    tag: 'Step 02 of 05 • Safety Screening',
+    title: 'Complete PAR-Q+ Screening & Joint Guardrails',
+    summary:
+      'Answer four quick health readiness questions and select any sensitive joints (Knee, Lower Back, Shoulder, Wrist). Smart Gym uses these flags to exclude risky movements and calibrate gentle progression.',
+    checklist: [
+      'Flag any joint discomfort so high-load exercises are automatically replaced.',
+      'If any PAR-Q+ health question is marked Yes, Smart Gym switches to gentle recovery mode.',
+      'Update your joint guardrails anytime from the Athlete & Safety tab.'
+    ],
+    tip: 'If you report joint discomfort at the end of a workout, your 4-week plan automatically reduces load.'
+  },
+  {
+    tag: 'Step 03 of 05 • Active Workout',
+    title: "Train with Today's 4-Block Session Logger",
+    summary:
+      'Open the Today tab, check your daily readiness (High Energy, Ready, or Sore/Light), and press Start Workout. Each exercise displays four clean control blocks for sets, reps/static timer, load/scan code, and logging.',
+    checklist: [
+      'Block 1 & 2: Track completed sets (or reset with ↺ 0) and toggle between Reps and Static seconds.',
+      'Block 3 & 4: Enter weight manually, click + Log Set to launch the rest timer, or tap 📷 Scan.',
+      'Use Swap on any card to replace an exercise with a joint-safe alternative.'
+    ],
+    tip: 'Click ▶ Demo & Steps on any active exercise to watch its tutorial video mid-workout.'
+  },
+  {
+    tag: 'Step 04 of 05 • Computer Vision',
+    title: 'Evaluate Posture with the On-Device Form Coach',
+    summary:
+      'Open the Coach tab to count reps in real time using your webcam or upload a recorded MP4/WebM clip. MediaPipe tracks 33 body landmarks locally in your browser—video never leaves your device.',
+    checklist: [
+      'Position your camera at a side or 45° angle roughly 2 meters away with your full body visible.',
+      'Check the on-device camera consent box and run the quick setup verification.',
+      'Finish your set to save your numeric rep count and form score (0–100) to Progress.'
+    ],
+    tip: 'When launched via 📷 Scan inside Today, your evaluated reps and score apply directly back to your workout log.'
+  },
+  {
+    tag: 'Step 05 of 05 • Analytics & Backup',
+    title: 'Track Progress, Analyze Prescriptions & Export JSON',
+    summary:
+      'Review your workout history, streaks, and average form scores on the Progress tab, match doctor notes on the Prescription tab, and download a full JSON backup of your personal data anytime.',
+    checklist: [
+      'Paste or upload physiotherapy notes in Prescription to match verified exercises.',
+      'Track daily hydration (+250 ml / +500 ml) and mobility warmups on Today.',
+      'Download your personal data backup via Export JSON inside Athlete & Safety.'
+    ],
+    tip: 'Your data stays available offline in local storage and syncs automatically when signed in to MySQL.'
+  }
+];
+
+function bindLandingInteractivity() {
+  // 1. Hero Routine Switcher
+  document.querySelectorAll('[data-hero-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.heroPreset;
+      const preset = HERO_PRESETS[key];
+      if (!preset) return;
+
+      document.querySelectorAll('[data-hero-preset]').forEach((b) => {
+        b.className =
+          b.dataset.heroPreset === key
+            ? 'py-2 px-2 rounded-lg bg-emerald-500 text-slate-950 font-bold transition'
+            : 'py-2 px-2 rounded-lg text-slate-300 hover:text-white font-semibold transition';
+      });
+
+      const titleEl = document.getElementById('hero-preview-title');
+      const durEl = document.getElementById('hero-preview-duration');
+      const focusEl = document.getElementById('hero-preview-focus');
+      const scoreEl = document.getElementById('hero-preview-score');
+      const listEl = document.getElementById('hero-preview-list');
+
+      if (titleEl) titleEl.textContent = preset.title;
+      if (durEl) durEl.textContent = preset.duration;
+      if (focusEl) focusEl.textContent = preset.focus;
+      if (scoreEl) scoreEl.textContent = preset.score;
+      if (listEl) {
+        listEl.innerHTML = preset.items
+          .map(
+            (item) => `
+            <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between animate-step">
+              <div>
+                <p class="font-semibold text-white">${item.name}</p>
+                <p class="text-xs text-slate-400">${item.meta}</p>
+              </div>
+              <span class="text-xs font-semibold text-emerald-400">${item.badge}</span>
+            </div>`
+          )
+          .join('');
+      }
+    });
+  });
+
+  // 2. Physical Strength Pillar Explorer
+  document.querySelectorAll('[data-pillar]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const key = card.dataset.pillar;
+      const data = STRENGTH_PILLARS[key];
+      if (!data) return;
+
+      document.querySelectorAll('[data-pillar]').forEach((c) => {
+        c.classList.toggle('selected', c.dataset.pillar === key);
+      });
+
+      const badge = document.getElementById('pillar-badge');
+      const protocol = document.getElementById('pillar-protocol');
+      const title = document.getElementById('pillar-title');
+      const desc = document.getElementById('pillar-desc');
+      const exWrap = document.getElementById('pillar-exercises');
+
+      if (badge) badge.textContent = data.badge;
+      if (protocol) protocol.textContent = data.protocol;
+      if (title) title.textContent = data.title;
+      if (desc) desc.textContent = data.desc;
+      if (exWrap) {
+        exWrap.innerHTML = data.exercises
+          .map(
+            (ex) =>
+              `<span class="text-xs px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-slate-300">${ex}</span>`
+          )
+          .join('');
+      }
+
+      data.stats.forEach((st, idx) => {
+        const statEl = document.getElementById(`pillar-stat-${idx + 1}`);
+        const barEl = document.getElementById(`pillar-bar-${idx + 1}`);
+        if (statEl) {
+          statEl.textContent = st.val;
+          statEl.previousElementSibling.textContent = st.label;
+        }
+        if (barEl) barEl.style.width = st.val;
+      });
+    });
+  });
+
+  // 3. Interactive 5-Step User Manual
+  let currentManualIdx = 0;
+  function renderManualStep(index) {
+    currentManualIdx = (index + MANUAL_STEPS.length) % MANUAL_STEPS.length;
+    const step = MANUAL_STEPS[currentManualIdx];
+
+    document.querySelectorAll('[data-manual-step]').forEach((btn) => {
+      const idx = Number(btn.dataset.manualStep);
+      const isSelected = idx === currentManualIdx;
+      btn.classList.toggle('selected', isSelected);
+      const numBadge = btn.querySelector('span');
+      if (numBadge) {
+        numBadge.className = isSelected
+          ? 'w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0'
+          : 'w-8 h-8 rounded-lg bg-slate-800 text-sky-400 font-extrabold text-xs flex items-center justify-center shrink-0';
+      }
+    });
+
+    const tagEl = document.getElementById('manual-step-tag');
+    const titleEl = document.getElementById('manual-title');
+    const sumEl = document.getElementById('manual-summary');
+    const listEl = document.getElementById('manual-checklist');
+    const tipEl = document.getElementById('manual-tip');
+
+    if (tagEl) tagEl.textContent = step.tag;
+    if (titleEl) titleEl.textContent = step.title;
+    if (sumEl) sumEl.textContent = step.summary;
+    if (listEl) {
+      listEl.innerHTML = step.checklist.map((item) => `<li>${item}</li>`).join('');
+    }
+    if (tipEl) {
+      tipEl.innerHTML = `<strong class="text-emerald-400">Pro Tip:</strong> ${step.tip}`;
+    }
+  }
+
+  document.querySelectorAll('[data-manual-step]').forEach((btn) => {
+    btn.addEventListener('click', () => renderManualStep(Number(btn.dataset.manualStep)));
+  });
+  document.getElementById('btn-manual-prev')?.addEventListener('click', () => renderManualStep(currentManualIdx - 1));
+  document.getElementById('btn-manual-next')?.addEventListener('click', () => renderManualStep(currentManualIdx + 1));
+}
+
 export function initLandingAndAuth(onEnterMainApp) {
   const landing = document.getElementById('landing-page');
   const auth = document.getElementById('auth-page');
   const app = document.getElementById('main-app-shell');
+
+  bindLandingInteractivity();
 
   function showView(view) {
     landing?.classList.toggle('hidden', view !== 'landing');
