@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Smart Gym — Personal Training &amp; Form Tracker</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="./frontend/manifest.json">
+  <link rel="apple-touch-icon" href="./frontend/icon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     /* ======================================================================
@@ -277,7 +277,7 @@
     <header class="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
         <a href="#landing-hero" class="flex items-center gap-2.5">
-          <img src="logo.jpg" alt="Smart Gym Logo" class="w-8 h-8 rounded-xl object-contain border border-slate-300 bg-white">
+          <img src="logo.jpg" alt="Smart Gym Logo" class="w-8 h-8 rounded-xl object-cover border border-slate-300 bg-white">
           <span class="font-extrabold text-xl tracking-tight">Smart<span class="text-sky-600">Gym</span></span>
         </a>
 
@@ -529,7 +529,7 @@
             <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
               <span class="text-xs font-bold text-sky-600">EXERCISE LIBRARY</span>
               <h3 class="text-base font-bold text-slate-900">Verified Video Tutorials</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">Filter exercises by equipment (`No Equipment`, `Home Basics`, `Full Gym`) with step-by-step form cues and click-to-play video previews.</p>
+              <p class="text-xs text-slate-600 leading-relaxed">Filter exercises by equipment (No Equipment, Home Basics, Full Gym) with step-by-step form cues and click-to-play video previews.</p>
             </div>
 
             <div class="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
@@ -674,7 +674,7 @@
     <header class="border-b border-slate-200 bg-white sticky top-0 z-30">
       <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <button type="button" data-tab="today" class="flex items-center gap-2.5 text-left">
-          <img src="logo.jpg" alt="Smart Gym Logo" class="w-7 h-7 rounded-lg object-contain border border-slate-300 bg-white">
+          <img src="frontend/logo.jpg" alt="Smart Gym Logo" class="w-7 h-7 rounded-lg object-cover border border-slate-300 bg-white">
           <span class="font-bold text-lg tracking-tight text-slate-900">Smart Gym</span>
         </button>
         <div class="flex items-center gap-2 text-sm">
@@ -842,6 +842,7 @@
       Smart Gym is fitness guidance, <strong>not medical software</strong>. It does not diagnose or treat any condition.
     </footer>
 
+    <!-- Guided Setup Wizard Modal -->
     <div id="onboarding-overlay" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
       <div class="max-w-xl w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xl">
         <div id="wizard-progress-header" class="hidden mb-6">
@@ -902,6 +903,7 @@
       </div>
     </div>
 
+    <!-- Account Sync Modal -->
     <div id="modal-auth" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
       <form id="form-auth" class="bg-white border border-slate-200 rounded-3xl max-w-sm w-full p-6 space-y-3 shadow-xl">
         <div class="flex justify-between items-center">
@@ -923,9 +925,9 @@
       </form>
     </div>
 
-    <script type="module" src="js/app.js?v=12"></script>
+    <script type="module" src="./frontend/js/app.js?v=15"></script>
     <script>
-      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./frontend/sw.js').catch(() => {}));
     </script>
   </div>
 </body>
