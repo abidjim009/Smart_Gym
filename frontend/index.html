@@ -8,24 +8,39 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Palette remap: Warm Ivory / Ink Black / Dusty Teal (no layout or markup changes)
+    // light shades = tints, 300/400 = deep teal (readable text on ivory), 500/600 = Dusty Teal, 800-950 = tints (old dark-theme backgrounds)
+    const GREEN_TO_TEAL = { 50:'#E4EFF1', 100:'#D3E7EB', 200:'#B7D8DF', 300:'#2A6B7A', 400:'#2A6B7A', 500:'#4A9DAE', 600:'#4A9DAE', 700:'#3B8798', 800:'#D3E7EB', 900:'#DCEBEE', 950:'#E4EFF1' };
+    tailwind.config = {
+      theme: { extend: { colors: {
+        white: '#F6F2E8',
+        slate: { 50:'#EAE4D4', 100:'#E0D9C6', 200:'#D5CDB6', 300:'#C4BBA2', 400:'#6B7779', 500:'#4F5C5E', 600:'#3A484B', 700:'#2B3A3D', 800:'#1A282B', 900:'#0E1B1E', 950:'#091315' },
+        // Green accents used by the Today page (emerald/green/teal) -> Dusty Teal
+        emerald: GREEN_TO_TEAL, green: GREEN_TO_TEAL, teal: GREEN_TO_TEAL,
+        sky:   { 50:'#E4EFF1', 100:'#D3E7EB', 200:'#B7D8DF', 300:'#93C4CE', 400:'#6FB0BE', 500:'#4A9DAE', 600:'#2A6B7A', 700:'#245562', 800:'#1B414C', 900:'#143039', 950:'#0F2A32' }
+      } } }
+    };
+  </script>
   <style>
     /* ======================================================================
-       STRICT BLACK & ELECTRIC BLUE THEME SYSTEM (GREEN COMPLETELY REMOVED)
-       60% Main:      Pure & Soft White (#F4F7FB / #FFFFFF)
-       30% Secondary: Electric Blue     (#1E5EFF)
-       10% Accent:    Deep Black/Ink    (#0F172A) & Red for Safety
+       IVORY / INK / DUSTY TEAL THEME SYSTEM
+       60% Base:    Warm Ivory   (#EAE4D4)
+       30% Support: Ink Black    (#091315)
+       10% Accent:  Dusty Teal   (#4A9DAE) & Red for Safety
+       (CSS variable names are unchanged so other files keep working)
        ====================================================================== */
     :root {
-      --light-base: #F4F7FB;
-      --light-surface: #FFFFFF;
-      --light-elevated: #F1F5F9;
-      --ink-primary: #0F172A;
-      --ink-secondary: #334155;
-      --ink-muted: #64748B;
-      --electric-blue: #1E5EFF;
-      --electric-blue-bright: #1D4ED8;
-      --electric-blue-tint: rgba(30, 94, 255, 0.08);
-      --electric-blue-border: rgba(30, 94, 255, 0.25);
+      --light-base: #EAE4D4;
+      --light-surface: #F6F2E8;
+      --light-elevated: #E0D9C6;
+      --ink-primary: #091315;
+      --ink-secondary: #2B3A3D;
+      --ink-muted: #4F5C5E;
+      --electric-blue: #4A9DAE;
+      --electric-blue-bright: #3B8798;
+      --electric-blue-tint: rgba(74, 157, 174, 0.08);
+      --electric-blue-border: rgba(74, 157, 174, 0.25);
     }
 
     @keyframes fadeSlideUp {
@@ -44,8 +59,8 @@
     }
 
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(30, 94, 255, 0.35); }
-      50% { box-shadow: 0 0 0 12px rgba(30, 94, 255, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(74, 157, 174, 0.35); }
+      50% { box-shadow: 0 0 0 12px rgba(74, 157, 174, 0); }
     }
 
     @keyframes shimmerSweep {
@@ -72,7 +87,7 @@
     /* Auth Tab Sliding Switcher Indicator */
     .auth-tab-container {
       position: relative;
-      background: #F1F5F9;
+      background: #E0D9C6;
       border-radius: 0.85rem;
       padding: 3px;
     }
@@ -83,7 +98,7 @@
       width: calc(50% - 3px);
       border-radius: 0.7rem;
       background: var(--electric-blue);
-      box-shadow: 0 4px 12px -2px rgba(30, 94, 255, 0.35);
+      box-shadow: 0 4px 12px -2px rgba(74, 157, 174, 0.35);
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 0;
     }
@@ -101,7 +116,7 @@
     }
     .auth-input-group input:focus {
       border-color: var(--electric-blue) !important;
-      box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.14) !important;
+      box-shadow: 0 0 0 3px rgba(74, 157, 174, 0.14) !important;
     }
 
     /* Animated Task Bar & Sliding Pill Indicator */
@@ -115,8 +130,8 @@
       left: 0;
       height: 38px;
       border-radius: 0.75rem;
-      background: linear-gradient(135deg, #1E5EFF 0%, #2563EB 100%);
-      box-shadow: 0 8px 18px -4px rgba(30, 94, 255, 0.42);
+      background: linear-gradient(135deg, #4A9DAE 0%, #3E8FA1 100%);
+      box-shadow: 0 8px 18px -4px rgba(74, 157, 174, 0.42);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 0;
       pointer-events: none;
@@ -128,8 +143,8 @@
     }
     #app-taskbar button[data-tab]:not(.bg-sky-600):hover {
       transform: translateY(-2px);
-      color: var(--electric-blue) !important;
-      background-color: rgba(30, 94, 255, 0.07) !important;
+      color: #2A6B7A !important;
+      background-color: rgba(74, 157, 174, 0.07) !important;
     }
 
     .nav-link-animated {
@@ -171,7 +186,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(30, 94, 255, 0.12), transparent 60%);
+      background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(74, 157, 174, 0.12), transparent 60%);
       opacity: 0;
       transition: opacity 0.25s ease;
     }
@@ -198,7 +213,7 @@
     }
     .choice-card:hover {
       transform: translateY(-3px) scale(1.01);
-      box-shadow: 0 12px 24px -8px rgba(30, 94, 255, 0.15);
+      box-shadow: 0 12px 24px -8px rgba(74, 157, 174, 0.15);
     }
     .choice-card:active {
       transform: translateY(0px) scale(0.985);
@@ -209,8 +224,8 @@
     }
     .card-3d-hover:hover {
       transform: translateY(-5px) rotateX(2deg) rotateY(-2deg);
-      box-shadow: 0 16px 30px -10px rgba(30, 94, 255, 0.16);
-      border-color: rgba(30, 94, 255, 0.4) !important;
+      box-shadow: 0 16px 30px -10px rgba(74, 157, 174, 0.16);
+      border-color: rgba(74, 157, 174, 0.4) !important;
     }
 
     .btn-shimmer {
@@ -245,9 +260,9 @@
     }
 
     header {
-      background-color: rgba(255, 255, 255, 0.94) !important;
+      background-color: rgba(234, 228, 212, 0.94) !important;
       backdrop-filter: blur(12px);
-      border-bottom-color: #E2E8F0 !important;
+      border-bottom-color: #D5CDB6 !important;
     }
 
     .bg-slate-950,
@@ -266,8 +281,8 @@
     .bg-slate-900\/95,
     .bg-\[\#070b1e\] {
       background-color: var(--light-surface) !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06);
+      border-color: #D5CDB6 !important;
+      box-shadow: 0 4px 18px -4px rgba(9, 19, 21, 0.08);
     }
 
     .bg-slate-800,
@@ -277,7 +292,7 @@
     .bg-slate-800\/80,
     .bg-slate-800\/90 {
       background-color: var(--light-elevated) !important;
-      border-color: #CBD5E1 !important;
+      border-color: #C4BBA2 !important;
     }
 
     .text-white,
@@ -301,28 +316,28 @@
     .bg-indigo-600,
     .bg-sky-600 *,
     .bg-sky-500 * {
-      color: #FFFFFF !important;
+      color: var(--ink-primary) !important;
     }
 
     input,
     select,
     textarea {
-      background-color: #FFFFFF !important;
+      background-color: #F6F2E8 !important;
       color: var(--ink-primary) !important;
-      border-color: #CBD5E1 !important;
+      border-color: #C4BBA2 !important;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     input::placeholder,
     textarea::placeholder {
-      color: #94A3B8 !important;
+      color: #6B7779 !important;
     }
 
     input:focus,
     select:focus,
     textarea:focus {
       border-color: var(--electric-blue) !important;
-      box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.14) !important;
+      box-shadow: 0 0 0 3px rgba(74, 157, 174, 0.14) !important;
       outline: none !important;
     }
 
@@ -331,7 +346,7 @@
     .border-slate-800\/90,
     .border-slate-700,
     .border-slate-700\/80 {
-      border-color: #E2E8F0 !important;
+      border-color: #D5CDB6 !important;
     }
 
     .bg-sky-600,
@@ -340,7 +355,7 @@
     .bg-indigo-600 {
       background-color: var(--electric-blue) !important;
       border-color: var(--electric-blue) !important;
-      box-shadow: 0 6px 16px -4px rgba(30, 94, 255, 0.32) !important;
+      box-shadow: 0 6px 16px -4px rgba(74, 157, 174, 0.32) !important;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -349,7 +364,7 @@
     .bg-sky-700:hover {
       background-color: var(--electric-blue-bright) !important;
       transform: translateY(-1.5px);
-      box-shadow: 0 10px 20px -4px rgba(30, 94, 255, 0.4) !important;
+      box-shadow: 0 10px 20px -4px rgba(74, 157, 174, 0.4) !important;
     }
 
     .bg-sky-600:active,
@@ -373,7 +388,7 @@
     .text-sky-400,
     .text-sky-300,
     .text-sky-200 {
-      color: var(--electric-blue) !important;
+      color: #2A6B7A !important;
     }
 
     .border-sky-400,
@@ -388,15 +403,117 @@
       background-color: var(--electric-blue-tint) !important;
     }
 
+    /* Green -> Dusty Teal: keep ink text readable on hover and on small fills */
+    .bg-emerald-400, .bg-green-400 { background-color: var(--electric-blue) !important; }
+    .hover\:bg-emerald-400:hover, .hover\:bg-emerald-500:hover, .hover\:bg-green-400:hover, .hover\:bg-green-500:hover { background-color: var(--electric-blue-bright) !important; }
+
+
+    /* ======================================================================
+       LOGIN / REGISTER ANIMATIONS (Ivory / Ink / Dusty Teal)
+       All animation lives here + the "authFX" script at the end of <body>.
+       ====================================================================== */
+    @property --auth-ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    @keyframes authRing { to { --auth-ang: 360deg; } }
+    @keyframes authCardIn {
+      0%   { opacity: 0; transform: perspective(1100px) translateY(46px) rotateX(-14deg) scale(.95); filter: blur(6px); }
+      60%  { filter: blur(0); }
+      100% { opacity: 1; transform: perspective(1100px) translateY(0) rotateX(0) scale(1); filter: blur(0); }
+    }
+    @keyframes authRise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes authTextSheen { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+    @keyframes authDraw { to { stroke-dashoffset: 0; } }
+    @keyframes authBob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(-4deg); } }
+    @keyframes authPing { 0% { transform: scale(1); opacity: .55; } 80%,100% { transform: scale(1.7); opacity: 0; } }
+    @keyframes authSpin { to { transform: rotate(360deg); } }
+    @keyframes authRipple { to { transform: scale(4); opacity: 0; } }
+    @keyframes authFloat { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-16px) rotate(6deg); } }
+    @keyframes authOrbA { from { transform: translate(0,0) scale(1); } to { transform: translate(90px,70px) scale(1.18); } }
+    @keyframes authOrbB { from { transform: translate(0,0) scale(1.1); } to { transform: translate(-80px,-60px) scale(.9); } }
+    @keyframes authOrbC { from { transform: translate(0,0) scale(.9); } to { transform: translate(-50px,80px) scale(1.15); } }
+
+    /* animated background layer (created by authFX) */
+    .auth-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .auth-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .auth-orb { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
+    .auth-orb.o1 { width: 460px; height: 460px; left: -120px; top: -100px; background: rgba(74,157,174,.38); animation: authOrbA 16s ease-in-out infinite alternate; }
+    .auth-orb.o2 { width: 380px; height: 380px; right: -100px; bottom: -80px; background: rgba(9,19,21,.14); animation: authOrbB 19s ease-in-out infinite alternate; }
+    .auth-orb.o3 { width: 260px; height: 260px; right: 18%; top: 8%; background: rgba(74,157,174,.22); animation: authOrbC 14s ease-in-out infinite alternate; }
+    .auth-ico { position: absolute; color: #2A6B7A; opacity: .3;
+      transform: translate3d(calc(var(--mx,0) * var(--d,10) * 1px), calc(var(--my,0) * var(--d,10) * 1px), 0);
+      transition: transform .25s ease-out; }
+    .auth-ico svg { width: 100%; height: 100%; display: block; animation: authFloat 7s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+    @media (max-width: 639px) { .auth-ico { display: none; } }
+
+    /* card: 3D entrance, spinning gradient border, mouse glare */
+    #auth-card { animation: authCardIn .85s cubic-bezier(.22,1,.36,1) backwards; transition: transform .25s ease-out; will-change: transform; }
+    #auth-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+      background: conic-gradient(from var(--auth-ang), #4A9DAE, rgba(74,157,174,0) 28%, #091315 50%, rgba(74,157,174,0) 72%, #4A9DAE);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      animation: authRing 6s linear infinite;
+    }
+    #auth-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+      background: radial-gradient(520px circle at var(--gx,50%) var(--gy,0%), rgba(74,157,174,.13), transparent 60%);
+    }
+    #auth-card:hover::before { opacity: 1; }
+
+    /* staggered children */
+    #auth-card > * { animation: authRise .6s cubic-bezier(.22,1,.36,1) backwards; }
+    #auth-card > *:nth-child(1) { animation-delay: .20s; }
+    #auth-card > *:nth-child(2) { animation-delay: .30s; }
+    #auth-card > *:nth-child(3) { animation-delay: .40s; }
+    #auth-card > *:nth-child(n+4) { animation-delay: .45s; }
+    #auth-page .auth-stagger { animation: authRise .5s cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+
+    /* icon header: bolt draws itself, floats, pulsing rings */
+    #auth-card .w-14.h-14 { position: relative; animation: authBob 4s ease-in-out infinite; }
+    #auth-card .w-14.h-14::before {
+      content: ""; position: absolute; inset: -7px; border-radius: 1.3rem; pointer-events: none;
+      border: 1.5px dashed rgba(74,157,174,.6); animation: authSpin 14s linear infinite;
+    }
+    #auth-card .w-14.h-14::after {
+      content: ""; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none;
+      border: 2px solid rgba(74,157,174,.55); animation: authPing 2.4s ease-out infinite;
+    }
+    #auth-card .w-14.h-14 svg path { stroke-dasharray: 120; stroke-dashoffset: 120; animation: authDraw 1.1s .5s ease forwards; }
+
+    /* heading shine */
+    #auth-card h2 {
+      background: linear-gradient(90deg, #091315 0%, #091315 38%, #4A9DAE 50%, #091315 62%, #091315 100%);
+      background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent !important;
+      animation: authTextSheen 5.5s linear infinite;
+    }
+
+    /* tabs, inputs, buttons */
+    #auth-page .auth-tab-slider { transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+    #auth-page .auth-input-group::after {
+      content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; pointer-events: none;
+      background: linear-gradient(90deg, #4A9DAE, #091315); transform: scaleX(0); transform-origin: left; transition: transform .4s cubic-bezier(.22,1,.36,1);
+    }
+    #auth-page .auth-input-group:focus-within::after { transform: scaleX(1); }
+    #auth-page .auth-input-group input:focus { transform: translateY(-1px); }
+    #auth-page .btn-shimmer::before { animation: shimmerSweep 3.4s ease-in-out 1.2s infinite; }
+    .auth-ripple { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
+      background: rgba(9,19,21,.18); transform: scale(0); animation: authRipple .6s ease-out forwards; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #auth-page, #auth-page *, #auth-page *::before, #auth-page *::after { animation: none !important; transition: none !important; }
+      #auth-card .w-14.h-14 svg path { stroke-dashoffset: 0 !important; }
+      .auth-bg canvas { display: none; }
+    }
+
     #toast-banner {
       background-color: var(--ink-primary) !important;
-      color: #FFFFFF !important;
+      color: #F6F2E8 !important;
       border: 1px solid var(--electric-blue) !important;
       animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     #coach-video {
-      background-color: #0B0D12 !important;
+      background-color: #091315 !important;
     }
   </style>
 </head>
@@ -716,7 +833,7 @@
   <!-- ===================================================================== -->
   <div id="auth-page" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50 relative">
     <!-- Auth Card Container -->
-    <div class="max-w-lg w-full bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10">
+    <div id="auth-card" class="max-w-lg w-full bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10">
       <div class="flex justify-between items-center mb-4">
         <button type="button" onclick="openLandingPage()" class="text-xs text-slate-500 hover:text-slate-900 transition flex items-center gap-1 font-semibold">← Back to Home</button>
         <span class="text-xs font-bold text-sky-600 uppercase tracking-wider bg-sky-50 px-3 py-1 rounded-full border border-sky-200">Athlete Portal</span>
@@ -1247,7 +1364,7 @@
               const dist = Math.hypot(dx, dy);
               if (dist < radius * 0.52) {
                 const alpha = Math.max(0.03, (1 - dist / (radius * 0.52)) * 0.16);
-                ctx.strokeStyle = `rgba(30, 94, 255, ${alpha.toFixed(3)})`;
+                ctx.strokeStyle = `rgba(74, 157, 174, ${alpha.toFixed(3)})`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(projected[i].x, projected[i].y);
@@ -1260,8 +1377,8 @@
           projected.forEach((pt, idx) => {
             const alpha = pt.z > 0 ? 0.16 : 0.42;
             ctx.fillStyle = idx % 5 === 0
-              ? `rgba(30, 94, 255, ${alpha + 0.15})`
-              : `rgba(30, 94, 255, ${alpha})`;
+              ? `rgba(74, 157, 174, ${alpha + 0.15})`
+              : `rgba(74, 157, 174, ${alpha})`;
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, Math.max(1.8, 3.2 * pt.scale), 0, Math.PI * 2);
             ctx.fill();
@@ -1275,6 +1392,157 @@
 
     <script>
       if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    </script>
+
+    <!-- Login / Register animation engine (background, tilt, stagger, ripple, shake) -->
+    <script>
+      (function authFX() {
+        const page = document.getElementById('auth-page');
+        const card = document.getElementById('auth-card');
+        if (!page || !card) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const fine = window.matchMedia('(pointer: fine)').matches;
+
+        // ---- 1. Background layer: orbs, floating icons, particle network ----
+        const ico = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}${extra}</svg>`;
+        const icons = [
+          { l: '8%',  t: '18%', s: 64, d: 18,  y: '0s',   svg: ico('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>') },
+          { r: '9%',  t: '24%', s: 56, d: -22, y: '1.2s', svg: ico('<path d="M12 21s-7-4.5-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.5-9 9-9 9z"/>') },
+          { l: '13%', b: '14%', s: 48, d: 26,  y: '2.1s', svg: ico('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>') },
+          { r: '13%', b: '17%', s: 76, d: -16, y: '.6s',  svg: ico('<path d="M3 12h4l2-5 4 10 2-5h6"/>') },
+          { l: '44%', t: '5%',  s: 40, d: 12,  y: '1.7s', svg: ico('<circle cx="12" cy="13" r="8"/>', '<path d="M12 9v4l2 2M9 2h6"/>') }
+        ];
+        const bg = document.createElement('div');
+        bg.className = 'auth-bg';
+        bg.setAttribute('aria-hidden', 'true');
+        bg.innerHTML =
+          '<div class="auth-orb o1"></div><div class="auth-orb o2"></div><div class="auth-orb o3"></div>' +
+          icons.map(i => `<div class="auth-ico" style="${i.l ? 'left:' + i.l : 'right:' + i.r};${i.t ? 'top:' + i.t : 'bottom:' + i.b};width:${i.s}px;height:${i.s}px;--d:${i.d};--delay:${i.y}">${i.svg}</div>`).join('') +
+          '<canvas></canvas>';
+        page.insertBefore(bg, page.firstChild);
+
+        const cv = bg.querySelector('canvas');
+        const ctx = cv.getContext('2d');
+        let W = 0, H = 0, nodes = [], raf = 0;
+        const mouse = { x: -999, y: -999 };
+
+        function resize() {
+          const r = page.getBoundingClientRect();
+          if (!r.width) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = r.width; H = r.height;
+          cv.width = W * dpr; cv.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const n = Math.min(70, Math.max(24, Math.round(W * H / 22000)));
+          nodes = Array.from({ length: n }, () => ({
+            x: Math.random() * W, y: Math.random() * H,
+            vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+            r: 1.2 + Math.random() * 1.8
+          }));
+        }
+
+        function frame() {
+          raf = requestAnimationFrame(frame);
+          if (document.hidden) return;
+          ctx.clearRect(0, 0, W, H);
+          for (const a of nodes) {
+            a.x += a.vx; a.y += a.vy;
+            if (a.x < 0 || a.x > W) a.vx *= -1;
+            if (a.y < 0 || a.y > H) a.vy *= -1;
+            const dx = mouse.x - a.x, dy = mouse.y - a.y, md = Math.hypot(dx, dy);
+            if (md < 170 && md > 1) { a.x += dx / md * .5; a.y += dy / md * .5; }
+          }
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d < 130) {
+                ctx.strokeStyle = `rgba(74,157,174,${(1 - d / 130) * .35})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              }
+            }
+            const md = Math.hypot(mouse.x - a.x, mouse.y - a.y);
+            if (md < 170) {
+              ctx.strokeStyle = `rgba(9,19,21,${(1 - md / 170) * .28})`;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+            }
+            ctx.fillStyle = 'rgba(74,157,174,.7)';
+            ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        function startStop() {
+          const visible = !page.classList.contains('hidden');
+          if (visible && !raf && !reduce) { resize(); frame(); }
+          else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
+        }
+        new MutationObserver(startStop).observe(page, { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('resize', () => { if (raf) resize(); });
+        startStop();
+
+        // ---- 2. Mouse parallax, 3D tilt and glare ----
+        page.addEventListener('pointermove', (e) => {
+          const r = page.getBoundingClientRect();
+          mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+          const nx = (e.clientX / window.innerWidth - .5) * 2;
+          const ny = (e.clientY / window.innerHeight - .5) * 2;
+          bg.style.setProperty('--mx', nx.toFixed(3));
+          bg.style.setProperty('--my', ny.toFixed(3));
+          if (!fine || reduce) return;
+          const cr = card.getBoundingClientRect();
+          card.style.setProperty('--gx', ((e.clientX - cr.left) / cr.width * 100).toFixed(1) + '%');
+          card.style.setProperty('--gy', ((e.clientY - cr.top) / cr.height * 100).toFixed(1) + '%');
+          const typing = card.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+          card.style.transform = typing ? '' :
+            `perspective(1100px) rotateX(${(-ny * 3.2).toFixed(2)}deg) rotateY(${(nx * 3.8).toFixed(2)}deg)`;
+        });
+        page.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; card.style.transform = ''; });
+
+        // ---- 3. Stagger form fields (re-plays every time a panel is shown) ----
+        ['auth-panel-register', 'auth-panel-login'].forEach((id) => {
+          const panel = document.getElementById(id);
+          if (!panel) return;
+          let i = 0;
+          panel.querySelectorAll('.auth-input-group, select, button, #reg-live-metrics').forEach((el) => {
+            if (!el.classList.contains('auth-input-group') && el.closest('.auth-input-group')) return;
+            el.classList.add('auth-stagger');
+            el.style.setProperty('--i', i++);
+          });
+        });
+
+        // ---- 4. Button ripple ----
+        page.addEventListener('click', (e) => {
+          const b = e.target.closest('.btn-shimmer');
+          if (!b || reduce) return;
+          const r = b.getBoundingClientRect();
+          const dot = document.createElement('span');
+          dot.className = 'auth-ripple';
+          dot.style.left = (e.clientX - r.left) + 'px';
+          dot.style.top = (e.clientY - r.top) + 'px';
+          b.appendChild(dot);
+          setTimeout(() => dot.remove(), 650);
+        });
+
+        // ---- 5. Shake the card when an error message appears ----
+        let shaking = false;
+        function shake() {
+          if (shaking || reduce || !card.animate) return;
+          shaking = true;
+          card.animate(
+            [{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' },
+             { transform: 'translateX(-6px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
+            { duration: 480, easing: 'ease-in-out' }
+          ).onfinish = () => { shaking = false; };
+        }
+        ['reg-error', 'login-error', 'auth-error'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          new MutationObserver(() => {
+            if (!el.classList.contains('hidden') && el.textContent.trim()) shake();
+          }).observe(el, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
+        });
+      })();
     </script>
   </div>
 </body>
