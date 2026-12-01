@@ -16,6 +16,7 @@ import liveRoutes from './routes/live.js';
 import prescriptionRoutes from './routes/prescriptions.js';
 import adminRoutes from './routes/admin.js';
 import fitwithaiRoutes from './routes/fitwithai.js';
+import nutritionRoutes from './routes/nutrition.js';
 import { startReminderScheduler } from './jobs/reminders.js';
 
 dotenv.config();
@@ -48,6 +49,7 @@ app.use('/api/plans', planRoutes);
 app.use('/api/live', liveRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/fitwithai', fitwithaiRoutes);
+app.use('/api/nutrition', nutritionRoutes);
 app.use('/api', adminRoutes);
 
 app.get('/api/screening', requireAuth, async (req, res) => {

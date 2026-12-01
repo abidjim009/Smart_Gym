@@ -1,7 +1,8 @@
-const CACHE_NAME = 'smart-gym-v6';
+const CACHE_NAME = 'smart-gym-v7';
 const ASSETS = [
   './',
   './index.html',
+  './nutrition.html',
   './manifest.json',
   './icon.svg',
   './js/exercises.js',

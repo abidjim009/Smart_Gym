@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Gym — Athlete Nutrition & Diet Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <!-- Top Navigation -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="text-sm text-slate-400 hover:text-white transition">&larr; Dashboard</a>
+        <span class="text-slate-700">|</span>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-400">Smart Gym Nutrition</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          Offline / Local Mode
+        </span>
+        <button id="btn-export-diet" type="button"
+          class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          Export JSON
+        </button>
+        <button id="btn-print-diet" type="button"
+          class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          Print Plan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Left Column: Athlete Profile & Nutrition Inputs -->
+    <section class="lg:col-span-4 space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-white">Athlete Profile</h2>
+          <button id="btn-load-profile" type="button"
+            class="text-xs text-emerald-400 hover:text-emerald-300 underline">
+            Sync Saved Metrics
+          </button>
+        </div>
+
+        <form id="nutrition-form" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" for="age">Age (yrs)</label>
+              <input id="age" name="age" type="number" min="14" max="90" value="23" required
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" for="sex">Biological Sex</label>
+              <select id="sex" name="sex"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" for="weight">Weight (kg)</label>
+              <input id="weight" name="weight" type="number" step="0.1" min="35" max="250" value="72" required
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" for="height">Height (cm)</label>
+              <input id="height" name="height" type="number" min="120" max="230" value="175" required
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" for="goal">Primary Goal</label>
+            <select id="goal" name="goal"
+              class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+              <option value="muscle_gain">Lean Muscle Gain (+350 kcal)</option>
+              <option value="performance" selected>Athletic Performance (Maintenance)</option>
+              <option value="fat_loss">Fat Loss / Cut (-450 kcal)</option>
+              <option value="recomp">Body Recomposition (-150 kcal, High Protein)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" for="activity">Training Load</label>
+            <select id="activity" name="activity"
+              class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+              <option value="1.375">Light (1–3 sessions/week)</option>
+              <option value="1.55" selected>Moderate (4–5 sessions/week)</option>
+              <option value="1.725">High (6–7 intense sessions/week)</option>
+              <option value="1.9">Two-a-Day / Competitive Athlete</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" for="dietType">Diet Preference</label>
+              <select id="dietType" name="dietType"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                <option value="balanced" selected>Balanced Athlete</option>
+                <option value="halal">Halal High-Protein</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="keto">Low-Carb / Keto</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1" for="mealsPerDay">Meals / Day</label>
+              <select id="mealsPerDay" name="mealsPerDay"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                <option value="3">3 Meals</option>
+                <option value="4" selected>4 Meals + Pre/Post</option>
+                <option value="5">5 Meals</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1" for="allergies">Allergies / Excluded Foods</label>
+            <input id="allergies" name="allergies" type="text" placeholder="e.g., peanuts, dairy, shellfish"
+              class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+
+          <button type="submit" id="btn-generate"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shadow-md">
+            Generate Complete Diet Plan
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: Macro Targets & Full Daily Meal Plan -->
+    <section class="lg:col-span-8 space-y-6">
+      <!-- Daily Targets Summary -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Daily Calories</p>
+          <p id="target-calories" class="text-2xl font-bold text-white mt-1">—</p>
+          <p id="target-tdee" class="text-[11px] text-slate-500 mt-0.5">TDEE: —</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Protein</p>
+          <p id="target-protein" class="text-2xl font-bold text-emerald-400 mt-1">—</p>
+          <p id="target-protein-pct" class="text-[11px] text-slate-500 mt-0.5">—</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Carbohydrates</p>
+          <p id="target-carbs" class="text-2xl font-bold text-sky-400 mt-1">—</p>
+          <p id="target-carbs-pct" class="text-[11px] text-slate-500 mt-0.5">—</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Healthy Fats</p>
+          <p id="target-fats" class="text-2xl font-bold text-amber-400 mt-1">—</p>
+          <p id="target-fats-pct" class="text-[11px] text-slate-500 mt-0.5">—</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1">
+          <p class="text-xs text-slate-400">Hydration</p>
+          <p id="target-water" class="text-2xl font-bold text-cyan-400 mt-1">—</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">+ Electrolytes</p>
+        </div>
+      </div>
+
+      <!-- Daily Adherence Progress Bar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Today's Meal Adherence</h3>
+            <p id="adherence-subtitle" class="text-xs text-slate-400">Check off meals as you complete them</p>
+          </div>
+          <button id="btn-save-plan" type="button"
+            class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+            Save Plan
+          </button>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="adherence-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Generated Meal Cards Container -->
+      <div id="meals-container" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/nutrition.js"></script>
+</body>
+</html>
