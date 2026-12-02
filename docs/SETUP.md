@@ -44,6 +44,7 @@ DB_PASSWORD=
 DB_NAME=smart_gym
 GYM_MODE=false
 ANTHROPIC_API_KEY=
+ML_SERVICE_URL=http://127.0.0.1:8000
 ```
 Generate a strong secret:
 ```bash
@@ -58,6 +59,14 @@ npm install
 npm start
 ```
 Expected: `Smart Gym API & PWA running at http://localhost:4000 (GYM_MODE=false)`
+
+## 6. Start the ML Service
+```bash
+cd ..
+py -m pip install -r requirements.txt
+py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000
+```
+Verify `http://127.0.0.1:8000/health`. The three `.pkl` models are loaded by `ml_service/api.py`.
 
 ## 6. Verify
 - App: `http://localhost:4000`

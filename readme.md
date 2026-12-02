@@ -20,11 +20,29 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 - Exercise search and equipment filtering
 - Set, repetition, hold, rest, and workout history tracking
 - FitWithAI split planning
+- Athlete nutrition planning with calorie, protein, carbohydrate, and hydration targets
+- Goal, training-load, diet-preference, allergy, and meal-frequency personalization
+- Meal plan generation, local plan adherence tracking, saving, JSON export, and printing
+- Fatigue, overtraining, and injury-risk forecasting with FastAPI pickle-model predictions and an offline heuristic fallback
 - Live and uploaded-video form coaching with MediaPipe Pose
 - Prescription and physio-note analysis for injury precautions and matching exercises
 - Local guest/offline mode using browser `localStorage`
 - Progress, reminder, consent, data export, and account deletion controls
 - PWA manifest and service worker support
+
+## Recent Updates
+
+- Redesigned the landing page and application UI with the current warm ivory, ink, and dusty-teal visual system
+- Added a responsive nutrition page with diet, calorie, protein, carbohydrate, fat, hydration, and meal-plan controls
+- Added meal-plan adherence tracking, saving, JSON export, printing, and local/offline plan support
+- Added unified FastAPI ML inference for nutrition, pose/form analysis, and fatigue/injury prediction
+- Added live MediaPipe pose coaching with form scoring, exercise detection, symmetry checks, and repetition cues
+- Added fatigue and recovery forecasting with MySQL workout history and pickle-model predictions
+- Added prescription/physio-note upload analysis with exercise matching and injury precautions
+- Improved JWT authentication, protected API routes, reminders, consent controls, data export, and account deletion
+- Added PWA support for installable and offline-friendly frontend behavior
+- Updated GitHub Pages deployment to publish the static frontend from `frontend/`
+- Added deterministic local fallbacks when the FastAPI ML service or some backend services are unavailable
 
 ## Tech Stack
 
@@ -34,6 +52,7 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 | Camera and pose analysis | MediaPipe Pose, Web Speech API |
 | Backend | Node.js, Express |
 | Database | MySQL or MariaDB through `mysql2/promise` |
+| ML inference | Python, FastAPI, scikit-learn, NumPy, pandas |
 | Authentication | JSON Web Tokens and bcrypt |
 | Validation and security | Zod, Helmet, CORS, Express Rate Limit |
 | Scheduling and uploads | `node-cron`, Multer |
@@ -45,6 +64,7 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 Smart_Gym/
 ├── frontend/
 │   ├── index.html
+│   ├── nutrition.html
 │   ├── manifest.json
 │   ├── sw.js
 │   ├── theme.css
@@ -53,6 +73,8 @@ Smart_Gym/
 │       ├── app.js
 │       ├── landing.js
 │       ├── fitwithai.js
+│       ├── nutrition.js
+│       ├── fatigue.js
 │       ├── coach.js
 │       ├── exercises.js
 │       └── store.js
@@ -69,6 +91,13 @@ Smart_Gym/
 │       ├── jobs/
 │       ├── middleware/
 │       └── routes/
+├── ml_service/
+│   ├── models/
+│   │   ├── smart_gym_diet_model.pkl
+│   │   ├── smart_gym_cv_pose_model.pkl
+│   │   └── smart_gym_fatigue_injury_model.pkl
+│   ├── preprocessing.py
+│   └── api.py
 ├── package.json
 ├── requirements.txt
 └── readme.md
@@ -78,6 +107,7 @@ Smart_Gym/
 
 - Node.js 18 or newer
 - npm
+- Python 3.10 or newer
 - XAMPP or a standalone MySQL/MariaDB server
 - Google Chrome or Microsoft Edge for the best camera experience
 - HTTPS or `localhost` for webcam access
@@ -124,6 +154,7 @@ DB_PASSWORD=
 DB_NAME=smart_gym
 GYM_MODE=false
 ANTHROPIC_API_KEY=
+ML_SERVICE_URL=http://127.0.0.1:8000
 ```
 
 Do not use the example JWT secret in a deployed environment.
@@ -154,6 +185,23 @@ A healthy response has the form:
   "gymMode": false
 }
 ```
+
+### 6. Start the FastAPI ML service
+
+From the repository root, install Python dependencies and start the unified ML inference server:
+
+```bash
+py -m pip install -r requirements.txt
+py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000
+```
+
+Verify the loaded models at:
+
+```text
+http://127.0.0.1:8000/health
+```
+
+The backend proxies diet, pose, and fatigue predictions through Express. If FastAPI is unavailable, nutrition and fatigue endpoints provide deterministic local fallbacks.
 
 ## Running the Frontend Separately
 
@@ -194,6 +242,8 @@ Authorization: Bearer <token>
 | Workouts | `GET /api/today`, `POST /api/workouts`, `POST /api/workouts/:id/sets`, `POST /api/workouts/:id/finish`, `GET /api/me/progress` |
 | Plans | `GET /api/plans/current`, `GET /api/plans/history`, `POST /api/plans/generate` |
 | FitWithAI | `GET/POST /api/fitwithai` |
+| Nutrition | `POST /api/nutrition/generate`, `GET /api/nutrition/current`, `POST /api/nutrition/save` |
+| Injury risk | `POST /api/predict-injury`, `POST /api/analyze-form` |
 | Form coach | `GET /api/live/exercises`, `GET /api/live/rules/:exercise`, `GET/POST /api/live/sessions` |
 | Prescriptions | `GET /api/prescriptions`, `POST /api/prescriptions/analyze` |
 | Reminders | `GET/PUT /api/me/reminders`, `GET /api/me/notifications` |
@@ -206,6 +256,7 @@ The main schema is in `backend/database/smart_gym.sql`. It includes tables for:
 - Exercise and alternative-exercise libraries
 - Monthly plans, workout sessions, and set logs
 - FitWithAI state
+- Nutrition plan inputs, targets, and generated meals
 - Live pose sessions and numeric repetition/form results
 - Prescription files and analyzed results
 - Body metrics, reminders, notifications, and subscriptions
@@ -215,6 +266,7 @@ The main schema is in `backend/database/smart_gym.sql`. It includes tables for:
 
 - Camera frames and uploaded workout videos are processed locally in the browser.
 - The backend stores the derived data, such as repetitions and form scores, rather than the video stream.
+- Nutrition plans can remain entirely in browser `localStorage`; authenticated plans can optionally be saved to the backend.
 - Prescription uploads are explicitly consent-gated.
 - Individual gym mode is enabled by default.
 - Users can export their data or request account deletion from the athlete settings area.

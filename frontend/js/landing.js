@@ -91,64 +91,76 @@ const STRENGTH_PILLARS = {
 
 const MANUAL_STEPS = [
   {
-    tag: 'Step 01 of 05 • Onboarding',
+    tag: 'Step 01 of 06 • Onboarding',
     title: 'Create Your Athlete Profile & Body Metrics',
     summary:
-      'Click Register at the top right to enter your name, age, gender, height, and weight. Smart Gym immediately computes your live Body Mass Index (BMI) and daily calorie target, or lets you explore immediately in Offline Guest Mode.',
+      'Choose Join Now to create an account with your basic profile, body metrics, training goal, and available equipment. Use the demo entry to explore the app without signing in.',
     checklist: [
-      'Select your primary goal: Build Muscle, Lose Weight, Move More, Stay Mobile, or Recovery.',
-      'Choose your equipment level: No Equipment, Home Basics, or Full Gym.',
-      'Verify your live BMI zone and estimated daily energy burn before submitting.'
+      'Enter your name, email, age, height, and weight.',
+      'Choose a training goal and the equipment you can use.',
+      'Review the BMI and calorie estimates as general information, not medical advice.'
     ],
-    tip: 'You can switch between kg/lb and cm/ft anytime inside Athlete & Safety.'
+    tip: 'You can explore the demo first, then register when you want to save and sync account data.'
   },
   {
-    tag: 'Step 02 of 05 • Safety Screening',
+    tag: 'Step 02 of 06 • Safety',
     title: 'Complete PAR-Q+ Screening & Joint Guardrails',
     summary:
-      'Answer four quick health readiness questions and select any sensitive joints (Knee, Lower Back, Shoulder, Wrist). Smart Gym uses these flags to exclude risky movements and calibrate gentle progression.',
+      'Complete the readiness questions and record any relevant joint limitations in Athlete & Safety. These settings help tailor exercise suggestions and training options.',
     checklist: [
-      'Flag any joint discomfort so high-load exercises are automatically replaced.',
-      'If any PAR-Q+ health question is marked Yes, Smart Gym switches to gentle recovery mode.',
-      'Update your joint guardrails anytime from the Athlete & Safety tab.'
+      'Answer health-readiness questions honestly.',
+      'Select relevant areas such as knees, lower back, shoulders, or wrists.',
+      'Review your settings and update them if your situation changes.'
     ],
-    tip: 'If you report joint discomfort at the end of a workout, your 4-week plan automatically reduces load.'
+    tip: 'Smart Gym is not a medical assessment; consult a qualified professional if you have health concerns.'
   },
   {
-    tag: 'Step 03 of 05 • Active Workout',
-    title: "Train with Today's 4-Block Session Logger",
+    tag: 'Step 03 of 06 • Training',
+    title: 'Build a Split and Log Your Workout',
     summary:
-      'Open the Today tab, check your daily readiness (High Energy, Ready, or Sore/Light), and press Start Workout. Each exercise displays four clean control blocks for sets, reps/static timer, load/scan code, and logging.',
+      'Use FitWithAI to plan a training split or open Today for your scheduled session. Log sets as you train and review the exercise library for equipment filters and movement tutorials.',
     checklist: [
-      'Block 1 & 2: Track completed sets (or reset with ↺ 0) and toggle between Reps and Static seconds.',
-      'Block 3 & 4: Enter weight manually, click + Log Set to launch the rest timer, or tap 📷 Scan.',
-      'Use Swap on any card to replace an exercise with a joint-safe alternative.'
+      'Check your readiness and review the exercises for the day.',
+      'Enter reps or hold time and the weight used, then log each set.',
+      'Use the rest timer, exercise swaps, and the FitWithAI workout player as needed.'
     ],
-    tip: 'Click ▶ Demo & Steps on any active exercise to watch its tutorial video mid-workout.'
+    tip: 'Your workout history and previous set records help you review progress over time.'
   },
   {
-    tag: 'Step 04 of 05 • Computer Vision',
-    title: 'Evaluate Posture with the On-Device Form Coach',
+    tag: 'Step 04 of 06 • Form Coach & ML',
+    title: 'Use the Form Coach and Understand Its ML Features',
     summary:
-      'Open the Coach tab to count reps in real time using your webcam or upload a recorded MP4/WebM clip. MediaPipe tracks 33 body landmarks locally in your browser—video never leaves your device.',
+      'The Form Coach uses MediaPipe in your browser for live camera or uploaded-video analysis. In local development, signed-in users with Express and FastAPI running can also send numeric pose landmarks for an additional model cue; it does not send the video.',
     checklist: [
-      'Position your camera at a side or 45° angle roughly 2 meters away with your full body visible.',
-      'Check the on-device camera consent box and run the quick setup verification.',
-      'Finish your set to save your numeric rep count and form score (0–100) to Progress.'
+      'Grant camera access and use HTTPS or localhost for live camera mode.',
+      'Frame your full body clearly and follow the on-screen setup guidance.',
+      'See the ML Integration section above for model service setup and fallback behavior.'
     ],
-    tip: 'When launched via 📷 Scan inside Today, your evaluated reps and score apply directly back to your workout log.'
+    tip: 'The local form coach continues to work independently of the optional server-side pose model.'
   },
   {
-    tag: 'Step 05 of 05 • Analytics & Backup',
-    title: 'Track Progress, Analyze Prescriptions & Export JSON',
+    tag: 'Step 05 of 06 • Nutrition',
+    title: 'Create a Food Plan That Fits Your Preferences',
     summary:
-      'Review your workout history, streaks, and average form scores on the Progress tab, match doctor notes on the Prescription tab, and download a full JSON backup of your personal data anytime.',
+      'Open Diet Plan to set your body metrics, goal, training load, diet preference, and meals per day. Select foods from the protein, carbohydrate, vegetable, fruit, and healthy-fat groups, then generate your targets and meal ideas.',
     checklist: [
-      'Paste or upload physiotherapy notes in Prescription to match verified exercises.',
-      'Track daily hydration (+250 ml / +500 ml) and mobility warmups on Today.',
-      'Download your personal data backup via Export JSON inside Athlete & Safety.'
+      'Choose the foods you enjoy; the available choices adjust to your diet preference.',
+      'Review calories, macros, hydration, and meal adherence as estimates.',
+      'Use Save Plan, Export JSON, or Download PDF (then choose Save as PDF in the print dialog).'
     ],
-    tip: 'Your data stays available offline in local storage and syncs automatically when signed in to MySQL.'
+    tip: 'Targets are general estimates. Review every food suggestion for allergies; the exclusion field is not an automatic allergy filter.'
+  },
+  {
+    tag: 'Step 06 of 06 • Progress & Data',
+    title: 'Review Progress and Export Your Data',
+    summary:
+      'Use Progress to review training history, streaks, and form results. Visit Prescription to match exercises to notes, and use Athlete & Safety to manage consents, export account data, or request account deletion.',
+    checklist: [
+      'Review logged workouts, hydration, recovery, and progress history.',
+      'Use Prescription as an exercise-matching aid, not as a replacement for your clinician.',
+      'Export a JSON backup from Athlete & Safety when you need a copy of your account data.'
+    ],
+    tip: 'Guest activity is stored in this browser; signed-in data can sync through the backend.'
   }
 ];
 
@@ -236,7 +248,7 @@ function bindLandingInteractivity() {
     });
   });
 
-  // 3. Interactive 5-Step User Manual
+  // 3. Interactive 6-Step User Manual
   let currentManualIdx = 0;
   function renderManualStep(index) {
     currentManualIdx = (index + MANUAL_STEPS.length) % MANUAL_STEPS.length;

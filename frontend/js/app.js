@@ -989,13 +989,22 @@ function switchTab(target) {
   if (target !== 'coach' && coach?.running) coach.stopCamera(false);
   document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
   $(`tab-${target}`)?.classList.remove('hidden');
-  document.querySelectorAll('[data-tab]').forEach((item) => {
-    item.classList.remove('bg-emerald-600', 'text-white');
-    item.classList.add('text-slate-300');
+  document.querySelectorAll('#app-taskbar [data-tab]').forEach((item) => {
+    item.classList.remove(
+      'bg-[#4A9DAE]',
+      'bg-sky-600',
+      'bg-emerald-600',
+      'text-[#F6F2E8]',
+      'text-white',
+      'shadow-sm',
+      'font-semibold',
+      'active'
+    );
+    item.removeAttribute('aria-current');
   });
-  document.querySelectorAll(`[data-tab="${target}"]`).forEach((item) => {
-    item.classList.add('bg-emerald-600', 'text-white');
-    item.classList.remove('text-slate-300');
+  document.querySelectorAll(`#app-taskbar [data-tab="${target}"]`).forEach((item) => {
+    item.classList.add('active');
+    item.setAttribute('aria-current', 'page');
   });
   renderAll();
 }
@@ -1099,14 +1108,26 @@ function initCoach() {
     store.save();
     if (selectEl) coach.setExercise(selectEl.value, store.state.limitations);
     $('coach-report-box')?.classList.add('hidden');
-    $('coach-start-controls')?.classList.add('hidden');
-    $('coach-active-controls')?.classList.remove('hidden');
+    const startButton = $('btn-coach-check');
+    if (startButton) {
+      startButton.disabled = true;
+      startButton.textContent = 'Opening camera...';
+    }
     try {
       await coach.startCamera(false);
+      $('coach-start-controls')?.classList.add('hidden');
+      $('coach-active-controls')?.classList.remove('hidden');
     } catch (err) {
       $('coach-active-controls')?.classList.add('hidden');
       $('coach-start-controls')?.classList.remove('hidden');
-      alert(`Camera error: ${err.message}`);
+      alert(`Camera error: ${err.name === 'NotAllowedError'
+        ? 'Camera permission was denied. Allow camera access in browser settings, then try again.'
+        : err.message}`);
+    } finally {
+      if (startButton) {
+        startButton.disabled = false;
+        startButton.innerHTML = '1. Start Camera &amp; Run Setup Check';
+      }
     }
   });
 
@@ -1126,10 +1147,20 @@ function initCoach() {
     $('coach-report-box')?.classList.add('hidden');
     $('btn-upload-finish')?.classList.remove('hidden');
     $('btn-upload-stop')?.classList.remove('hidden');
+    const analyzeButton = $('btn-upload-analyze');
+    if (analyzeButton) {
+      analyzeButton.disabled = true;
+      analyzeButton.textContent = 'Preparing video...';
+    }
     try {
       await coach.startVideoFile(file, speed);
     } catch (err) {
       alert(err.message);
+    } finally {
+      if (analyzeButton) {
+        analyzeButton.disabled = false;
+        analyzeButton.textContent = 'Analyze Uploaded Video';
+      }
     }
   });
 
@@ -1355,8 +1386,8 @@ function analyzePrescriptionLocally(text) {
     suggestedExercises,
     summaryNote:
       prescribedExercises.length > 0
-        ? `Matched ${prescribedExercises.length} doctor-recommended exercise(s) with step-by-step instructions and video demos.`
-        : `Suggested ${suggestedExercises.length} safe, low-impact library exercises based on your precautions.`
+        ? `Matched ${prescribedExercises.length} doctor-recommended exercise(s) with step-by-step instructions and video demos.${detectedLimitations.length ? ` Detected precautions: ${detectedLimitations.join(', ')}.` : ' No specific precaution was recognized in the provided text.'}`
+        : `Suggested ${suggestedExercises.length} safe, low-impact library exercises based on your prescription text.${detectedLimitations.length ? ` Detected precautions: ${detectedLimitations.join(', ')}.` : ' No specific precaution was recognized in the provided text.'}`
   };
 }
 
@@ -1376,7 +1407,7 @@ function bindPrescriptionPage() {
     } else {
       $('rx-image-preview-wrap')?.classList.add('hidden');
     }
-    if (file && file.type === 'text/plain' && $('rx-text-input')) {
+    if (file && (file.type === 'text/plain' || /\.txt$/i.test(file.name)) && $('rx-text-input')) {
       file.text().then((txt) => {
         $('rx-text-input').value = txt;
       });
@@ -1395,7 +1426,19 @@ function bindPrescriptionPage() {
     if (!$('rx-consent-check')?.checked) return alert('Please check explicit consent first.');
     const file = $('rx-file-input')?.files?.[0];
     const notesText = ($('rx-text-input')?.value || '').trim();
-    if (!file && !notesText) return alert('Please upload a prescription file or enter prescription notes.');
+    let prescriptionText = notesText;
+    if (file && (file.type === 'text/plain' || /\.txt$/i.test(file.name))) {
+      const fileText = (await file.text()).trim();
+      if (!prescriptionText.includes(fileText)) {
+        prescriptionText = [prescriptionText, fileText].filter(Boolean).join('\n').trim();
+      }
+    }
+    if (!file && !prescriptionText) return alert('Please upload a prescription file or enter prescription notes.');
+    if (file && !prescriptionText) {
+      return alert(/\.txt$/i.test(file.name)
+        ? 'The TXT file is empty. Add prescription text to the notes field.'
+        : 'We cannot read text from image or PDF uploads yet. Paste the prescription text into the notes field for tailored guidance.');
+    }
 
     const submitBtn = $('btn-rx-submit');
     if (submitBtn) {
@@ -1404,11 +1447,12 @@ function bindPrescriptionPage() {
     }
 
     try {
-      let analysis = analyzePrescriptionLocally(`${file ? file.name : ''} ${notesText}`);
+      let analysis = analyzePrescriptionLocally(prescriptionText);
+      let serverId = null;
 
       if (store.state.token) {
         const formData = new FormData();
-        formData.append('notes', notesText);
+        formData.append('notes', prescriptionText);
         formData.append('consent', 'true');
         if (file) formData.append('prescriptionFile', file);
 
@@ -1418,9 +1462,15 @@ function bindPrescriptionPage() {
             headers: { Authorization: `Bearer ${store.state.token}` },
             body: formData
           });
+          if (!res.ok) {
+            const errorData = await res.json();
+            alert(errorData.error || 'Unable to analyze this prescription.');
+            return;
+          }
           if (res.ok) {
             const serverData = await res.json();
             if (serverData.analysis) analysis = serverData.analysis;
+            serverId = serverData.prescriptionId || null;
           }
         } catch {
           // Keep offline analysis if server unreachable
@@ -1429,8 +1479,9 @@ function bindPrescriptionPage() {
 
       const record = {
         id: Date.now(),
+        serverId,
         date: new Date().toISOString().slice(0, 10),
-        notes: notesText || `(Uploaded file: ${file?.name})`,
+        notes: prescriptionText,
         ...analysis
       };
 
@@ -1517,11 +1568,47 @@ function renderPrescriptionHistory() {
           <p class="font-semibold text-white text-xs sm:text-sm">${escapeHtml(item.notes.slice(0, 90))}</p>
           <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.date)}</p>
         </div>
-        <button type="button" onclick="viewSavedPrescription(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 font-semibold">View Details</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="viewSavedPrescription(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs text-emerald-300 font-semibold">View Details</button>
+          <button type="button" onclick="deleteSavedPrescription(${idx})" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-xs text-rose-300 font-semibold" aria-label="Delete saved prescription ${idx + 1}">Delete</button>
+        </div>
       </div>`
     )
     .join('');
 }
+
+window.deleteSavedPrescription = async (index) => {
+  const record = store.state.prescriptionHistory[index];
+  if (!record) return;
+  if (record.serverId && !store.state.token) {
+    showToast('Sign in to delete this prescription from your account.');
+    return;
+  }
+  const confirmation = record.serverId
+    ? 'Delete this saved prescription and its uploaded file from your account? This cannot be undone.'
+    : 'Remove this older saved prescription from this device? It is not linked to a server record.';
+  if (!window.confirm(confirmation)) return;
+
+  if (record.serverId) {
+    try {
+      const response = await fetch(`http://localhost:4000/api/prescriptions/${encodeURIComponent(record.serverId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${store.state.token}` }
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to delete prescription.');
+    } catch (error) {
+      showToast(error.message || 'Unable to delete prescription.');
+      return;
+    }
+  }
+
+  store.state.prescriptionHistory.splice(index, 1);
+  store.save();
+  $('rx-results-container')?.classList.add('hidden');
+  renderPrescriptionHistory();
+  showToast('Saved prescription deleted.');
+};
 
 window.viewSavedPrescription = (index) => {
   const rec = store.state.prescriptionHistory[index];
@@ -1694,6 +1781,7 @@ function renderAll() {
   const name = store.state.user.displayName || 'Athlete';
   const initial = name.charAt(0).toUpperCase();
   const isSynced = Boolean(store.state.token);
+  $('btn-header-auth')?.classList.toggle('hidden', store.state.isAuthenticated);
 
   if ($('header-user-name')) $('header-user-name').textContent = name;
   if ($('header-user-avatar')) $('header-user-avatar').textContent = initial;

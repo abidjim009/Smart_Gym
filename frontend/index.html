@@ -813,7 +813,7 @@
 <body class="bg-[#EAE4D4] text-[#091315] min-h-screen antialiased selection:bg-[#4A9DAE] selection:text-[#F6F2E8]">
 
   <!-- ===================================================================== -->
-  <!-- 1. LANDING PAGE (UNTOUCHED)                                           -->
+  <!-- 1. PUBLIC LANDING PAGE                                                -->
   <!-- ===================================================================== -->
   <div id="landing-page" class="landing-theme min-h-screen flex flex-col">
 
@@ -834,6 +834,7 @@
           <a href="#section-about" class="hover:text-[#091315] transition">About</a>
           <a href="#section-strength" class="hover:text-[#091315] transition">Strength</a>
           <a href="#section-modules" class="hover:text-[#091315] transition">Features</a>
+          <a href="#section-ml" class="hover:text-[#091315] transition">ML &amp; Privacy</a>
           <a href="#section-manual" class="hover:text-[#091315] transition">User Manual</a>
         </nav>
 
@@ -882,17 +883,17 @@
 
           <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase leading-[1.03] tracking-tight text-[#091315]">
             BUILD REAL<br>
-            PHYSICAL <span class="text-[#4A9DAE]">STRENGTH</span><br>
-            WITHOUT INJURY
+            <span class="text-[#4A9DAE]">STRENGTH</span><br>
+            TRAIN SMARTER
           </h1>
 
           <p class="text-sm sm:text-base text-[#2B3A3D] max-w-lg leading-relaxed">
-            Personalized 4-week workout periodization, joint-safe PAR-Q+ filtering, and 100% private on-device webcam pose tracking—engineered for home and gym athletes.
+            Personalized workout planning, joint-aware movement options, nutrition tools, and privacy-first on-device form coaching for home and gym athletes. General fitness guidance, not medical assessment.
           </p>
 
           <div class="flex flex-wrap items-center gap-4 pt-2">
-            <button type="button" onclick="openAuthGateway('register')" class="btn-red-solid px-8 py-4 text-sm sm:text-base font-bold shadow-xl shadow-[#4A9DAE]/30">
-              Start Free Training
+            <button type="button" id="btn-enter-demo-mode" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
+              Demo of my website <span class="auth-arrow">→</span>
             </button>
             <a href="#section-manual" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
               User Manual
@@ -1038,7 +1039,7 @@
               Intelligent training built around biomechanics &amp; privacy.
             </h2>
             <p class="text-sm sm:text-base text-[#2B3A3D] leading-relaxed">
-              Most fitness apps hand out generic routines without checking joint history, available equipment, or movement posture. Smart Gym combines structured periodization, clinical safety screening, and real-time computer vision inside a fast, offline-ready workspace.
+              Most fitness apps hand out generic routines without checking joint history, available equipment, or movement posture. Smart Gym combines structured periodization, readiness screening, and real-time computer vision inside an offline-ready workspace.
             </p>
           </div>
 
@@ -1145,23 +1146,83 @@
 
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">TODAY DASHBOARD</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">4-Block Active Set Logger</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Track sets completed, switch between reps and static hold timers, and run automatic rest timers.</p></div>
-            <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">FITWITHAI ENGINE</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Biometric Split Generator</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Calculates BMI, basal metabolic rate, and daily calorie expenditure from your body metrics.</p></div>
+            <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">FITWITHAI ENGINE</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Personalized Split Planner</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Build and play a training split around your chosen training focus, schedule, and recorded sessions.</p></div>
             <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">FORM COACH</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Live Camera &amp; Video Analysis</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Count reps in real time via webcam or upload recorded MP4/WebM clips for instant joint-angle feedback.</p></div>
             <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">PRESCRIPTION MATCHER</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Physio &amp; Rehab Guidance</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Upload or paste doctor recommendations to match safe low-impact exercises.</p></div>
             <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">EXERCISE LIBRARY</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Verified Video Tutorials</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Filter exercises by equipment with step-by-step form cues and video previews.</p></div>
+            <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">NUTRITION</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Custom Food &amp; Meal Plan</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Choose foods across multiple groups, view daily macro targets, track meal adherence, and print or save your plan as PDF.</p></div>
+            <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">PROGRESS</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">History, Streaks &amp; Backup</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Review training activity, track recovery and hydration, and export your personal data.</p></div>
             <div class="lp-card p-6 space-y-2"><span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">DATA PORTABILITY</span><h3 class="font-display text-lg font-bold uppercase text-[#091315]">Offline Mode &amp; JSON Backup</h3><p class="text-xs text-[#2B3A3D] leading-relaxed">Train offline via local storage and export personal data as JSON anytime.</p></div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 6: INTERACTIVE USER MANUAL -->
-      <section id="section-manual" class="border-t border-[#D5CDB6] bg-[#F6F2E8] py-16">
+      <!-- SECTION 6: ML INTEGRATION & PRIVACY -->
+      <section id="section-ml" class="scroll-mt-24 border-t border-[#D5CDB6] bg-[#F6F2E8] py-16">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+          <div class="max-w-3xl space-y-3">
+            <span class="font-display text-sm font-bold uppercase tracking-widest text-[#4A9DAE]">ML Integration &amp; Privacy</span>
+            <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-[#091315]">See what runs on your device—and what uses the ML service.</h2>
+            <p class="text-sm text-[#2B3A3D] leading-relaxed">
+              Smart Gym combines browser-based pose tracking with optional prediction models served by FastAPI through the Express backend. Camera video is processed in the browser; the optional pose-model request sends numeric landmarks, not the video.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <article class="lp-card p-6 space-y-3">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">IN YOUR BROWSER</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#091315]">MediaPipe Form Coach</h3>
+              <p class="text-xs text-[#2B3A3D] leading-relaxed">MediaPipe Pose Landmarker estimates 33 body landmarks locally for camera and uploaded-video coaching. Rep tracking and angle checks run in the browser; your video is not uploaded to the ML server.</p>
+            </article>
+            <article class="lp-card p-6 space-y-3">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">OPTIONAL POSE MODEL</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#091315]">Landmarks, Not Video</h3>
+              <p class="text-xs text-[#2B3A3D] leading-relaxed">In the local development setup, signed-in users can send landmark coordinates to Express <code>/api/analyze-form</code>. Express proxies them to FastAPI <code>/predict/pose</code> for an additional cue. Local coaching continues if that request is unavailable.</p>
+            </article>
+            <article class="lp-card p-6 space-y-3">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">NUTRITION &amp; RECOVERY</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#091315]">Personalized Predictions</h3>
+              <p class="text-xs text-[#2B3A3D] leading-relaxed">The diet model predicts a diet strategy from profile metrics; the app calculates nutrition targets and builds meals from your food choices. Fatigue forecasting can use recent training data and a check-in. Local formula-based estimates are used when these ML predictions are unavailable.</p>
+            </article>
+            <article class="lp-card p-6 space-y-3">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">SERVICE STATUS</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#091315]">FastAPI Model Service</h3>
+              <p class="text-xs text-[#2B3A3D] leading-relaxed">The Python service loads available model files at startup. Check <code>http://127.0.0.1:8000/health</code> to see which models loaded. Set <code>ML_SERVICE_URL</code> in the backend environment when the service uses a different address.</p>
+            </article>
+          </div>
+
+          <details class="lp-card p-5 sm:p-6">
+            <summary class="cursor-pointer font-display text-sm font-bold uppercase tracking-wider text-[#091315]">Local ML setup for developers</summary>
+            <div class="mt-4 grid md:grid-cols-2 gap-5 text-xs text-[#2B3A3D]">
+              <div>
+                <h3 class="font-bold text-[#091315] mb-2">1. Start the application API</h3>
+                <p>Start MySQL, configure <code>backend/.env</code>, then run:</p>
+                <pre class="mt-2 overflow-x-auto bg-[#EAE4D4] border border-[#D5CDB6] p-3"><code>cd backend
+npm install
+npm start</code></pre>
+              </div>
+              <div>
+                <h3 class="font-bold text-[#091315] mb-2">2. Start and check FastAPI</h3>
+                <p>From the repository root, install Python dependencies and start the service:</p>
+                <pre class="mt-2 overflow-x-auto bg-[#EAE4D4] border border-[#D5CDB6] p-3"><code>py -m pip install -r requirements.txt
+py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
+                <p class="mt-2">Check <code>http://localhost:4000/api/health</code> for the application API and <code>http://127.0.0.1:8000/health</code> for ML model status.</p>
+              </div>
+            </div>
+          </details>
+
+          <p class="text-xs text-[#4F5C5E]">Fitness and model predictions are informational only—not diagnosis, injury detection, or a substitute for professional medical advice. Use the camera only after granting permission.</p>
+        </div>
+      </section>
+
+      <!-- SECTION 7: INTERACTIVE USER MANUAL -->
+      <section id="section-manual" class="scroll-mt-24 border-t border-[#D5CDB6] bg-[#F6F2E8] py-16">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="max-w-2xl space-y-2">
               <span class="font-display text-sm font-bold uppercase tracking-widest text-[#4A9DAE]">Interactive User Manual</span>
-              <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-[#091315]">How to use Smart Gym in 5 steps.</h2>
-              <p class="text-sm text-[#2B3A3D]">Walk through the quick-start manual below before creating your athlete account.</p>
+              <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-[#091315]">Your 6-step guide to Smart Gym.</h2>
+              <p class="text-sm text-[#2B3A3D]">Start with your profile, build a plan, then track workouts, nutrition, and progress.</p>
             </div>
             <button type="button" onclick="openAuthGateway('register')" class="btn-red-solid px-6 py-3 text-xs font-bold">Launch App Now →</button>
           </div>
@@ -1174,7 +1235,7 @@
               </button>
               <button type="button" data-manual-step="1" class="choice-card lp-card w-full p-4 text-left flex items-center gap-3.5">
                 <span class="w-8 h-8 bg-[#E0D9C6] text-[#4A9DAE] font-display font-bold text-xs flex items-center justify-center shrink-0">02</span>
-                <div><p class="font-bold text-sm text-[#091315]">Complete PAR-Q+ Safety Check</p><p class="text-xs text-[#4F5C5E]">Protect sensitive joints automatically</p></div>
+                <div><p class="font-bold text-sm text-[#091315]">Complete PAR-Q+ Safety Check</p><p class="text-xs text-[#4F5C5E]">Record limitations and review exercise options</p></div>
               </button>
               <button type="button" data-manual-step="2" class="choice-card lp-card w-full p-4 text-left flex items-center gap-3.5">
                 <span class="w-8 h-8 bg-[#E0D9C6] text-[#4A9DAE] font-display font-bold text-xs flex items-center justify-center shrink-0">03</span>
@@ -1186,13 +1247,17 @@
               </button>
               <button type="button" data-manual-step="4" class="choice-card lp-card w-full p-4 text-left flex items-center gap-3.5">
                 <span class="w-8 h-8 bg-[#E0D9C6] text-[#4A9DAE] font-display font-bold text-xs flex items-center justify-center shrink-0">05</span>
-                <div><p class="font-bold text-sm text-[#091315]">Track Progress &amp; Export Backup</p><p class="text-xs text-[#4F5C5E]">Review streaks and download JSON data</p></div>
+                <div><p class="font-bold text-sm text-[#091315]">Build Your Nutrition Plan</p><p class="text-xs text-[#4F5C5E]">Choose foods, track meals, save as PDF</p></div>
+              </button>
+              <button type="button" data-manual-step="5" class="choice-card lp-card w-full p-4 text-left flex items-center gap-3.5">
+                <span class="w-8 h-8 bg-[#E0D9C6] text-[#4A9DAE] font-display font-bold text-xs flex items-center justify-center shrink-0">06</span>
+                <div><p class="font-bold text-sm text-[#091315]">Review Progress &amp; Back Up Data</p><p class="text-xs text-[#4F5C5E]">Check your history and export a JSON backup</p></div>
               </button>
             </div>
 
             <div class="lg:col-span-7 lp-card p-6 sm:p-8 space-y-5">
               <div class="flex items-center justify-between border-b border-[#D5CDB6] pb-4">
-                <span id="manual-step-tag" class="font-display text-xs font-bold uppercase tracking-widest text-[#4A9DAE]">Step 01 of 05 • Onboarding</span>
+                <span id="manual-step-tag" class="font-display text-xs font-bold uppercase tracking-widest text-[#4A9DAE]">Step 01 of 06 • Onboarding</span>
                 <div class="flex gap-2">
                   <button type="button" id="btn-manual-prev" class="px-3.5 py-1.5 bg-[#EAE4D4] hover:bg-[#E0D9C6] text-xs font-semibold text-[#2B3A3D]">← Prev</button>
                   <button type="button" id="btn-manual-next" class="btn-red-solid px-3.5 py-1.5 text-xs font-semibold">Next →</button>
@@ -1201,19 +1266,19 @@
               <div class="space-y-3">
                 <h3 id="manual-title" class="font-display text-2xl sm:text-3xl font-bold uppercase text-[#091315]">Create Your Athlete Profile &amp; Body Metrics</h3>
                 <p id="manual-summary" class="text-sm text-[#2B3A3D] leading-relaxed">
-                  Click Join Now at the top right to enter your name, age, gender, height, and weight. Smart Gym immediately computes your live Body Mass Index (BMI) and daily calorie target, or lets you explore immediately in Offline Guest Mode.
+                  Choose Join Now to create an account with your basic profile, body metrics, training goal, and available equipment. Use the demo entry to explore the app without signing in.
                 </p>
               </div>
               <div class="p-4 bg-[#EAE4D4] border border-[#D5CDB6] space-y-2">
                 <p class="font-display text-xs font-bold uppercase tracking-wider text-[#4A9DAE]">Action Checklist</p>
                 <ul id="manual-checklist" class="text-xs sm:text-sm text-[#2B3A3D] list-disc pl-5 space-y-1.5">
-                  <li>Select your primary goal: Build Muscle, Lose Weight, Move More, Stay Mobile, or Recovery.</li>
-                  <li>Choose your equipment level: No Equipment, Home Basics, or Full Gym.</li>
-                  <li>Verify your live BMI zone and estimated daily energy burn before submitting.</li>
+                  <li>Enter your name, email, age, height, and weight.</li>
+                  <li>Choose a training goal and the equipment you can use.</li>
+                  <li>Review the BMI and calorie estimates as general information, not medical advice.</li>
                 </ul>
               </div>
               <div class="p-3.5 bg-[#E4EFF1] border border-[#B7D8DF] flex flex-wrap items-center justify-between gap-3 text-xs">
-                <span id="manual-tip" class="text-[#2B3A3D]"><strong class="text-[#4A9DAE]">Pro Tip:</strong> You can switch between kg/lb and cm/ft anytime inside Athlete &amp; Safety.</span>
+                <span id="manual-tip" class="text-[#2B3A3D]"><strong class="text-[#4A9DAE]">Pro Tip:</strong> You can explore the demo first, then register when you want to save and sync account data.</span>
                 <button type="button" onclick="openAuthGateway('register')" class="btn-red-solid px-4 py-2 text-xs font-bold">Try Step 01 →</button>
               </div>
             </div>
@@ -1299,7 +1364,6 @@
           <div class="auth-input-group"><input id="login-password" type="password" required autocomplete="current-password" aria-label="Password" placeholder="Password" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-3 text-sm text-[#091315]"></div>
           <button id="btn-login-submit" type="submit" class="auth-btn-anim font-display uppercase tracking-wider w-full py-3.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm shadow-lg shadow-[#4A9DAE]/25">Sign In</button>
         </form>
-        <button type="button" id="btn-enter-demo-mode" class="w-full text-xs text-[#4F5C5E] hover:text-[#2A6B7A] mt-4 transition underline font-semibold">Continue in Offline Guest Mode <span class="auth-arrow">→</span></button>
       </div>
     </div>
   </div>
@@ -1325,10 +1389,10 @@
       <!-- Task Bar -->
       <nav id="app-taskbar" class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto text-sm font-medium">
         <button type="button" data-tab="today" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#4A9DAE] text-[#F6F2E8] whitespace-nowrap shadow-sm font-semibold">Today</button>
+        <a href="./nutrition.html" class="font-display uppercase tracking-wider min-h-[38px] px-4 py-1.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#091315] whitespace-nowrap inline-flex items-center shadow-sm font-semibold">Diet Plan</a>
         <button type="button" data-tab="fitwithai" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">FitWithAI</button>
         <button type="button" data-tab="coach" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Coach</button>
         <button type="button" data-tab="prescription" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Prescription</button>
-        <a href="./nutrition.html" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap inline-flex items-center">Nutrition</a>
         <button type="button" data-tab="plan" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Monthly Plan</button>
         <button type="button" data-tab="library" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Library</button>
         <button type="button" data-tab="progress" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Progress</button>
@@ -1365,7 +1429,7 @@
 
           <div id="panel-coach-upload" class="hidden space-y-3 mb-4">
             <div class="p-4 rounded-xl bg-[#EAE4D4] border border-dashed border-[#B7AE96] space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3"><div><label for="coach-video-file" class="block text-sm font-semibold text-[#091315]">Choose Workout Video File</label><p class="text-xs text-[#4F5C5E]">Processed locally—never sent to a server.</p></div><select id="coach-upload-speed" title="Video playback speed" class="min-h-[38px] bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl px-3 text-xs text-[#091315]"><option value="1">1.0x Normal</option><option value="0.75">0.75x Slow</option></select></div>
+              <div class="flex flex-wrap items-center justify-between gap-3"><div><label for="coach-video-file" class="block text-sm font-semibold text-[#091315]">Choose Workout Video File</label><p class="text-xs text-[#4F5C5E]">Processed locally—never sent to a server. Best results: one person, side view, full joints visible, good lighting.</p></div><select id="coach-upload-speed" title="Video playback speed" class="min-h-[38px] bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl px-3 text-xs text-[#091315]"><option value="1">1.0x Normal</option><option value="0.75">0.75x Slow</option></select></div>
               <input id="coach-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="block w-full text-xs text-[#2B3A3D] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#D5CDB6] file:text-[#091315]">
               <div class="flex flex-wrap gap-2.5"><button id="btn-upload-analyze" type="button" class="font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm">Analyze Uploaded Video</button><button id="btn-upload-finish" type="button" class="hidden font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-[#4A9DAE] text-[#F6F2E8] font-bold text-sm">Finish &amp; Save Report</button><button id="btn-upload-stop" type="button" class="hidden font-display uppercase tracking-wider min-h-[44px] px-4 rounded-xl bg-rose-700 text-[#F6F2E8] font-bold text-sm">Cancel</button></div>
             </div>
@@ -1395,7 +1459,7 @@
 
           <form id="form-prescription-analyze" class="space-y-4">
             <div class="grid md:grid-cols-2 gap-4">
-              <div class="p-4 rounded-2xl bg-[#EAE4D4] border border-dashed border-[#B7AE96] space-y-3"><div><label for="rx-file-input" class="block text-sm font-semibold text-[#091315]">1. Upload Prescription</label><p class="text-xs text-[#4F5C5E] mt-0.5">Image, PDF, or TXT file.</p></div><input id="rx-file-input" type="file" accept="image/*,.pdf,.txt" class="block w-full text-xs text-[#2B3A3D] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#D5CDB6] file:text-[#091315]"><div id="rx-image-preview-wrap" class="hidden"><img id="rx-image-preview" alt="Prescription preview" class="max-h-36 rounded-xl border border-[#D5CDB6] object-contain bg-[#F6F2E8] p-1"></div></div>
+              <div class="p-4 rounded-2xl bg-[#EAE4D4] border border-dashed border-[#B7AE96] space-y-3"><div><label for="rx-file-input" class="block text-sm font-semibold text-[#091315]">1. Upload Prescription</label><p class="text-xs text-[#4F5C5E] mt-0.5">TXT files are read automatically. For image or PDF uploads, paste the prescription text into the notes field.</p></div><input id="rx-file-input" type="file" accept="image/*,.pdf,.txt" class="block w-full text-xs text-[#2B3A3D] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#D5CDB6] file:text-[#091315]"><div id="rx-image-preview-wrap" class="hidden"><img id="rx-image-preview" alt="Prescription preview" class="max-h-36 rounded-xl border border-[#D5CDB6] object-contain bg-[#F6F2E8] p-1"></div></div>
               <div class="p-4 rounded-2xl bg-[#EAE4D4] border border-[#D5CDB6] space-y-2"><label for="rx-text-input" class="block text-sm font-semibold text-[#091315]">2. Prescription Notes</label><textarea id="rx-text-input" rows="4" placeholder="Paste doctor or physiotherapist recommendations..." class="w-full bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl p-3 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]"></textarea></div>
             </div>
             <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-xs cursor-pointer text-[#2B3A3D]"><input id="rx-consent-check" type="checkbox" required class="w-4 h-4 mt-0.5 accent-[#4A9DAE]"><span><strong class="text-[#091315]">Explicit Consent:</strong> I consent to analyzing this note for library exercise matches. This is fitness guidance, not medical diagnosis.</span></label>
@@ -1423,6 +1487,50 @@
           <div class="p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Average form</div><strong id="stat-form-score" class="font-display text-3xl text-[#091315]">—</strong></div>
         </div>
         <div id="progress-history" class="space-y-3"></div>
+
+        <!-- Fatigue, Overtraining & Injury Risk ML Card inside #tab-progress -->
+        <div id="fatigue-ml-card" class="mt-6 bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-display text-xs uppercase tracking-wider text-[#4A9DAE] font-bold">Preventative ML Analytics</span>
+              <h3 class="font-display text-xl font-bold uppercase text-[#091315]">Fatigue, Overtraining &amp; Injury Risk Forecast</h3>
+            </div>
+            <span id="fatigue-model-badge" class="text-xs px-3 py-1 rounded-full bg-[#E4EFF1] text-[#2A6B7A] border border-[#B7D8DF] font-semibold">
+              Ready to Analyze
+            </span>
+          </div>
+
+          <form id="form-fatigue-forecast" class="grid sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="text-[#2B3A3D] font-semibold block mb-1" for="fat-sleep">Sleep Quality (1–10)</label>
+              <input id="fat-sleep" type="number" step="0.5" min="1" max="10" value="6.5" class="w-full bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]">
+            </div>
+            <div>
+              <label class="text-[#2B3A3D] font-semibold block mb-1" for="fat-soreness">Soreness / Fatigue (15–100)</label>
+              <input id="fat-soreness" type="number" min="15" max="100" value="55" class="w-full bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]">
+            </div>
+            <div>
+              <label class="text-[#2B3A3D] font-semibold block mb-1" for="fat-recovery">Recovery Readiness (10–100)</label>
+              <input id="fat-recovery" type="number" min="10" max="100" value="65" class="w-full bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]">
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="font-display uppercase tracking-wider w-full min-h-[40px] rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-xs">
+                Forecast Injury Risk
+              </button>
+            </div>
+          </form>
+
+          <div id="fatigue-result-banner" class="p-4 rounded-2xl bg-[#EAE4D4] border border-[#D5CDB6] flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p id="fatigue-risk-title" class="font-bold text-sm text-[#091315]">Run check-in to evaluate deload &amp; overtraining risk</p>
+              <p id="fatigue-risk-advice" class="text-xs text-[#2B3A3D] mt-1">Combines CV rep speed trends, sleep debt, and session strain.</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] uppercase tracking-wider text-[#4F5C5E] block">Deload Risk</span>
+              <strong id="fatigue-risk-prob" class="font-display text-2xl text-[#4A9DAE]">—</strong>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="tab-profile" class="tab-panel hidden space-y-5">
@@ -1565,7 +1673,8 @@
     </div>
 
     <script type="module">
-      import * as appModule from './js/app.js?v=15';
+      import * as appModule from './js/app.js?v=16';
+      import './js/fatigue.js';
       window.openAuthGateway = appModule.openAuthGateway;
       window.openLandingPage = appModule.openLandingPage;
       window.signOutToLanding = appModule.signOutToLanding;

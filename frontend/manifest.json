@@ -5,7 +5,7 @@
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#10b981",
-  "description": "Safe monthly workout plans, daily logging, and on-device live camera form coaching.",
+  "description": "Workout planning, nutrition targets, daily logging, and on-device live camera form coaching.",
   "icons": [
     {
       "src": "icon.svg",

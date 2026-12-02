@@ -2,6 +2,12 @@
 
 import { FilesetResolver, PoseLandmarker, DrawingUtils } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs';
 import { EXERCISE_RULES } from './exercises.js';
+import { store } from './store.js';
+
+const MIRRORED_LANDMARKS = new Map([
+  [11, 12], [12, 11], [13, 14], [14, 13], [15, 16], [16, 15],
+  [23, 24], [24, 23], [25, 26], [26, 25], [27, 28], [28, 27]
+]);
 
 export class LiveCameraCoach {
   constructor({ videoEl, canvasEl, onStatus, onCue, onRep, onFinish }) {
@@ -21,6 +27,7 @@ export class LiveCameraCoach {
     this.running = false;
     this.phase = 'idle';
     this.rule = EXERCISE_RULES.squat;
+    this.exerciseSlug = 'squat';
     this.limitations = [];
     this.voiceEnabled = true;
 
@@ -32,8 +39,15 @@ export class LiveCameraCoach {
     this.maxAngleInRep = 0;
     this.lastSpokenAt = 0;
     this.holdMs = 0;
+    this.lastHoldSecond = 0;
     this.lastFrameTs = 0;
-    this.confidenceSamples = [];
+    this.confidenceTotal = 0;
+    this.confidenceSampleCount = 0;
+    this.activeJoints = null;
+    this.angleHistory = [];
+    this.lastMlAnalysisAt = 0;
+    this.modelInitPromise = null;
+    this.lastDetectionTs = 0;
 
     this.video.addEventListener('ended', () => {
       if (this.running && this.mode === 'upload') this.stopCamera(true);
@@ -42,27 +56,48 @@ export class LiveCameraCoach {
 
   async initModel() {
     if (this.landmarker) return;
+    if (this.modelInitPromise) return this.modelInitPromise;
+
     this.onStatus('Loading on-device pose model...');
 
-    const vision = await FilesetResolver.forVisionTasks(
-      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm'
-    );
+    this.modelInitPromise = (async () => {
+      const vision = await FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm'
+      );
 
-    this.landmarker = await PoseLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath:
-          'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
-        delegate: 'GPU'
-      },
-      runningMode: 'VIDEO',
-      numPoses: 2,
-      minPoseDetectionConfidence: 0.55,
-      minPosePresenceConfidence: 0.55,
-      minTrackingConfidence: 0.55
+      const options = {
+        baseOptions: {
+          modelAssetPath:
+            'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+          delegate: 'GPU'
+        },
+        runningMode: 'VIDEO',
+        numPoses: 1,
+        minPoseDetectionConfidence: 0.5,
+        minPosePresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5
+      };
+
+      try {
+        this.landmarker = await PoseLandmarker.createFromOptions(vision, options);
+      } catch {
+        this.onStatus('GPU pose model unavailable; loading faster CPU model...');
+        this.landmarker = await PoseLandmarker.createFromOptions(vision, {
+          ...options,
+          baseOptions: { ...options.baseOptions, delegate: 'CPU' }
+        });
+      }
+    })().catch((error) => {
+      this.modelInitPromise = null;
+      this.onStatus('Pose model could not load. Check internet connection and try again.', false);
+      throw error;
     });
+
+    return this.modelInitPromise;
   }
 
   setExercise(slug, limitations = []) {
+    this.exerciseSlug = slug || 'squat';
     this.rule = EXERCISE_RULES[slug] || EXERCISE_RULES.squat;
     this.limitations = limitations;
     this.resetMetrics();
@@ -76,23 +111,42 @@ export class LiveCameraCoach {
     this.minAngleInRep = 180;
     this.maxAngleInRep = 0;
     this.holdMs = 0;
-    this.confidenceSamples = [];
+    this.lastHoldSecond = 0;
+    this.confidenceTotal = 0;
+    this.confidenceSampleCount = 0;
+    this.activeJoints = null;
+    this.angleHistory = [];
   }
 
   async startCamera(beginImmediately = false) {
     this.stopCamera(false);
     this.mode = 'live';
-    await this.initModel();
+    if (!window.isSecureContext) {
+      throw new Error('Camera access requires HTTPS or localhost.');
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('This browser does not support camera access.');
+    }
 
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
-    });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+    } catch (firstError) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      } catch {
+        throw firstError;
+      }
+    }
+    this.stream = stream;
 
     this.video.removeAttribute('src');
     this.video.controls = false;
     this.video.srcObject = this.stream;
-    await this.video.play();
+    await this.video.play().catch(() => {});
 
     this.canvas.width = this.video.videoWidth || 640;
     this.canvas.height = this.video.videoHeight || 480;
@@ -101,13 +155,14 @@ export class LiveCameraCoach {
     this.phase = beginImmediately ? 'active' : 'setup_check';
     this.resetMetrics();
     this.lastFrameTs = performance.now();
+    this.lastDetectionTs = 0;
+    void this.initModel().catch(() => {});
     this.loop();
   }
 
   async startVideoFile(file, playbackRate = 1.0) {
     this.stopCamera(false);
     this.mode = 'upload';
-    await this.initModel();
 
     this.objectUrl = URL.createObjectURL(file);
     this.video.srcObject = null;
@@ -126,9 +181,11 @@ export class LiveCameraCoach {
     this.running = true;
     this.phase = 'active';
     this.resetMetrics();
-    this.lastFrameTs = performance.now();
+    this.lastFrameTs = this.video.currentTime * 1000;
+    this.lastDetectionTs = 0;
     this.onCue(`Analyzing ${file.name}...`);
     await this.video.play();
+    void this.initModel().catch(() => {});
     this.loop();
   }
 
@@ -156,8 +213,8 @@ export class LiveCameraCoach {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
     if (emitReport && wasRunning) {
-      const avgConfidence = this.confidenceSamples.length
-        ? Math.round((this.confidenceSamples.reduce((sum, value) => sum + value, 0) / this.confidenceSamples.length) * 100)
+      const avgConfidence = this.confidenceSampleCount
+        ? Math.round((this.confidenceTotal / this.confidenceSampleCount) * 100)
         : 0;
       const setScore = this.repScores.length
         ? Math.round(this.repScores.reduce((sum, value) => sum + value.score, 0) / this.repScores.length)
@@ -169,7 +226,7 @@ export class LiveCameraCoach {
         exerciseName: this.rule.name,
         reps: this.rule.repType === 'hold' ? Math.round(this.holdMs / 1000) : this.repCount,
         repType: this.rule.repType,
-        score: avgConfidence < 50 ? null : setScore,
+        score: avgConfidence < 50 || !this.repScores.length ? null : setScore,
         confidence: avgConfidence,
         repDetails: this.repScores
       });
@@ -192,12 +249,37 @@ export class LiveCameraCoach {
   }
 
   calcAngle(a, b, c) {
-    const radians = Math.atan2(c.y - b.y, c.x - b.x)
-      - Math.atan2(a.y - b.y, a.x - b.x);
+    const ab = [a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0)];
+    const cb = [c.x - b.x, c.y - b.y, (c.z || 0) - (b.z || 0)];
+    const abLength = Math.hypot(...ab);
+    const cbLength = Math.hypot(...cb);
+    if (abLength < 1e-8 || cbLength < 1e-8) return 0;
 
-    let angle = Math.abs((radians * 180.0) / Math.PI);
-    if (angle > 180.0) angle = 360.0 - angle;
-    return angle;
+    const dot = ab.reduce((sum, value, index) => sum + value * cb[index], 0);
+    const cosine = Math.max(-1, Math.min(1, dot / (abLength * cbLength)));
+    return Math.acos(cosine) * (180 / Math.PI);
+  }
+
+  selectJointTriplet(lm) {
+    const primary = this.rule.joints;
+    const mirrored = primary.map((index) => MIRRORED_LANDMARKS.get(index) || index);
+    const visibility = (indices) => Math.min(...indices.map((index) => Number(lm[index]?.visibility || 0)));
+    const primaryVisibility = visibility(primary);
+    const mirroredVisibility = visibility(mirrored);
+    const activeIsMirrored = this.activeJoints
+      && this.activeJoints.every((index, position) => index === mirrored[position]);
+    const activeVisibility = activeIsMirrored ? mirroredVisibility : primaryVisibility;
+    const otherVisibility = activeIsMirrored ? primaryVisibility : mirroredVisibility;
+
+    if (!this.activeJoints || otherVisibility > activeVisibility + 0.15) {
+      const nextJoints = !this.activeJoints
+        ? (mirroredVisibility > primaryVisibility ? mirrored : primary)
+        : (activeIsMirrored ? primary : mirrored);
+      if (this.activeJoints) this.angleHistory = [];
+      this.activeJoints = nextJoints;
+    }
+
+    return this.activeJoints;
   }
 
   checkSetup(landmarksList) {
@@ -229,31 +311,72 @@ export class LiveCameraCoach {
     return { ok: true, reason: 'Setup check passed! Full body clear.' };
   }
 
-  processExercise(lm, dtMs) {
-    const { a, b, c } = this.rule.joints;
-    const angle = this.calcAngle(lm[a], lm[b], lm[c]);
-    const vis = ((lm[a].visibility || 0)
-      + (lm[b].visibility || 0)
-      + (lm[c].visibility || 0)) / 3;
+  async analyzePoseWithMl(lm) {
+    const token = store.state.token || localStorage.getItem('token') || localStorage.getItem('sg_token');
+    if (!token || lm.length < 33) return;
 
-    this.confidenceSamples.push(vis);
+    try {
+      const response = await fetch('http://localhost:4000/api/analyze-form', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          exercise: this.exerciseSlug,
+          landmarks: lm.map(({ x, y, z = 0 }) => ({ x, y, z }))
+        })
+      });
+      if (!response.ok) return;
+      const prediction = await response.json();
+      if (prediction.cue) this.onCue(prediction.cue);
+    } catch {
+      // The local MediaPipe heuristic remains the primary coach.
+    }
+  }
+
+  processExercise(lm, worldLm, dtMs, frameTimeMs) {
+    const [a, b, c] = this.selectJointTriplet(lm);
+    const vis = Math.min(
+      Number(lm[a]?.visibility || 0),
+      Number(lm[b]?.visibility || 0),
+      Number(lm[c]?.visibility || 0)
+    );
+    this.confidenceTotal += vis;
+    this.confidenceSampleCount += 1;
 
     if (vis < 0.5) {
       this.onCue('Low visibility — adjust lighting or angle');
       return false;
     }
 
+    const angleLandmarks = worldLm?.length >= 33
+      ? worldLm
+      : lm.map((point) => ({
+        x: point.x * (this.video.videoWidth || 1),
+        y: point.y * (this.video.videoHeight || 1),
+        z: (point.z || 0) * (this.video.videoWidth || 1)
+      }));
+    const angle = this.calcAngle(angleLandmarks[a], angleLandmarks[b], angleLandmarks[c]);
+    this.angleHistory.push(angle);
+    if (this.angleHistory.length > 5) this.angleHistory.shift();
+    const sortedAngles = [...this.angleHistory].sort((first, second) => first - second);
+    const smoothedAngle = sortedAngles[Math.floor(sortedAngles.length / 2)];
+
     if (this.rule.repType === 'hold') {
-      const aligned = angle >= 162 && angle <= 192;
+      const aligned = smoothedAngle >= this.rule.minAngle && smoothedAngle <= this.rule.maxAngle;
 
       if (aligned) {
         this.holdMs += dtMs;
         const sec = Math.floor(this.holdMs / 1000);
-        this.repScores.push({ rep: sec, score: 92 });
-        this.onRep(sec, 92, true);
+        if (sec > this.lastHoldSecond) {
+          this.lastHoldSecond = sec;
+          this.repScores.push({ rep: sec, score: 92 });
+          this.onRep(sec, 92, true);
 
-        if (sec > 0 && sec % 10 === 0) {
-          this.speak(`${sec} seconds held. Keep breathing.`);
+          if (sec % 10 === 0) {
+            this.speak(`${sec} seconds held. Keep breathing.`);
+          }
         }
       } else {
         this.speak('Keep shoulders, hips, and ankles in a straight line.');
@@ -273,30 +396,30 @@ export class LiveCameraCoach {
     }
 
     if (!this.rule.inverted) {
-      if (this.repState === 'up' && angle < targetDown + 15) {
+      if (this.repState === 'up' && smoothedAngle < targetDown + 15) {
         this.repState = 'down';
-        this.repStartTime = performance.now();
-        this.minAngleInRep = angle;
+        this.repStartTime = frameTimeMs;
+        this.minAngleInRep = smoothedAngle;
       } else if (this.repState === 'down') {
-        this.minAngleInRep = Math.min(this.minAngleInRep, angle);
+        this.minAngleInRep = Math.min(this.minAngleInRep, smoothedAngle);
 
-        if (angle > this.rule.upAngle) {
+        if (smoothedAngle > this.rule.upAngle) {
           this.repState = 'up';
-          const durationMs = performance.now() - this.repStartTime;
+          const durationMs = frameTimeMs - this.repStartTime;
           this.scoreDynamicRep(this.minAngleInRep <= targetDown, durationMs);
         }
       }
     } else {
-      if (this.repState === 'up' && angle > targetDown + 15) {
+      if (this.repState === 'up' && smoothedAngle > targetDown + 15) {
         this.repState = 'down';
-        this.repStartTime = performance.now();
-        this.maxAngleInRep = angle;
+        this.repStartTime = frameTimeMs;
+        this.maxAngleInRep = smoothedAngle;
       } else if (this.repState === 'down') {
-        this.maxAngleInRep = Math.max(this.maxAngleInRep, angle);
+        this.maxAngleInRep = Math.max(this.maxAngleInRep, smoothedAngle);
 
-        if (angle < this.rule.downAngle) {
+        if (smoothedAngle < this.rule.downAngle) {
           this.repState = 'up';
-          const durationMs = performance.now() - this.repStartTime;
+          const durationMs = frameTimeMs - this.repStartTime;
           this.scoreDynamicRep(
             this.maxAngleInRep >= this.rule.upAngle - 5,
             durationMs
@@ -309,13 +432,15 @@ export class LiveCameraCoach {
   }
 
   scoreDynamicRep(depthOk, durationMs) {
+    if (durationMs < 450) return;
+
     this.repCount += 1;
     let score = 100;
     let tip = 'Smooth rep! Nice control.';
 
     if (!depthOk) {
       score -= 22;
-      tip = this.rule.checks[0]?.cue || 'Try slightly fuller range of motion';
+      tip = this.rule.cues?.shallow || 'Try slightly fuller range of motion';
     } else if (durationMs < 950) {
       score -= 15;
       tip = 'Slow down slightly for better control';
@@ -348,10 +473,15 @@ export class LiveCameraCoach {
     if (!this.running) return;
 
     const now = performance.now();
-    const dtMs = now - this.lastFrameTs;
-    this.lastFrameTs = now;
+    const frameTimeMs = this.mode === 'upload' ? this.video.currentTime * 1000 : now;
+    const hasNewVideoFrame = this.mode !== 'upload' || frameTimeMs > this.lastFrameTs;
+    const detectIntervalMs = this.mode === 'upload' ? 100 : 33;
+    const isDetectionDue = now - this.lastDetectionTs >= detectIntervalMs;
 
-    if (!this.video.paused && !this.video.ended && this.video.readyState >= 2 && this.landmarker) {
+    if (!this.video.paused && !this.video.ended && this.video.readyState >= 2 && this.landmarker && hasNewVideoFrame && isDetectionDue) {
+      this.lastDetectionTs = now;
+      const dtMs = Math.min(150, Math.max(0, frameTimeMs - this.lastFrameTs));
+      this.lastFrameTs = frameTimeMs;
       const results = this.landmarker.detectForVideo(this.video, now);
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
@@ -366,7 +496,11 @@ export class LiveCameraCoach {
         let formGood = setup.ok;
 
         if (this.phase === 'active') {
-          formGood = this.processExercise(lm, dtMs);
+          formGood = this.processExercise(lm, results.worldLandmarks?.[0], dtMs, frameTimeMs);
+          if (now - this.lastMlAnalysisAt >= 1800) {
+            this.lastMlAnalysisAt = now;
+            void this.analyzePoseWithMl(lm);
+          }
         }
 
         const drawer = new DrawingUtils(this.ctx);

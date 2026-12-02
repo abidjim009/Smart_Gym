@@ -49,14 +49,77 @@ router.get('/', requireAuth, async (req, res) => {
   res.json({ prescriptions: rows });
 });
 
+router.delete('/:id', requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({ error: 'Invalid prescription ID.' });
+  }
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [rows] = await connection.query(
+      'SELECT file_path FROM prescriptions WHERE id = ? AND user_id = ? FOR UPDATE',
+      [id, req.user.id]
+    );
+    if (!rows.length) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'Prescription not found.' });
+    }
+
+    if (rows[0].file_path) {
+      const filePath = path.resolve(rows[0].file_path);
+      const relativePath = path.relative(uploadDir, filePath);
+      if (!relativePath || relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
+        throw new Error('Prescription file is outside the upload directory.');
+      }
+
+      try {
+        await fs.promises.unlink(filePath);
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+    }
+
+    await connection.query(
+      'DELETE FROM prescriptions WHERE id = ? AND user_id = ?',
+      [id, req.user.id]
+    );
+    await connection.commit();
+    return res.json({ deleted: true });
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch (rollbackError) {
+      console.error('Failed to roll back prescription deletion:', rollbackError);
+    }
+    console.error('Failed to delete prescription:', error);
+    return res.status(500).json({ error: 'Unable to delete prescription.' });
+  } finally {
+    connection.release();
+  }
+});
+
 router.post('/analyze', requireAuth, upload.single('prescriptionFile'), async (req, res) => {
   if (req.body.consent !== 'true') {
     return res.status(400).json({ error: 'Explicit consent is required before analyzing a prescription.' });
   }
 
-  const rawNotes = (req.body.notes || '').trim();
+  const uploadedText = req.file && path.extname(req.file.originalname).toLowerCase() === '.txt'
+    ? (await fs.promises.readFile(req.file.path, 'utf8')).trim()
+    : '';
+  const providedNotes = (req.body.notes || '').trim();
+  const rawNotes = providedNotes.includes(uploadedText)
+    ? providedNotes
+    : [providedNotes, uploadedText].filter(Boolean).join('\n').trim();
   const filePath = req.file ? req.file.path : null;
-  const combined = `${req.file?.originalname || ''} ${rawNotes}`.toLowerCase();
+  if (!rawNotes) {
+    if (filePath) await fs.promises.unlink(filePath);
+    return res.status(400).json({
+      error: 'We cannot read text from image or PDF uploads yet. Paste the prescription text into the notes field for tailored guidance.'
+    });
+  }
+  const combined = rawNotes.toLowerCase();
 
   const [allExercises] = await pool.query('SELECT * FROM exercises ORDER BY id ASC');
   const detectedLimitations = Object.entries(LIMITATION_MAP)
@@ -77,11 +140,14 @@ router.post('/analyze', requireAuth, upload.single('prescriptionFile'), async (r
     })
     .slice(0, 4);
 
+  const limitationSummary = detectedLimitations.length
+    ? ` Detected precautions: ${detectedLimitations.join(', ')}.`
+    : ' No specific precaution was recognized in the provided text.';
   const summaryNote = prescribedExercises.length > 0
-    ? `Matched ${prescribedExercises.length} doctor-recommended exercise(s) from your prescription.`
-    : `Suggested ${suggestedExercises.length} safe library exercise(s) filtered around your precautions.`;
+    ? `Matched ${prescribedExercises.length} doctor-recommended exercise(s) from your prescription.${limitationSummary}`
+    : `Suggested ${suggestedExercises.length} safe library exercise(s) filtered around your prescription text.${limitationSummary}`;
 
-  await pool.query(
+  const [insertResult] = await pool.query(
     `INSERT INTO prescriptions
       (user_id, consent_given, file_path, raw_notes, detected_limitations, prescribed_slugs, suggested_slugs, summary_note)
      VALUES (?, 1, ?, ?, ?, ?, ?, ?)`,
@@ -109,6 +175,7 @@ router.post('/analyze', requireAuth, upload.single('prescriptionFile'), async (r
   });
 
   res.status(201).json({
+    prescriptionId: insertResult.insertId,
     analysis: {
       detectedLimitations,
       prescribedExercises: prescribedExercises.map(formatRow),

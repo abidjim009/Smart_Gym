@@ -4,6 +4,7 @@ import { pool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
+const ML_URL = () => process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000';
 
 const nutritionInputSchema = z.object({
   age: z.number().int().min(14).max(90),
@@ -14,7 +15,13 @@ const nutritionInputSchema = z.object({
   activity: z.string(),
   dietType: z.enum(['balanced', 'halal', 'vegetarian', 'vegan', 'keto']),
   mealsPerDay: z.number().int().min(3).max(5),
-  allergies: z.string().max(250).optional().default('')
+  allergies: z.string().max(250).optional().default(''),
+  selectedFoods: z.array(z.enum([
+    'chicken', 'salmon', 'eggs', 'greek_yogurt', 'tofu', 'lentils', 'chickpeas', 'turkey', 'lean_beef', 'black_beans',
+    'brown_rice', 'white_rice', 'oats', 'quinoa', 'sweet_potato', 'potato', 'whole_wheat_pasta', 'whole_wheat_bread',
+    'cauliflower_rice', 'zucchini_noodles', 'broccoli', 'spinach', 'bell_peppers', 'carrots', 'mixed_vegetables',
+    'tomatoes', 'cucumber', 'banana', 'berries', 'apple', 'orange', 'avocado', 'olive_oil', 'seeds'
+  ])).max(34).optional().default([])
 });
 
 function computeTargets(inputs) {
@@ -45,6 +52,39 @@ function computeTargets(inputs) {
     carbsPct: Math.round((carbsG * 4 * 100) / calories),
     fatPct: Math.round((fatG * 9 * 100) / calories)
   };
+}
+
+function createMeals(inputs, targets) {
+  const slots = inputs.mealsPerDay === 3
+    ? ['breakfast', 'lunch', 'dinner']
+    : inputs.mealsPerDay === 4
+      ? ['breakfast', 'pre-workout', 'post-workout', 'dinner']
+      : ['breakfast', 'snack', 'lunch', 'post-workout', 'dinner'];
+  const labels = ['Meal 1', 'Meal 2', 'Meal 3', 'Meal 4', 'Meal 5'];
+  const proteins = {
+    vegan: 'Tofu or lentil protein bowl',
+    vegetarian: 'Egg and Greek yogurt protein bowl',
+    halal: 'Halal chicken and chickpea plate',
+    keto: 'Eggs, chicken, avocado, and olive oil',
+    balanced: 'Chicken, rice, vegetables, and olive oil'
+  };
+
+  return slots.map((slot, index) => ({
+    uid: `m${index + 1}`,
+    slot,
+    label: labels[index],
+    title: proteins[inputs.dietType] || proteins.balanced,
+    timingNote: slot.includes('workout') ? 'Position around your training session' : 'Eat consistently at a comfortable time',
+    calories: Math.round(targets.calories / slots.length),
+    proteinG: Math.round(targets.proteinG / slots.length),
+    carbsG: Math.round(targets.carbsG / slots.length),
+    fatG: Math.round(targets.fatG / slots.length),
+    items: [
+      proteins[inputs.dietType] || proteins.balanced,
+      'Fruit or vegetables',
+      'Water and electrolytes as needed'
+    ]
+  }));
 }
 
 // GET /api/nutrition/current
@@ -89,28 +129,46 @@ router.post('/save', requireAuth, async (req, res) => {
 router.post('/generate', requireAuth, async (req, res) => {
   try {
     const inputs = nutritionInputSchema.parse(req.body);
-    const targets = computeTargets(inputs);
+    const fallbackTargets = computeTargets(inputs);
 
-    if (!process.env.ANTHROPIC_API_KEY) {
-      return res.status(501).json({ error: 'ANTHROPIC_API_KEY not configured; use client generator', targets });
+    try {
+      const mlResponse = await fetch(`${ML_URL()}/predict/nutrition`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(inputs)
+      });
+      const prediction = await mlResponse.json();
+      if (!mlResponse.ok) throw new Error(prediction.detail || 'Diet ML service request failed');
+
+      const targets = {
+        bmr: prediction.bmr,
+        tdee: prediction.tdee,
+        calories: prediction.calories,
+        proteinG: prediction.proteinG,
+        carbsG: prediction.carbsG,
+        fatG: prediction.fatG,
+        waterLiters: prediction.waterLiters,
+        proteinPct: prediction.proteinPct,
+        carbsPct: prediction.carbsPct,
+        fatPct: prediction.fatPct,
+        bmi: prediction.bmi,
+        bmiCategory: prediction.bmiCategory,
+        recommendedDietStrategy: prediction.recommendedDietStrategy,
+        strategyProbabilities: prediction.strategyProbabilities,
+        source: prediction.source,
+        modelVersion: prediction.modelVersion
+      };
+
+      res.json({ inputs, targets, meals: createMeals(inputs, targets) });
+    } catch (mlError) {
+      res.json({
+        inputs,
+        targets: fallbackTargets,
+        meals: createMeals(inputs, fallbackTargets),
+        source: 'local_fallback',
+        warning: 'Diet ML service offline; deterministic local targets generated.'
+      });
     }
-
-    const { default: Anthropic } = await import('@anthropic-ai/sdk');
-    const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-    const prompt = `Create a ${inputs.mealsPerDay}-meal daily athlete diet plan in strict JSON matching:
-{"meals":[{"uid":"m1","slot":"breakfast","label":"Meal 1","title":"...","timingNote":"...","calories":500,"proteinG":40,"carbsG":50,"fatG":15,"items":["..."]}]}
-Athlete targets: ${targets.calories} kcal, ${targets.proteinG}g protein, ${targets.carbsG}g carbs, ${targets.fatG}g fats.
-Diet: ${inputs.dietType}. Allergies/exclusions: ${inputs.allergies || 'none'}. Goal: ${inputs.goal}. Return ONLY valid JSON.`;
-
-    const msg = await client.messages.create({
-      model: 'claude-3-5-sonnet-latest',
-      max_tokens: 1200,
-      messages: [{ role: 'user', content: prompt }]
-    });
-
-    const parsedJson = JSON.parse(msg.content[0].text);
-    res.json({ inputs, targets, meals: parsedJson.meals });
   } catch (err) {
     res.status(400).json({ error: err.message || 'Failed to generate nutrition plan' });
   }

@@ -3,20 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Gym — Athlete Nutrition & Diet Planner</title>
+  <title>Smart Gym — Diet Plan</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./theme.css" />
+  <meta name="theme-color" content="#EAE4D4" />
+  <style>
+    #diet-plan-page {
+      --ivory: #EAE4D4;
+      --ivory-hi: #F6F2E8;
+      --ivory-low: #D5CDB6;
+      --ink: #091315;
+      --soft: #2B3A3D;
+      --muted: #4F5C5E;
+      --teal: #4A9DAE;
+      --teal-dark: #2A6B7A;
+      --teal-tint: #E4EFF1;
+      background: var(--ivory) !important;
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #diet-plan-page h1,
+    #diet-plan-page h2,
+    #diet-plan-page h3,
+    #diet-plan-page button,
+    #diet-plan-page .font-display {
+      font-family: "Oswald", "Plus Jakarta Sans", sans-serif;
+    }
+
+    #diet-plan-page header {
+      background: rgba(246, 242, 232, 0.96) !important;
+      border-bottom-color: var(--ivory-low) !important;
+    }
+
+    #diet-plan-page header h1,
+    #diet-plan-page header h1 + span {
+      color: var(--ink) !important;
+    }
+
+    #diet-plan-page main {
+      color: var(--ink);
+    }
+
+    #diet-plan-page :is(.bg-slate-950, .bg-slate-900, .bg-slate-800) {
+      background-color: var(--ivory-hi) !important;
+      border-color: var(--ivory-low) !important;
+      color: var(--ink) !important;
+    }
+
+    #diet-plan-page :is(.bg-slate-950\/70, .bg-slate-900\/80) {
+      background-color: rgba(246, 242, 232, 0.96) !important;
+    }
+
+    #diet-plan-page :is(.text-white, .text-slate-100, .text-slate-300) {
+      color: var(--ink) !important;
+    }
+
+    #diet-plan-page :is(.text-slate-400, .text-slate-500) {
+      color: var(--muted) !important;
+    }
+
+    #diet-plan-page :is(.text-emerald-400, .text-emerald-300) {
+      color: var(--teal) !important;
+    }
+
+    #diet-plan-page :is(.text-sky-400, .text-sky-300, .text-cyan-400) {
+      color: var(--teal-dark) !important;
+    }
+
+    #diet-plan-page :is(.text-amber-400, .text-amber-300) {
+      color: var(--teal) !important;
+    }
+
+    #diet-plan-page :is(.border-slate-700, .border-slate-800) {
+      border-color: var(--ivory-low) !important;
+    }
+
+    #diet-plan-page :is(.bg-emerald-500, .bg-emerald-400) {
+      background-color: var(--teal) !important;
+      color: #FFFFFF !important;
+      border-color: var(--teal) !important;
+      box-shadow: 0 8px 18px -8px rgba(42, 107, 122, 0.45) !important;
+    }
+
+    #diet-plan-page :is(.bg-emerald-500:hover, .bg-emerald-400:hover) {
+      background-color: var(--teal-dark) !important;
+    }
+
+    #diet-plan-page :is(.bg-emerald-500\/15, .bg-emerald-500\/25) {
+      background-color: var(--teal-tint) !important;
+      border-color: #B7D8DF !important;
+      color: var(--teal-dark) !important;
+    }
+
+    #diet-plan-page input,
+    #diet-plan-page select {
+      background-color: var(--ivory) !important;
+      color: var(--ink) !important;
+      border-color: var(--ivory-low) !important;
+    }
+
+    #diet-plan-page input::placeholder {
+      color: #787268;
+    }
+
+    #diet-plan-page input:focus,
+    #diet-plan-page select:focus {
+      border-color: var(--teal) !important;
+      box-shadow: 0 0 0 2px rgba(74, 157, 174, 0.22) !important;
+    }
+
+    #diet-plan-page #adherence-bar {
+      background: var(--teal) !important;
+    }
+
+    #diet-plan-page #meals-container article {
+      border-left: 4px solid var(--teal);
+    }
+
+    #diet-plan-page .accent-emerald-500 {
+      accent-color: var(--teal) !important;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #diet-plan-page header,
+      #diet-plan-page #nutrition-form,
+      #diet-plan-page #btn-save-plan,
+      #diet-plan-page #btn-export-diet,
+      #diet-plan-page #btn-print-diet,
+      #diet-plan-page .nutrition-complete,
+      #diet-plan-page label:has(.nutrition-complete) {
+        display: none !important;
+      }
+
+      #diet-plan-page main {
+        display: block !important;
+        max-width: none !important;
+        padding: 0 !important;
+      }
+
+      #diet-plan-page main > section:first-child {
+        display: none !important;
+      }
+
+      #diet-plan-page main > section:last-child {
+        width: 100% !important;
+      }
+
+      #diet-plan-page .grid {
+        break-inside: avoid;
+      }
+
+      #diet-plan-page #meals-container article {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 12px;
+        border: 1px solid #d5cdb6 !important;
+        background: #fff !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+<body id="diet-plan-page" class="min-h-screen antialiased">
   <!-- Top Navigation -->
   <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <a href="./index.html" class="text-sm text-slate-400 hover:text-white transition">&larr; Dashboard</a>
         <span class="text-slate-700">|</span>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-400">Smart Gym Nutrition</h1>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-400">Smart Gym Diet Plan</h1>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
@@ -28,7 +199,7 @@
         </button>
         <button id="btn-print-diet" type="button"
           class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
-          Print Plan
+          Download PDF
         </button>
       </div>
     </div>
@@ -120,6 +291,72 @@
               </select>
             </div>
           </div>
+
+          <details class="rounded-xl border border-slate-700 bg-slate-950/70 p-4" open>
+            <summary class="cursor-pointer text-sm font-semibold text-white">Choose Foods</summary>
+            <p class="mt-2 text-xs text-slate-400">Select foods you enjoy. We’ll use them in your meal plan; unselected groups use diet-appropriate defaults.</p>
+            <div class="mt-4 space-y-4">
+              <fieldset>
+                <legend class="mb-2 text-xs font-semibold text-slate-300">Protein</legend>
+                <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="chicken" checked /> Chicken</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="salmon" /> Salmon</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="eggs" /> Eggs</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="greek_yogurt" /> Greek yogurt</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="tofu" /> Tofu</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="lentils" /> Lentils</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="chickpeas" /> Chickpeas</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="turkey" /> Turkey</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="lean_beef" /> Lean beef</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="black_beans" /> Black beans</label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend class="mb-2 text-xs font-semibold text-slate-300">Carbohydrates</legend>
+                <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="brown_rice" checked /> Brown rice</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="white_rice" /> White rice</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="oats" /> Oats</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="quinoa" /> Quinoa</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="sweet_potato" /> Sweet potato</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="potato" /> Potato</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="whole_wheat_pasta" /> Whole-wheat pasta</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="whole_wheat_bread" /> Whole-wheat bread</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="cauliflower_rice" /> Cauliflower rice</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="zucchini_noodles" /> Zucchini noodles</label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend class="mb-2 text-xs font-semibold text-slate-300">Vegetables</legend>
+                <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="broccoli" checked /> Broccoli</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="spinach" /> Spinach</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="bell_peppers" /> Bell peppers</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="carrots" /> Carrots</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="mixed_vegetables" /> Mixed vegetables</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="tomatoes" /> Tomatoes</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="cucumber" /> Cucumber</label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend class="mb-2 text-xs font-semibold text-slate-300">Fruit</legend>
+                <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="banana" checked /> Banana</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="berries" /> Berries</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="apple" /> Apple</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="orange" /> Orange</label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend class="mb-2 text-xs font-semibold text-slate-300">Healthy fats</legend>
+                <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="avocado" /> Avocado</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="olive_oil" checked /> Olive oil</label>
+                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="seeds" /> Seeds</label>
+                </div>
+              </fieldset>
+            </div>
+          </details>
 
           <div>
             <label class="block text-xs text-slate-400 mb-1" for="allergies">Allergies / Excluded Foods</label>
