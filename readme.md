@@ -128,7 +128,8 @@ Smart_Gym/
 │   ├── database/
 │   │   ├── smart_gym.sql
 │   │   └── migrations/
-│   │       └── add_username.sql
+│   │       ├── add_username.sql
+│   │       └── add_profile_metrics.sql
 │   ├── uploads/
 │   │   └── prescriptions/
 │   └── src/
@@ -194,10 +195,12 @@ backend/database/smart_gym.sql
 
 The SQL file creates and seeds the `smart_gym` database and starter exercise data.
 
-If your database was created before username sign-in was added, import
-`backend/database/migrations/add_username.sql` once. Existing accounts can continue signing in
-with email; accounts without a username may also use their display name when it uniquely
-identifies them. New registrations require a unique username.
+On startup, the backend automatically applies the username and profile-metrics migrations for
+existing databases. Its database user needs permission to alter the `users` and `profiles` tables.
+The username migration adds the unique username field required for registration; the profile
+migration adds gender, height, and weight fields. The SQL files are idempotent manual alternatives.
+Existing accounts can continue signing in with email; accounts without a username may also use
+their display name when it uniquely identifies them.
 
 ### 4. Configure the backend
 

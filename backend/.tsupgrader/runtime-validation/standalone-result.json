@@ -1,0 +1,135 @@
+{
+  "planHash": "28584598ed68b0bbb9dd05c9876f74730213a25d8d22afe55ee2c44001f4db28",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-03T18:01:24.8058980Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 7740,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "home-page-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n\u003Chead\u003E\r\n  \u003Cmeta charset=\u0022UTF-8\u0022\u003E\r\n  \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022\u003E\r\n  \u003Ctitle\u003ESmart Gym \u2014 Adaptive Strength \u0026amp; On-Device AI Form Coaching\u003C/title\u003E\r\n  \u003Clink rel=\u0022manifest\u0022 href=\u0022manifest.json\u0022\u003E\r\n  \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#EAE4D4\u0022\u003E\r\n  \u003Clink rel=\u0022stylesheet\u0022 href=\u0022./tailwind.generated.css\u0022\u003E\r\n  \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022\u003E\r\n  \u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin\u003E\r\n  \u003Clink href=\u0022https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700\u0026family=Plus\u002BJakarta\u002BSans:wght@400;500;600;700;800\u0026display=swap\u0022 rel=\u0022stylesheet\u0022\u003E\r\n  \u003Clink href=\u0022https://fonts.googleapis.com/css2?family=Inter\u002BTight:wght@600;700;800\u0026family=Inter:wght@400;500;600;700\u0026display=swap\u0022 rel=\u0022stylesheet\u0022\u003E\r\n  \u003Cscript src=\u0022https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js\u0022 crossorigin=\u0022anonymous\u0022\u003E\u003C/script\u003E\r\n  \u003Cstyle\u003E\r\n    /* ===================================================================== */\r\n    /* 1. LANDING PAGE THEME \u2014 WARM IVORY (#EAE4D4), INK BLACK (#091315)     */\r\n    /*    \u0026 DUSTY TEAL (#4A9DAE)                                             */\r\n    /* ===================================================================== */\r\n    .font-display { font-family: \u0027Oswald\u0027, sans-serif; }\r\n    .font-sans-body { font-family: \u0027Plus Jakarta Sans\u0027, sans-serif; }\r\n\r\n    .landing-theme {\r\n      font-family: \u0027Plus Jakarta Sans\u0027, sans-serif;\r\n      background-color: #EAE4D4;\r\n      color: #091315;\r\n    }\r\n\r\n    /* Full-bleed Hero Moving Photo Slider (Ken Burns \u002B Crossfade \u002B Parallax) */\r\n    .hero-photo-stage {\r\n      position: absolute;\r\n      inset: -4%;\r\n      overflow: hidden;\r\n      z-index: 0;\r\n      will-change: transform;\r\n      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);\r\n    }\r\n\r\n    .hero-photo-slide {\r\n      position: absolute;\r\n      inset: 0;\r\n      width: 100%;\r\n      height: 100%;\r\n      object-fit: cover;\r\n      object-position: center 22%;\r\n      opacity: 0;\r\n      transform: scale(1.02);\r\n      transition: opacity 1.35s ease-in-out;\r\n      filter: brightness(0.95) contrast(1.03) saturate(0.92);\r\n    }\r\n\r\n    .hero-photo-slide.active {\r\n      opacity: 1;\r\n      animation: heroKenBurns 14s ease-in-out infinite alternate;\r\n    }\r\n\r\n    @keyframes heroKenBurns {\r\n      0% { transform: scale(1.01) translate3d(0, 0, 0); }\r\n      100% { transform: scale(1.09) translate3d(-1.4%, -1%, 0); }\r\n    }\r\n\r\n    .hero-photo-overlay {\r\n      position: absolute;\r\n      inset: 0;\r\n      z-index: 1;\r\n      background:\r\n        linear-gradient(90deg, rgba(234, 228, 212, 0.9) 0%, rgba(234, 228, 212, 0.72) 40%, rgba(234, 228, 212, 0.28) 72%, rgba(234, 228, 212, 0.1) 100%),\r\n        linear-gradient(180deg, rgba(234, 228, 212, 0.45) 0%, rgba(234, 228, 212, 0.08) 45%, rgba(234, 228, 212, 0.86) 100%);\r\n    }\r\n\r\n    .btn-red-solid {\r\n      background-color: #4A9DAE;\r\n      color: #F6F2E8;\r\n      font-family: \u0027Oswald\u0027, sans-serif;\r\n      letter-spacing: 0.08em;\r\n      text-transform: uppercase;\r\n      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;\r\n    }\r\n    .btn-red-solid:hover {\r\n      background-color: #3B8595;\r\n      transform: translateY(-1px);\r\n      box-shadow: 0 10px 26px -6px rgba(66, 137, 151, 0.45);\r\n    }\r\n\r\n    .btn-outline-light {\r\n      border: 1.5px solid #091315;\r\n      color: #091315;\r\n      background-color: rgba(246, 242, 232, 0.6);\r\n      font-family: \u0027Oswald\u0027, sans-serif;\r\n      letter-spacing: 0.08em;\r\n      text-transform: uppercase;\r\n      transition: all 0.2s ease;\r\n    }\r\n    .btn-outline-light:hover {\r\n      border-color: #4A9DAE;\r\n      background-color: #091315;\r\n      color: #EAE4D4;\r\n    }\r\n\r\n    .lp-card {\r\n      background-color: #F6F2E8;\r\n      border: 1px solid #D5CDB6;\r\n      transition: border-color 0.22s ease, transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;\r\n    }\r\n    .lp-card:hover {\r\n      border-color: rgba(74, 157, 174, 0.65);\r\n      background-color: #FAF7EF;\r\n      transform: transla\n\u2026[truncated]",
+        "durationMs": 2086
+      },
+      {
+        "name": "database-health-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n{\u0022status\u0022:\u0022ok\u0022,\u0022database\u0022:\u0022smart_gym\u0022,\u0022gymMode\u0022:false}",
+        "durationMs": 10
+      },
+      {
+        "name": "public-exercises-200",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n{\u0022exercises\u0022:[{\u0022id\u0022:1,\u0022slug\u0022:\u0022squat\u0022,\u0022name\u0022:\u0022Bodyweight Squat\u0022,\u0022muscles\u0022:[\u0022Quads\u0022,\u0022Glutes\u0022,\u0022Core\u0022],\u0022equipment\u0022:\u0022none\u0022,\u0022difficulty\u0022:\u0022beginner\u0022,\u0022steps\u0022:[\u0022Stand with feet shoulder-width apart and toes slightly turned out.\u0022,\u0022Push your hips back and bend your knees as if sitting into a chair.\u0022,\u0022Keep your chest proud and heels flat on the floor, then push back up.\u0022],\u0022mistakes\u0022:[\u0022Knees caving inward\u0022,\u0022Heels lifting off the ground\u0022,\u0022Rounding the lower back\u0022],\u0022bodyPartsLoaded\u0022:[\u0022knee\u0022,\u0022lower_back\u0022,\u0022ankle\u0022],\u0022youtubeId\u0022:\u0022P-yaD24bUE8\u0022,\u0022hasLiveCoach\u0022:true},{\u0022id\u0022:2,\u0022slug\u0022:\u0022pushup\u0022,\u0022name\u0022:\u0022Push-up (Standard or Knee)\u0022,\u0022muscles\u0022:[\u0022Chest\u0022,\u0022Triceps\u0022,\u0022Shoulders\u0022],\u0022equipment\u0022:\u0022none\u0022,\u0022difficulty\u0022:\u0022beginner\u0022,\u0022steps\u0022:[\u0022Place hands slightly wider than shoulders with arms straight.\u0022,\u0022Lower your chest toward the floor while keeping elbows at a 45 degree angle.\u0022,\u0022Press firmly through your palms to return to the start.\u0022],\u0022mistakes\u0022:[\u0022Hips sagging toward the floor\u0022,\u0022Flaring elbows out to 90 degrees\u0022],\u0022bodyPartsLoaded\u0022:[\u0022shoulder\u0022,\u0022wrist\u0022,\u0022elbow\u0022],\u0022youtubeId\u0022:\u0022i9sTjhN4Z3M\u0022,\u0022hasLiveCoach\u0022:true},{\u0022id\u0022:3,\u0022slug\u0022:\u0022plank\u0022,\u0022name\u0022:\u0022Forearm Plank\u0022,\u0022muscles\u0022:[\u0022Core\u0022,\u0022Shoulders\u0022],\u0022equipment\u0022:\u0022none\u0022,\u0022difficulty\u0022:\u0022beginner\u0022,\u0022steps\u0022:[\u0022Rest on your forearms with elbows directly beneath your shoulders.\u0022,\u0022Extend your legs behind you and brace your core and glutes.\u0022,\u0022Hold a straight line from head to heels without holding your breath.\u0022],\u0022mistakes\u0022:[\u0022Letting hips drop\u0022,\u0022Piking hips too high\u0022],\u0022bodyPartsLoaded\u0022:[\u0022shoulder\u0022,\u0022lower_back\u0022],\u0022youtubeId\u0022:\u00223QZlgJ40LfU\u0022,\u0022hasLiveCoach\u0022:true},{\u0022id\u0022:4,\u0022slug\u0022:\u0022glute_bridge\u0022,\u0022name\u0022:\u0022Glute Bridge\u0022,\u0022muscles\u0022:[\u0022Glutes\u0022,\u0022Hamstrings\u0022],\u0022equipment\u0022:\u0022none\u0022,\u0022difficulty\u0022:\u0022beginner\u0022,\u0022steps\u0022:[\u0022Lie on your back with knees bent and feet flat hip-width apart.\u0022,\u0022Drive through your heels to lift your hips until knees, hips, and shoulders align.\u0022,\u0022Pause for 1 second at the top and lower slowly.\u0022],\u0022mistakes\u0022:[\u0022Overarching the lower back at the top\u0022,\u0022Pushing through toes instead of heels\u0022],\u0022bodyPartsLoaded\u0022:[\u0022lower_back\u0022,\u0022hip\u0022],\u0022youtubeId\u0022:\u0022L9KZfxT654Y\u0022,\u0022hasLiveCoach\u0022:true},{\u0022id\u0022:5,\u0022slug\u0022:\u0022dumbbell_row\u0022,\u0022name\u0022:\u0022Single-Arm Dumbbell Row\u0022,\u0022muscles\u0022:[\u0022Upper Back\u0022,\u0022Lats\u0022,\u0022Biceps\u0022],\u0022equipment\u0022:\u0022home_basics\u0022,\u0022difficulty\u0022:\u0022beginner\u0022,\u0022steps\u0022:[\u0022Support one hand and knee on a sturdy bench or chair.\u0022,\u0022Pull the dumbbell toward your hip, squeezing your shoulder blade back.\u0022,\u0022Lower the weight with control.\u0022],\u0022mistakes\u0022:[\u0022Twisting the torso\u0022,\u0022Shrugging the shoulder toward the ear\u0022],\u0022bodyPartsLoaded\u0022:[\u0022shoulder\u0022,\u0022lower_back\u0022],\u0022youtubeId\u0022:\u0022roCP6wCXPqo\u0022,\u0022hasLiveCoach\u0022:false},{\u0022id\u0022:6,\u0022slug\u0022:\u0022goblet_squat\u0022,\u0022name\u0022:\u0022Dumbbell Goblet Squat\u0022,\u0022muscles\u0022:[\u0022Quads\u0022,\u0022Glutes\u0022,\u0022Core\u0022],\u0022equipment\u0022:\u0022home_basics\u0022,\u0022difficulty\u0022:\u0022intermediate\u0022,\u0022steps\u0022:[\u0022Hold a dumbbell vertically against your chest with both hands.\u0022,\u0022Squat down between your knees while keeping elbows tucked.\u0022,\u0022Drive back up to standing.\u0022],\u0022mistakes\u0022:[\u0022Letting the weight pull your chest forward\u0022],\u0022bodyPartsLoaded\u0022:[\u0022knee\u0022,\u0022lower_back\u0022,\u0022wrist\u0022],\u0022youtubeId\u0022:\u00226mf0oa2GGUc\u0022,\u0022hasLiveCoach\u0022:false},{\u0022id\u0022:7,\u0022slug\u0022:\u0022barbell_bench\u0022,\u0022name\u0022:\u0022Barbell Bench Press\u0022,\u0022muscles\u0022:[\u0022Chest\u0022,\u0022Triceps\u0022,\u0022Front Delts\u0022],\u0022equipment\u0022:\u0022gym\u0022,\u0022difficulty\u0022:\u0022intermediate\u0022,\u0022steps\u0022:[\u0022Set the bar above your shoulders with feet planted and shoulder blades retracted.\u0022,\u0022Lower the bar to mid-chest with control.\u0022,\u0022Press the bar back over your shoulders.\u0022],\u0022mistakes\u0022:[\u0022Bouncing the bar off the chest\u0022,\u0022Excessive back arch\u0022],\u0022bodyPartsLoaded\u0022:[\u0022shoulder\u0022,\u0022wrist\u0022,\u0022elbow\u0022],\u0022youtubeId\u0022:\u00224Y2ZdHCOXok\u0022,\u0022hasLiveCoach\u0022:false},{\u0022id\u0022:8,\u0022slug\u0022:\u0022wall_sit\u0022,\u0022name\u0022:\u0022Wall Sit\u0022,\u0022muscles\u0022:[\u0022Quads\u0022,\u0022Glutes\u0022],\u0022equipment\u0022:\u0022none\u0022,\u0022difficulty\u0022:\u0022beginner\u0022,\u0022steps\u0022:[\u0022Lean against a wall and walk your feet forward.\u0022,\u0022Slide down until knees are near 90 degrees.\u0022,\u0022Hold with neutral spine and active knees.\u0022],\u0022mistakes\u0022:[\u0022Letting knees cave inward\u0022,\u0022Forcing depth too early\u0022],\u0022bodyPartsLoaded\u0022:[\u0022knee\u0022,\u0022lower_back\u0022],\u0022youtubeId\u0022:\u0022sT0jUNnb9dk\u0022,\u0022hasLiveCoach\u0022:false},{\u0022id\u0022:9,\u0022slug\u0022:\u0022wall_pushup\u0022,\u0022name\u0022:\u0022Wall Push-up\u0022,\u0022muscles\u0022:[\u0022Chest\u0022,\u0022Triceps\u0022,\u0022Shoulders\u0022],\u0022equipment\u0022:\u0022none\u0022,\u0022difficulty\u0022:\u0022beginner\n\u2026[truncated]",
+        "durationMs": 9
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "npm notice run smart-gym-backend@1.0.0 test\r\nnpm notice run vitest run\r\n\r\n\u001B[1m\u001B[46m RUN \u001B[49m\u001B[22m \u001B[36mv3.2.7 \u001B[39m\u001B[90mD:/smart-gym/backend\u001B[39m\r\n\r\n \u001B[32m\u2713\u001B[39m test/migrations.test.js \u001B[2m(\u001B[22m\u001B[2m3 tests\u001B[22m\u001B[2m)\u001B[22m\u001B[32m 5\u001B[2mms\u001B[22m\u001B[39m\r\n \u001B[32m\u2713\u001B[39m test/auth-registration.test.js \u001B[2m(\u001B[22m\u001B[2m2 tests\u001B[22m\u001B[2m)\u001B[22m\u001B[32m 79\u001B[2mms\u001B[22m\u001B[39m\r\n\r\n\u001B[2m Test Files \u001B[22m \u001B[1m\u001B[32m2 passed\u001B[39m\u001B[22m\u001B[90m (2)\u001B[39m\r\n\u001B[2m      Tests \u001B[22m \u001B[1m\u001B[32m5 passed\u001B[39m\u001B[22m\u001B[90m (5)\u001B[39m\r\n\u001B[2m   Start at \u001B[22m 00:01:23\r\n\u001B[2m   Duration \u001B[22m 1.30s\u001B[2m (transform 89ms, setup 0ms, collect 609ms, tests 84ms, environment 1ms, prepare 443ms)\u001B[22m\r\n\r\n",
+        "durationMs": 2589,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 5,
+          "testsPassed": 5,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "ci"
+        ],
+        "cwd": "D:\\smart-gym\\backend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "home-page-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "start"
+        ],
+        "cwd": "D:\\smart-gym\\backend",
+        "env": {
+          "PORT": "4001"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "database-health-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "start"
+        ],
+        "cwd": "D:\\smart-gym\\backend",
+        "env": {
+          "PORT": "4001"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "public-exercises-200",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "start"
+        ],
+        "cwd": "D:\\smart-gym\\backend",
+        "env": {
+          "PORT": "4001"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\smart-gym\\backend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

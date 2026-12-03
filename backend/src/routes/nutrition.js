@@ -6,6 +6,7 @@ import { requireAuth } from '../middleware/auth.js';
 const router = express.Router();
 
 const nutritionInputSchema = z.object({
+  athleteName: z.string().trim().min(1).max(100).optional(),
   age: z.number().int().min(14).max(90),
   sex: z.enum(['male', 'female']),
   weight: z.number().min(35).max(250),

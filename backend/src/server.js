@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 import { pool } from './db.js';
+import { runMigrations } from './migrations.js';
 import { requireAuth } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import meRoutes from './routes/me.js';
@@ -81,9 +82,17 @@ app.use('/api/gym', (_req, res) => {
 app.use(express.static(path.join(__dirname, '../../frontend')));
 app.use((_req, res) => res.sendFile(path.join(__dirname, '../../frontend/index.html')));
 
-startReminderScheduler();
-
 const PORT = Number(process.env.PORT || 4000);
-app.listen(PORT, () => {
-  console.log(`Smart Gym API & PWA running at http://localhost:${PORT} (GYM_MODE=${process.env.GYM_MODE})`);
+
+async function startServer() {
+  await runMigrations();
+  startReminderScheduler();
+  app.listen(PORT, () => {
+    console.log(`Smart Gym API & PWA running at http://localhost:${PORT} (GYM_MODE=${process.env.GYM_MODE})`);
+  });
+}
+
+startServer().catch((error) => {
+  console.error('Smart Gym API startup failed while applying database migrations.', error);
+  process.exitCode = 1;
 });

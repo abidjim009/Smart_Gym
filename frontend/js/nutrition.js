@@ -286,6 +286,26 @@ function renderTargets(targets) {
   if (hydrationNote) hydrationNote.textContent = 'Starting estimate';
 }
 
+function renderAthleteDetails(inputs = {}) {
+  const age = Number(inputs.age ?? $('age').value);
+  const height = Number(inputs.height ?? $('height').value);
+  const weight = Number(inputs.weight ?? $('weight').value);
+  const bmi = height > 0 && weight > 0 ? (weight / ((height / 100) ** 2)).toFixed(1) : '—';
+  const goalLabels = {
+    muscle_gain: 'Build muscle',
+    performance: 'Athletic performance',
+    fat_loss: 'Gradual fat loss',
+    recomp: 'Body recomposition'
+  };
+
+  setText('details-name', inputs.athleteName || $('athleteName').value.trim() || store.state.user.displayName || 'Athlete');
+  setText('details-age', Number.isFinite(age) && age > 0 ? `${age} years` : '—');
+  setText('details-height', Number.isFinite(height) && height > 0 ? `${height} cm` : '—');
+  setText('details-weight', Number.isFinite(weight) && weight > 0 ? `${weight} kg` : '—');
+  setText('details-bmi', bmi);
+  setText('details-goal', goalLabels[inputs.goal || $('goal').value] || '—');
+}
+
 function mealCard(meal, index) {
   const items = (meal.items || []).map((item) => `<li class="text-sm text-slate-300">${escapeHtml(item)}</li>`).join('');
   return `
@@ -332,6 +352,7 @@ function renderPlan(plan) {
     setText('nutrition-feedback', 'This saved plan is incomplete. Build a new plan to continue.');
     return;
   }
+  renderAthleteDetails(plan.inputs);
   renderTargets(plan.targets);
   $('meals-container').innerHTML = plan.meals.map(mealCard).join('');
   const checked = readJson(getAdherenceKey(), []);
@@ -366,6 +387,7 @@ function loadProfile() {
   $('weight').value = store.state.profile.weightKg || 72;
   $('height').value = store.state.profile.heightCm || 175;
   $('activity').value = store.state.profile.daysPerWeek >= 6 ? '1.725' : '1.55';
+  renderAthleteDetails();
 }
 
 async function generatePlan(inputs) {
@@ -391,6 +413,8 @@ async function generatePlan(inputs) {
 document.addEventListener('DOMContentLoaded', async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   loadProfile();
+  $('nutrition-form')?.addEventListener('input', () => renderAthleteDetails());
+  $('nutrition-form')?.addEventListener('change', () => renderAthleteDetails());
   const accountMode = Boolean(store.state.token);
   setText('sync-badge', accountMode ? 'Athlete · account sync' : 'Guest / demo · this device');
   setText('plan-mode-pill', accountMode ? 'Athlete account · sync on' : 'Guest / demo · saved on this device');
@@ -475,6 +499,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setText('nutrition-feedback', 'Calculating an estimated target and meal outline…');
     const data = new FormData(event.currentTarget);
     const inputs = {
+      athleteName: String(data.get('athleteName') || '').trim() || undefined,
       age: Number(data.get('age')),
       sex: data.get('sex'),
       weight: Number(data.get('weight')),

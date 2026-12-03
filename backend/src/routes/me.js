@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
     [req.user.id]
   );
   const [[profile]] = await pool.query(
-    'SELECT goal, experience, equipment, days_per_week AS daysPerWeek, minutes_per_session AS minutesPerSession FROM profiles WHERE user_id = ?',
+    'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg, goal, experience, equipment, days_per_week AS daysPerWeek, minutes_per_session AS minutesPerSession FROM profiles WHERE user_id = ?',
     [req.user.id]
   );
   const [lims] = await pool.query('SELECT body_part FROM limitations WHERE user_id = ?', [req.user.id]);
@@ -48,7 +48,7 @@ router.put('/', async (req, res) => {
 });
 
 router.put('/profile', async (req, res) => {
-  const { goal, experience, equipment, daysPerWeek, minutesPerSession, displayName, units, locale, timeZone } = req.body;
+  const { gender, heightCm, weightKg, goal, experience, equipment, daysPerWeek, minutesPerSession, displayName, units, locale, timeZone } = req.body;
   if (displayName || units || locale || timeZone) {
     await pool.query(
       `UPDATE users SET display_name = COALESCE(?, display_name), units = COALESCE(?, units),
@@ -56,12 +56,27 @@ router.put('/profile', async (req, res) => {
       [displayName || null, units || null, locale || null, timeZone || null, req.user.id]
     );
   }
+  const [[currentProfile]] = await pool.query(
+    'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg FROM profiles WHERE user_id = ?',
+    [req.user.id]
+  );
   await pool.query(
-    `INSERT INTO profiles (user_id, goal, experience, equipment, days_per_week, minutes_per_session)
-     VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE
+    `INSERT INTO profiles (user_id, gender, height_cm, weight_kg, goal, experience, equipment, days_per_week, minutes_per_session)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE
+       gender=VALUES(gender), height_cm=VALUES(height_cm), weight_kg=VALUES(weight_kg),
        goal=VALUES(goal), experience=VALUES(experience), equipment=VALUES(equipment),
        days_per_week=VALUES(days_per_week), minutes_per_session=VALUES(minutes_per_session)`,
-    [req.user.id, goal || 'build_strength', experience || 'new', equipment || 'none', daysPerWeek || 3, minutesPerSession || 25]
+    [
+      req.user.id,
+      gender ?? currentProfile?.gender ?? 'male',
+      heightCm ?? currentProfile?.heightCm ?? 175,
+      weightKg ?? currentProfile?.weightKg ?? 70,
+      goal || 'build_strength',
+      experience || 'new',
+      equipment || 'none',
+      daysPerWeek || 3,
+      minutesPerSession || 25
+    ]
   );
   await pool.query(
     'INSERT INTO health_screenings (user_id, answers, risk_flagged, completed_at) VALUES (?, ?, ?, NOW())',

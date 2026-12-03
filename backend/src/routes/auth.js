@@ -24,6 +24,23 @@ const registerSchema = z.object({
   locale: z.string().max(16).optional()
 });
 
+async function createAccountRecords(connection, userId, profile) {
+  const { gender, heightCm, weightKg, goal, equipment } = profile;
+  await connection.query(
+    `INSERT INTO profiles (user_id, gender, height_cm, weight_kg, goal, experience, equipment, days_per_week, minutes_per_session)
+     VALUES (?, ?, ?, ?, ?, 'new', ?, 4, 30)`,
+    [userId, gender, heightCm, weightKg, goal, equipment]
+  );
+  await connection.query('INSERT INTO body_metrics (user_id, weight, recorded_at) VALUES (?, ?, CURDATE())', [userId, weightKg]);
+  await connection.query('INSERT IGNORE INTO reminder_settings (user_id) VALUES (?)', [userId]);
+  await connection.query('INSERT IGNORE INTO subscriptions (user_id, plan, status) VALUES (?, "free", "active")', [userId]);
+  await connection.query(
+    'INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)',
+    [userId, 'Welcome to Smart Gym', 'Your athlete profile is ready. Check your Today plan or test the AI Camera Coach.']
+  );
+  await connection.query('INSERT INTO audit (user_id, action) VALUES (?, ?)', [userId, 'ATHLETE_REGISTERED']);
+}
+
 router.post('/register', async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -39,43 +56,81 @@ router.post('/register', async (req, res) => {
   } = parsed.data;
   const resolvedBirthYear = birthYear || (age ? currentYear - age : currentYear - 23);
 
+  let connection;
   try {
-    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
-    if (existing.length) return res.status(409).json({ error: 'This email is already registered. Please sign in.' });
-    const [existingUsername] = await pool.query('SELECT id FROM users WHERE username = ?', [username]);
-    if (existingUsername.length) return res.status(409).json({ error: 'That username is already taken. Please choose another.' });
-
     const hash = await bcrypt.hash(password, 10);
     const verifyToken = crypto.randomBytes(24).toString('hex');
-    const [result] = await pool.query(
-      `INSERT INTO users (email, username, password_hash, display_name, birth_year, units, time_zone, locale, verify_token)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [email, username, hash, displayName, resolvedBirthYear, units, timeZone, locale, verifyToken]
-    );
-    const userId = result.insertId;
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
 
-    await pool.query(
-      `INSERT INTO profiles (user_id, gender, height_cm, weight_kg, goal, experience, equipment, days_per_week, minutes_per_session)
-       VALUES (?, ?, ?, ?, ?, 'new', ?, 4, 30)`,
-      [userId, gender, heightCm, weightKg, goal, equipment]
+    const [existingEmail] = await connection.query(
+      'SELECT id, password_hash FROM users WHERE email = ?',
+      [email]
     );
-    await pool.query('INSERT INTO body_metrics (user_id, weight, recorded_at) VALUES (?, ?, CURDATE())', [userId, weightKg]);
-    await pool.query('INSERT INTO reminder_settings (user_id) VALUES (?)', [userId]);
-    await pool.query('INSERT INTO subscriptions (user_id, plan, status) VALUES (?, "free", "active")', [userId]);
-    await pool.query('INSERT INTO notifications (user_id, title, body) VALUES (?, ?, ?)', [userId, 'Welcome to Smart Gym', 'Your athlete profile is ready. Check your Today plan or test the AI Camera Coach.']);
-    await pool.query('INSERT INTO audit (user_id, action) VALUES (?, ?)', [userId, 'ATHLETE_REGISTERED']);
+    let userId;
+    if (existingEmail.length) {
+      userId = existingEmail[0].id;
+      const [[existingProfile]] = await connection.query('SELECT id FROM profiles WHERE user_id = ?', [userId]);
+      if (existingProfile) {
+        await connection.rollback();
+        return res.status(409).json({ error: 'This email is already registered. Please sign in.' });
+      }
 
+      const [existingUsername] = await connection.query('SELECT id FROM users WHERE username = ?', [username]);
+      if (existingUsername.some((user) => user.id !== userId)) {
+        await connection.rollback();
+        return res.status(409).json({ error: 'That username is already taken. Please choose another.' });
+      }
+      if (!(await bcrypt.compare(password, existingEmail[0].password_hash))) {
+        await connection.rollback();
+        return res.status(409).json({ error: 'This email is already registered. Please sign in.' });
+      }
+
+      await connection.query(
+        `UPDATE users SET username = ?, display_name = ?, birth_year = ?, units = ?, time_zone = ?, locale = ?
+         WHERE id = ?`,
+        [username, displayName, resolvedBirthYear, units, timeZone, locale, userId]
+      );
+    } else {
+      const [existingUsername] = await connection.query('SELECT id FROM users WHERE username = ?', [username]);
+      if (existingUsername.length) {
+        await connection.rollback();
+        return res.status(409).json({ error: 'That username is already taken. Please choose another.' });
+      }
+
+      const [result] = await connection.query(
+        `INSERT INTO users (email, username, password_hash, display_name, birth_year, units, time_zone, locale, verify_token)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [email, username, hash, displayName, resolvedBirthYear, units, timeZone, locale, verifyToken]
+      );
+      userId = result.insertId;
+    }
+
+    await createAccountRecords(connection, userId, { gender, heightCm, weightKg, goal, equipment });
     const token = jwt.sign({ id: userId, email, role: 'member' }, process.env.JWT_SECRET, { expiresIn: '14d' });
+    await connection.commit();
+
     res.status(201).json({
       token,
       user: { id: userId, email, username, displayName, units, timeZone, locale, birthYear: resolvedBirthYear, age: currentYear - resolvedBirthYear },
       profile: { onboarded: true, gender, heightCm, weightKg, goal, equipment, experience: 'new', daysPerWeek: 4, minutesPerSession: 30 }
     });
   } catch (err) {
+    if (connection) {
+      try {
+        await connection.rollback();
+      } catch (rollbackError) {
+        console.error('Account registration rollback failed.', rollbackError);
+      }
+    }
+    console.error('Account registration failed.', err);
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: 'That username or email is already in use.' });
     }
-    res.status(500).json({ error: 'Account registration failed.' });
+    const errorCode = /^[A-Z0-9_]+$/.test(err.code || '') ? err.code : 'UNEXPECTED_ERROR';
+    res.status(500).json({ error: `Account registration failed (${errorCode}). Check the backend terminal.` });
+  } finally {
+    if (connection) connection.release();
   }
 });
 
