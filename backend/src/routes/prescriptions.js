@@ -116,7 +116,7 @@ router.post('/analyze', requireAuth, upload.single('prescriptionFile'), async (r
   if (!rawNotes) {
     if (filePath) await fs.promises.unlink(filePath);
     return res.status(400).json({
-      error: 'We cannot read text from image or PDF uploads yet. Paste the prescription text into the notes field for tailored guidance.'
+      error: 'No readable prescription text was provided. Paste the prescription text into the notes field.'
     });
   }
   const combined = rawNotes.toLowerCase();

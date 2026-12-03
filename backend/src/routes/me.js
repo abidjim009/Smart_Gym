@@ -7,7 +7,7 @@ router.use(requireAuth);
 
 router.get('/', async (req, res) => {
   const [[user]] = await pool.query(
-    'SELECT id, email, display_name AS displayName, units, locale, time_zone AS timeZone, birth_year AS birthYear FROM users WHERE id = ?',
+    'SELECT id, email, username, display_name AS displayName, units, locale, time_zone AS timeZone, birth_year AS birthYear FROM users WHERE id = ?',
     [req.user.id]
   );
   const [[profile]] = await pool.query(

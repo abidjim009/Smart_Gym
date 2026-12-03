@@ -8,9 +8,10 @@ import { pool } from '../db.js';
 const router = Router();
 
 const registerSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email().transform((value) => value.toLowerCase()),
+  username: z.string().trim().min(3).max(30).regex(/^[A-Za-z0-9._-]+$/).transform((value) => value.toLowerCase()),
   password: z.string().min(6),
-  displayName: z.string().min(1).max(100),
+  displayName: z.string().trim().min(1).max(100),
   age: z.number().int().min(16).max(100).optional(),
   birthYear: z.number().int().min(1920).max(new Date().getFullYear() - 16).optional(),
   gender: z.enum(['male', 'female']).optional(),
@@ -25,11 +26,13 @@ const registerSchema = z.object({
 
 router.post('/register', async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'Please check your details. Athletes must be at least 16 years old.' });
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Check your details: usernames need 3–30 letters, numbers, dots, underscores, or hyphens, and athletes must be at least 16.' });
+  }
 
   const currentYear = new Date().getFullYear();
   const {
-    email, password, displayName, age, birthYear,
+    email, username, password, displayName, age, birthYear,
     gender = 'male', heightCm = 175, weightKg = 70,
     goal = 'build_strength', equipment = 'none', units = 'kg',
     timeZone = 'UTC', locale = 'en'
@@ -39,13 +42,15 @@ router.post('/register', async (req, res) => {
   try {
     const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
     if (existing.length) return res.status(409).json({ error: 'This email is already registered. Please sign in.' });
+    const [existingUsername] = await pool.query('SELECT id FROM users WHERE username = ?', [username]);
+    if (existingUsername.length) return res.status(409).json({ error: 'That username is already taken. Please choose another.' });
 
     const hash = await bcrypt.hash(password, 10);
     const verifyToken = crypto.randomBytes(24).toString('hex');
     const [result] = await pool.query(
-      `INSERT INTO users (email, password_hash, display_name, birth_year, units, time_zone, locale, verify_token)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [email, hash, displayName, resolvedBirthYear, units, timeZone, locale, verifyToken]
+      `INSERT INTO users (email, username, password_hash, display_name, birth_year, units, time_zone, locale, verify_token)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [email, username, hash, displayName, resolvedBirthYear, units, timeZone, locale, verifyToken]
     );
     const userId = result.insertId;
 
@@ -63,21 +68,39 @@ router.post('/register', async (req, res) => {
     const token = jwt.sign({ id: userId, email, role: 'member' }, process.env.JWT_SECRET, { expiresIn: '14d' });
     res.status(201).json({
       token,
-      user: { id: userId, email, displayName, units, timeZone, locale, birthYear: resolvedBirthYear, age: currentYear - resolvedBirthYear },
+      user: { id: userId, email, username, displayName, units, timeZone, locale, birthYear: resolvedBirthYear, age: currentYear - resolvedBirthYear },
       profile: { onboarded: true, gender, heightCm, weightKg, goal, equipment, experience: 'new', daysPerWeek: 4, minutesPerSession: 30 }
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'That username or email is already in use.' });
+    }
+    res.status(500).json({ error: 'Account registration failed.' });
   }
 });
 
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body || {};
-  if (!email || !password) return res.status(400).json({ error: 'Email and password are required.' });
+  const identifier = String(req.body?.identifier || req.body?.email || '').trim();
+  const { password } = req.body || {};
+  if (!identifier || !password) return res.status(400).json({ error: 'Username or email and password are required.' });
   try {
-    const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
-    const user = rows[0];
-    if (!user) return res.status(401).json({ error: 'Invalid email or password.' });
+    const normalizedIdentifier = identifier.toLowerCase();
+    const [rows] = await pool.query(
+      'SELECT * FROM users WHERE email = ? OR username = ? LIMIT 2',
+      [normalizedIdentifier, normalizedIdentifier]
+    );
+    let user = rows[0];
+    if (!user && rows.length === 0) {
+      const [legacyNames] = await pool.query(
+        'SELECT * FROM users WHERE username IS NULL AND LOWER(display_name) = LOWER(?) LIMIT 2',
+        [identifier]
+      );
+      if (legacyNames.length > 1) {
+        return res.status(401).json({ error: 'This name matches multiple accounts. Sign in with your email or unique username.' });
+      }
+      user = legacyNames[0];
+    }
+    if (!user) return res.status(401).json({ error: 'Invalid username/email or password.' });
 
     if (user.locked_until && new Date(user.locked_until) > new Date()) {
       return res.status(423).json({ error: 'Account temporarily locked after failed logins. Try again in 15 minutes.' });
@@ -89,7 +112,7 @@ router.post('/login', async (req, res) => {
       const lockUntil = attempts >= 5 ? new Date(Date.now() + 15 * 60000) : null;
       await pool.query('UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?', [attempts, lockUntil, user.id]);
       await pool.query('INSERT INTO audit (user_id, action) VALUES (?, ?)', [user.id, 'LOGIN_FAILED']);
-      return res.status(401).json({ error: 'Invalid email or password.' });
+      return res.status(401).json({ error: 'Invalid username/email or password.' });
     }
 
     await pool.query('UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?', [user.id]);
@@ -104,7 +127,7 @@ router.post('/login', async (req, res) => {
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: '14d' });
     res.json({
       token,
-      user: { id: user.id, email: user.email, displayName: user.display_name, units: user.units, timeZone: user.time_zone, locale: user.locale, birthYear: user.birth_year, age: currentYear - user.birth_year },
+      user: { id: user.id, email: user.email, username: user.username, displayName: user.display_name, units: user.units, timeZone: user.time_zone, locale: user.locale, birthYear: user.birth_year, age: currentYear - user.birth_year },
       profile: profile || null
     });
   } catch (err) {

@@ -4,6 +4,20 @@
 
 Health: `GET /api/health` → `{"status":"ok","database":"smart_gym","gymMode":false}`
 
+## FastAPI ML Service
+
+The local ML service runs separately from Express at `http://127.0.0.1:8000`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Report enabled model availability, load state, version, and metrics |
+| POST | `/predict/nutrition` | Optional diet-strategy classifier; the Diet Planner uses formula estimates instead |
+| POST | `/predict/pose` | Estimate pose state, exercise, and form cues |
+| POST | `/predict/fatigue-risk` | Estimate workload/deload risk |
+
+Prescription analysis remains a consent-gated rule-based matcher in the application. No
+medical-condition classifier or `/predict/prescription` route is included in this service.
+
 ## 1. Conventions
 - Validation with zod; invalid input → `400` with error details.
 - Errors: `{ "error": "message" }`.

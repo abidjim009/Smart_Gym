@@ -11,6 +11,7 @@ const defaultState = {
   user: {
     id: null,
     email: 'athlete@smartgym.local',
+    username: null,
     displayName: 'Athlete',
     units: 'kg',
     language: 'en',
@@ -153,6 +154,7 @@ class Store {
       ...this.state.user,
       displayName: payload.displayName || 'Athlete',
       email: payload.email || 'guest@smartgym.local',
+      username: payload.username || null,
       age: Number(payload.age || 23),
       birthYear: new Date().getFullYear() - Number(payload.age || 23)
     };

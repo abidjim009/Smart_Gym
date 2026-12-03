@@ -1,4 +1,7 @@
 ﻿node_modules/
 backend/.env
 backend/uploads/
+*.pkl
+ml_service/training/data/*
+!ml_service/training/data/.gitkeep
 .DS_Store

@@ -14,31 +14,35 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 
 ## Features
 
-- Athlete registration and login with JWT authentication
+- Athlete registration with a unique username and JWT login using either username or email
 - Body metrics, BMI, goals, equipment preferences, and protected-joint information
 - Four-week workout plans and daily readiness-based workout logging
 - Exercise search and equipment filtering
 - Set, repetition, hold, rest, and workout history tracking
+- Progress dashboard with seven-day saved-workout activity, up to eight recent dated form scores, workout streaks, and session history
 - FitWithAI split planning
-- Athlete nutrition planning with calorie, protein, carbohydrate, and hydration targets
+- Shared athlete/guest Diet Planner with estimated calorie, protein, carbohydrate, and hydration targets
 - Goal, training-load, diet-preference, allergy, and meal-frequency personalization
-- Meal plan generation, local plan adherence tracking, saving, JSON export, and printing
-- Fatigue, overtraining, and injury-risk forecasting with FastAPI pickle-model predictions and an offline heuristic fallback
+- Flexible meal outlines, daily adherence tracking, account or device-local saving, JSON export, and printing
+- Fatigue, overtraining, and injury-risk forecasting with FastAPI serialized-model predictions and an offline heuristic fallback
 - Live and uploaded-video form coaching with MediaPipe Pose
-- Prescription and physio-note analysis for injury precautions and matching exercises
+- Consent-gated prescription and physio-note analysis with rule-based exercise-library matching; TXT files and text-based PDFs are read automatically in the browser, while scanned PDFs and images require pasted text
 - Local guest/offline mode using browser `localStorage`
 - Progress, reminder, consent, data export, and account deletion controls
 - PWA manifest and service worker support
 
 ## Recent Updates
 
-- Redesigned the landing page and application UI with the current warm ivory, ink, and dusty-teal visual system
-- Added a responsive nutrition page with diet, calorie, protein, carbohydrate, fat, hydration, and meal-plan controls
+- Added unique usernames at registration and username-or-email login; existing databases have a one-time migration
+- Refreshed the landing and authentication experience with staggered landing animations, animated auth panels, the system logo, responsive layouts, and reduced-motion support
+- Redesigned Progress with saved-data weekly workout and form-score charts, activity summaries, and recent workout history; charts show clear empty states, and Diet Planner now follows Athlete & Safety in the app navigation
+- Updated the landing page with the warm ivory, ink, and dusty-teal visual system, a more visible auto-cycling hero, and a responsive six-photo training gallery arranged in two rows on desktop
+- Added a responsive Diet Planner using transparent energy estimates, dietary preferences, exclusions, and flexible meal outlines
 - Added meal-plan adherence tracking, saving, JSON export, printing, and local/offline plan support
-- Added unified FastAPI ML inference for nutrition, pose/form analysis, and fatigue/injury prediction
+- Added FastAPI ML inference for pose/form analysis and fatigue/injury prediction; nutrition targets use disclosed formula estimates
 - Added live MediaPipe pose coaching with form scoring, exercise detection, symmetry checks, and repetition cues
-- Added fatigue and recovery forecasting with MySQL workout history and pickle-model predictions
-- Added prescription/physio-note upload analysis with exercise matching and injury precautions
+- Added fatigue and recovery forecasting with MySQL workout history and ML model predictions
+- Added consent-gated prescription/physio-note analysis using rule-based exercise matching and recognized limitation filters; selectable PDF text is extracted in the browser, while OCR for scanned PDFs and images is not supported
 - Improved JWT authentication, protected API routes, reminders, consent controls, data export, and account deletion
 - Added PWA support for installable and offline-friendly frontend behavior
 - Updated GitHub Pages deployment to publish the static frontend from `frontend/`
@@ -58,6 +62,45 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 | Scheduling and uploads | `node-cron`, Multer |
 | Optional text assistance | Anthropic Claude SDK |
 
+Tailwind CSS is compiled locally for production; the frontend does not load Tailwind from its CDN.
+After changing Tailwind classes, rebuild the stylesheet from the repository root with:
+
+```bash
+npm ci
+npm run build:css
+```
+
+GitHub Pages builds the stylesheet automatically during deployment.
+
+## Machine Learning Models and Verification
+
+The optional Python FastAPI service serves three serialized scikit-learn model bundles. Runtime
+inference uses compressed `joblib` files. The diet classifier is optional and does not drive Diet
+Planner targets, which use disclosed formula estimates.
+
+| Module | Artifact | Dataset status | Reported performance |
+| --- | --- | --- | --- |
+| Nutrition | `smart_gym_diet_model.joblib` | Project source is documented as Kaggle `ziya07/diet-recommendations-dataset`, described as synthetic/simulated | Accuracy/F1 `1.000`; a retrievable baseline and raw dataset are still required for independent reproduction |
+| Pose | `smart_gym_cv_pose_model.joblib` | Public Kaggle MediaPipe exercise landmark data; raw export and notebook are not committed | CV macro F1 `0.8635`; pose-state accuracy `0.8982`; exercise accuracy `0.9273` |
+| Fatigue/injury | `smart_gym_fatigue_injury_model.joblib` | Project source is described as synthetic/simulated Kaggle sports telemetry | Held-out ROC-AUC `0.9206`; accuracy `0.8849` |
+
+See [`ml_service/MODEL_CARD.md`](ml_service/MODEL_CARD.md) for limitations, bias, security,
+provenance caveats, and deployment guidance. Training data and notebooks are not currently
+committed, so the metrics above are artifact-reported values and not yet independently reproducible
+from a fresh clone.
+
+Prescription analysis is rule-based and matches exercise names and recognized limitations against
+the app's exercise library. The file `ml_service/models/smart_gym_prescription_model.pkl`, if
+present, is an inactive legacy artifact: it predicts medical-condition classes and associated free
+text, not Smart Gym exercise IDs. It is not loaded by the FastAPI service, is not converted by the
+repository conversion script, and has no `/predict/prescription` endpoint. Do not use its output as
+a diagnosis or as exercise-safety guidance.
+
+> [!WARNING]
+> The fatigue/injury model is not clinically validated. It is based on synthetic/simulated data
+> in the project description and must be presented only as educational workload guidance.
+> `joblib` and `pkl` artifacts can execute code while loading; load only trusted repository builds.
+
 ## Project Structure
 
 ```text
@@ -68,7 +111,9 @@ Smart_Gym/
 │   ├── manifest.json
 │   ├── sw.js
 │   ├── theme.css
+│   ├── fitwithai.css
 │   ├── icon.svg
+│   ├── logo.jpg
 │   └── js/
 │       ├── app.js
 │       ├── landing.js
@@ -79,10 +124,11 @@ Smart_Gym/
 │       ├── exercises.js
 │       └── store.js
 ├── backend/
-│   ├── .env
 │   ├── package.json
 │   ├── database/
-│   │   └── smart_gym.sql
+│   │   ├── smart_gym.sql
+│   │   └── migrations/
+│   │       └── add_username.sql
 │   ├── uploads/
 │   │   └── prescriptions/
 │   └── src/
@@ -93,21 +139,29 @@ Smart_Gym/
 │       └── routes/
 ├── ml_service/
 │   ├── models/
-│   │   ├── smart_gym_diet_model.pkl
-│   │   ├── smart_gym_cv_pose_model.pkl
-│   │   └── smart_gym_fatigue_injury_model.pkl
+│   │   ├── smart_gym_diet_model.joblib
+│   │   ├── smart_gym_cv_pose_model.joblib
+│   │   ├── smart_gym_fatigue_injury_model.joblib
+│   │   └── smart_gym_prescription_model.pkl  # inactive; not loaded or served
+│   ├── training/
+│   │   ├── data/
+│   │   ├── convert_pkl_to_joblib.py
+│   │   ├── train_diet.py
+│   │   ├── train_pose.py
+│   │   └── train_fatigue.py
+│   ├── MODEL_CARD.md
 │   ├── preprocessing.py
 │   └── api.py
 ├── package.json
 ├── requirements.txt
-└── readme.md
+└── README.md
 ```
 
 ## Requirements
 
 - Node.js 18 or newer
 - npm
-- Python 3.10 or newer
+- Python 3.10 for the pinned ML dependency set (`scikit-learn==1.6.1`)
 - XAMPP or a standalone MySQL/MariaDB server
 - Google Chrome or Microsoft Edge for the best camera experience
 - HTTPS or `localhost` for webcam access
@@ -140,9 +194,14 @@ backend/database/smart_gym.sql
 
 The SQL file creates and seeds the `smart_gym` database and starter exercise data.
 
+If your database was created before username sign-in was added, import
+`backend/database/migrations/add_username.sql` once. Existing accounts can continue signing in
+with email; accounts without a username may also use their display name when it uniquely
+identifies them. New registrations require a unique username.
+
 ### 4. Configure the backend
 
-Review `backend/.env` and update the values for your MySQL installation:
+Create `backend/.env` and update the values for your MySQL installation:
 
 ```env
 PORT=4000
@@ -191,8 +250,8 @@ A healthy response has the form:
 From the repository root, install Python dependencies and start the unified ML inference server:
 
 ```bash
-py -m pip install -r requirements.txt
-py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000
+py -3.10 -m pip install -r requirements.txt
+py -3.10 -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000
 ```
 
 Verify the loaded models at:
@@ -201,7 +260,11 @@ Verify the loaded models at:
 http://127.0.0.1:8000/health
 ```
 
-The backend proxies diet, pose, and fatigue predictions through Express. If FastAPI is unavailable, nutrition and fatigue endpoints provide deterministic local fallbacks.
+The backend proxies pose and fatigue predictions through Express. The Diet Planner itself uses
+formula-based estimates; the optional diet classifier is available only through the FastAPI
+service. If FastAPI is unavailable, the fatigue endpoint uses a deterministic local fallback.
+Prescription analysis uses the app's consent-gated rule-based exercise-library matcher. The
+prescription `.pkl` artifact listed above is inactive and is not part of the FastAPI model registry.
 
 ## Running the Frontend Separately
 

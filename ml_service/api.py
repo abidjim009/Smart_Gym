@@ -1,5 +1,5 @@
 import os
-import pickle
+import joblib
 from contextlib import asynccontextmanager
 import numpy as np
 from fastapi import FastAPI, HTTPException
@@ -12,9 +12,9 @@ from ml_service.preprocessing import (
 
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "models")
 MODEL_FILES = {
-    "diet": os.path.join(MODELS_DIR, "smart_gym_diet_model.pkl"),
-    "pose": os.path.join(MODELS_DIR, "smart_gym_cv_pose_model.pkl"),
-    "fatigue": os.path.join(MODELS_DIR, "smart_gym_fatigue_injury_model.pkl"),
+    "diet": os.path.join(MODELS_DIR, "smart_gym_diet_model.joblib"),
+    "pose": os.path.join(MODELS_DIR, "smart_gym_cv_pose_model.joblib"),
+    "fatigue": os.path.join(MODELS_DIR, "smart_gym_fatigue_injury_model.joblib"),
 }
 
 registry = {}
@@ -24,8 +24,7 @@ registry = {}
 async def lifespan(app: FastAPI):
     for key, path in MODEL_FILES.items():
         if os.path.exists(path):
-            with open(path, "rb") as f:
-                registry[key] = pickle.load(f)
+            registry[key] = joblib.load(path)
     yield
     registry.clear()
 
@@ -68,6 +67,8 @@ def health():
     loaded = {
         k: {
             "loaded": k in registry,
+            "enabled": True,
+            "available": os.path.isfile(MODEL_FILES[k]),
             "version": registry[k].get("version") if k in registry else None,
             "sklearn_version": registry[k].get("sklearn_version") if k in registry else None,
             "metrics": registry[k].get("metrics") if k in registry else None,
@@ -81,7 +82,7 @@ def health():
 def predict_nutrition(payload: NutritionPayload):
     artifact = registry.get("diet")
     if not artifact:
-        raise HTTPException(status_code=503, detail="Diet pickle model not loaded")
+        raise HTTPException(status_code=503, detail="Diet joblib model not loaded")
 
     row_df, base = build_diet_dataframe(payload.model_dump(), artifact)
     model = artifact["model"]
@@ -100,7 +101,7 @@ def predict_nutrition(payload: NutritionPayload):
         carbs_g = max(50, int(round((calories - protein_g * 4 - fat_g * 9) / 4)))
 
     return {
-        "source": "pickle_ml_model",
+        "source": "joblib_ml_model",
         "modelVersion": artifact["version"],
         "recommendedDietStrategy": pred_diet,
         "strategyProbabilities": probs,
@@ -123,7 +124,7 @@ def predict_nutrition(payload: NutritionPayload):
 def predict_pose(payload: PosePayload):
     artifact = registry.get("pose")
     if not artifact:
-        raise HTTPException(status_code=503, detail="CV pose pickle model not loaded")
+        raise HTTPException(status_code=503, detail="CV pose joblib model not loaded")
 
     try:
         row_df, symmetry = build_pose_dataframe(payload.landmarks, artifact)
@@ -152,7 +153,7 @@ def predict_pose(payload: PosePayload):
         cue = "Clean lockout — maintain core brace."
 
     return {
-        "source": "pickle_ml_model",
+        "source": "joblib_ml_model",
         "modelVersion": artifact["version"],
         "detectedExercise": pred_exercise,
         "poseState": pred_state,
@@ -168,7 +169,7 @@ def predict_pose(payload: PosePayload):
 def predict_fatigue_risk(payload: FatiguePayload):
     artifact = registry.get("fatigue")
     if not artifact:
-        raise HTTPException(status_code=503, detail="Fatigue & injury pickle model not loaded")
+        raise HTTPException(status_code=503, detail="Fatigue & injury joblib model not loaded")
 
     row_df, indicators = build_fatigue_dataframe(payload.model_dump(), artifact)
     deload_clf = artifact["deload_classifier"]
@@ -193,7 +194,7 @@ def predict_fatigue_risk(payload: FatiguePayload):
         recommendation = "Biometrics and workload trend are balanced. Proceed with your scheduled progressive overload session."
 
     return {
-        "source": "pickle_ml_model",
+        "source": "joblib_ml_model",
         "modelVersion": artifact["version"],
         "deloadRiskProbability": round(deload_prob * 100.0, 1),
         "deloadThresholdPct": round(threshold * 100.0, 1),

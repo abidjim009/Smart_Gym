@@ -1,5 +1,11 @@
 {
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.cjs -i ./frontend/tailwind.css -o ./frontend/tailwind.generated.css --minify"
+  },
   "dependencies": {
     "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
   }
 }

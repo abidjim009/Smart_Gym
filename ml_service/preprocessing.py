@@ -2,7 +2,7 @@ import math
 import numpy as np
 import pandas as pd
 
-# MediaPipe 33 landmark index mapping matching smart_gym_cv_pose_model.pkl
+# MediaPipe 33 landmark index mapping matching smart_gym_cv_pose_model.joblib
 LANDMARK_NAMES = [
     "nose", "left_eye_inner", "left_eye", "left_eye_outer",
     "right_eye_inner", "right_eye", "right_eye_outer",

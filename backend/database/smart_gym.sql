@@ -5,6 +5,7 @@ USE smart_gym;
 CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   email VARCHAR(255) NOT NULL,
+  username VARCHAR(30) NULL,
   password_hash VARCHAR(255) NOT NULL,
   display_name VARCHAR(100) NOT NULL DEFAULT 'Athlete',
   birth_year SMALLINT UNSIGNED NULL,
@@ -23,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
+  UNIQUE KEY uq_users_username (username),
   UNIQUE KEY uq_users_verify_token (verify_token),
   UNIQUE KEY uq_users_reset_token (reset_token)
 ) ENGINE=InnoDB;

@@ -16,7 +16,8 @@ cd Smart_Gym
 1. Open XAMPP Control Panel → **Start** Apache and MySQL.
 2. Go to `http://localhost/phpmyadmin`.
 3. **Import** → choose `backend/database/smart_gym.sql` → Go.
-4. If you imported an older SQL file, run in the **SQL** tab:
+4. If the database was created before username sign-in was added, import `backend/database/migrations/add_username.sql` once using phpMyAdmin's **Import** tab. Existing accounts keep email sign-in; they can also use their existing display name if it is unique. New registrations require a unique username.
+5. If you imported an older SQL file, run in the **SQL** tab:
 ```sql
 USE smart_gym;
 ALTER TABLE profiles
@@ -66,7 +67,9 @@ cd ..
 py -m pip install -r requirements.txt
 py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000
 ```
-Verify `http://127.0.0.1:8000/health`. The three `.pkl` models are loaded by `ml_service/api.py`.
+Verify `http://127.0.0.1:8000/health`. The diet, pose, and fatigue `.joblib` models are enabled
+and loaded by `ml_service/api.py`. Prescription analysis uses the app's rule-based
+exercise-library matcher; no medical-condition classifier is shipped.
 
 ## 6. Verify
 - App: `http://localhost:4000`

@@ -82,11 +82,11 @@ function initFatigueForecast() {
       document.getElementById('fatigue-risk-advice').textContent = data.recommendation;
       document.getElementById('fatigue-risk-prob').textContent = `${data.deloadRiskProbability}%`;
       document.getElementById('fatigue-model-badge').textContent =
-        data.source === 'pickle_ml_model' ? `ML Model v${data.modelVersion || '1.0'}` : 'Offline Heuristic';
+        data.source === 'joblib_ml_model' ? `ML Model v${data.modelVersion || '1.0'}` : 'Offline Heuristic';
     } catch {
       document.getElementById('fatigue-risk-title').textContent = 'Offline Mode — Moderate Monitoring';
       document.getElementById('fatigue-risk-advice').textContent =
-        'Start Express (port 4000) and FastAPI (port 8000) for live .pkl predictions.';
+        'Start Express (port 4000) and FastAPI (port 8000) for live joblib predictions.';
       document.getElementById('fatigue-risk-prob').textContent = '—';
       document.getElementById('fatigue-model-badge').textContent = 'Offline Heuristic';
     } finally {

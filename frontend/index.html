@@ -6,7 +6,7 @@
   <title>Smart Gym — Adaptive Strength &amp; On-Device AI Form Coaching</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#EAE4D4">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./tailwind.generated.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -64,8 +64,8 @@
       inset: 0;
       z-index: 1;
       background:
-        linear-gradient(90deg, rgba(234, 228, 212, 0.96) 0%, rgba(234, 228, 212, 0.84) 44%, rgba(234, 228, 212, 0.45) 75%, rgba(234, 228, 212, 0.25) 100%),
-        linear-gradient(180deg, rgba(234, 228, 212, 0.65) 0%, rgba(234, 228, 212, 0.12) 45%, rgba(234, 228, 212, 0.96) 100%);
+        linear-gradient(90deg, rgba(234, 228, 212, 0.9) 0%, rgba(234, 228, 212, 0.72) 40%, rgba(234, 228, 212, 0.28) 72%, rgba(234, 228, 212, 0.1) 100%),
+        linear-gradient(180deg, rgba(234, 228, 212, 0.45) 0%, rgba(234, 228, 212, 0.08) 45%, rgba(234, 228, 212, 0.86) 100%);
     }
 
     .btn-red-solid {
@@ -105,7 +105,37 @@
     .lp-card:hover {
       border-color: rgba(74, 157, 174, 0.65);
       background-color: #FAF7EF;
+      transform: translateY(-3px);
       box-shadow: 0 10px 28px -12px rgba(9, 19, 21, 0.14);
+    }
+
+    @keyframes lpHeroEnter {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .landing-theme .lp-reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition:
+        opacity 650ms ease var(--lp-reveal-delay, 0ms),
+        transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--lp-reveal-delay, 0ms);
+    }
+
+    .landing-theme .lp-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #landing-hero .max-w-2xl > * {
+        animation: lpHeroEnter 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      #landing-hero .max-w-2xl > *:nth-child(1) { animation-delay: 80ms; }
+      #landing-hero .max-w-2xl > *:nth-child(2) { animation-delay: 150ms; }
+      #landing-hero .max-w-2xl > *:nth-child(3) { animation-delay: 220ms; }
+      #landing-hero .max-w-2xl > *:nth-child(4) { animation-delay: 290ms; }
+      #landing-hero .max-w-2xl > *:nth-child(5) { animation-delay: 360ms; }
     }
 
     .landing-theme .choice-card {
@@ -131,6 +161,244 @@
     #main-app-shell h1, #main-app-shell h2, #main-app-shell h3 {
       font-family: 'Oswald', sans-serif;
       letter-spacing: 0.02em;
+    }
+
+    .auth-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+      align-items: start;
+      gap: 1.5rem;
+      width: min(1180px, 100%);
+      margin: auto;
+    }
+    .auth-layout > #auth-card { align-self: center; }
+
+    .auth-story {
+      position: sticky;
+      top: 1.5rem;
+      isolation: isolate;
+      display: flex;
+      min-height: min(740px, calc(100svh - 3rem));
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      border: 1px solid rgba(246, 242, 232, 0.1);
+      border-radius: 1.75rem;
+      background: #091315;
+      color: #F6F2E8;
+      box-shadow: 0 24px 60px -28px rgba(9, 19, 21, 0.42);
+    }
+
+    .auth-story::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 86% 16%, rgba(74, 157, 174, 0.23), transparent 38%),
+        radial-gradient(ellipse at 0% 100%, rgba(74, 157, 174, 0.11), transparent 42%);
+      background-size: 140% 140%;
+      content: '';
+    }
+
+    .auth-story-brand,
+    .auth-story-badge,
+    .auth-story-footer,
+    .auth-visual-heading,
+    .auth-visual-caption {
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-story-brand { gap: 0.7rem; }
+    .auth-story-logo {
+      display: block;
+      width: 11rem;
+      height: 6.2rem;
+      border-radius: 0.8rem;
+      background: #F6F2E8;
+      object-fit: contain;
+      padding: 0.1rem;
+    }
+    .auth-story-visual::after {
+      position: absolute;
+      z-index: 1;
+      top: -20%;
+      bottom: -20%;
+      left: -45%;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(113, 192, 207, 0.11), transparent);
+      content: '';
+      pointer-events: none;
+      transform: skewX(-16deg);
+    }
+    .auth-story-badge {
+      gap: 0.5rem;
+      margin-left: auto;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid rgba(246, 242, 232, 0.14);
+      border-radius: 999px;
+      color: rgba(246, 242, 232, 0.76);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+    .auth-story-badge-dot,
+    .auth-visual-live-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #4A9DAE;
+    }
+    .auth-story-copy { max-width: 31rem; margin: 3rem 0 1.5rem; }
+    .auth-story-eyebrow {
+      margin-bottom: 1rem;
+      color: #71C0CF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .auth-story-title {
+      max-width: 11ch;
+      color: #F6F2E8;
+      font-size: clamp(2.7rem, 4vw, 4.2rem);
+      font-weight: 700;
+      line-height: 0.98;
+      text-transform: uppercase;
+    }
+    .auth-story-title span { color: #71C0CF; }
+    .auth-story-description {
+      max-width: 28rem;
+      margin-top: 1.15rem;
+      color: rgba(246, 242, 232, 0.72);
+      font-size: 0.9rem;
+      line-height: 1.75;
+    }
+
+    .auth-story-visual {
+      position: relative;
+      overflow: hidden;
+      padding: 1.1rem 1.2rem 1rem;
+      border: 1px solid rgba(246, 242, 232, 0.12);
+      border-radius: 1.35rem;
+      background: linear-gradient(145deg, rgba(246, 242, 232, 0.075), rgba(246, 242, 232, 0.025));
+    }
+    .auth-visual-heading {
+      justify-content: space-between;
+      color: rgba(246, 242, 232, 0.55);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .auth-visual-heading span:last-child { color: #71C0CF; }
+    .auth-progress-chart {
+      position: relative;
+      height: 8.5rem;
+      margin: 0.35rem 0;
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 2.05rem, rgba(246, 242, 232, 0.075) 2.1rem, transparent 2.15rem);
+    }
+    .auth-progress-chart svg { width: 100%; height: 100%; overflow: visible; }
+    .auth-progress-path {
+      fill: none;
+      stroke: #4A9DAE;
+      stroke-dasharray: 500;
+      stroke-dashoffset: 500;
+      stroke-linecap: round;
+      stroke-width: 3;
+    }
+    .auth-progress-point {
+      fill: #F6F2E8;
+      stroke: #4A9DAE;
+      stroke-width: 4;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .auth-visual-caption {
+      gap: 0.7rem;
+      color: #F6F2E8;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .auth-visual-live-dot { box-shadow: 0 0 0 4px rgba(74, 157, 174, 0.14); }
+    .auth-story-footer {
+      gap: 0.65rem;
+      margin-top: 1.5rem;
+      color: rgba(246, 242, 232, 0.62);
+      font-size: 0.73rem;
+    }
+    .auth-story-footer svg { color: #71C0CF; }
+
+    @keyframes authStoryIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes authStoryRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes authProgressDraw { to { stroke-dashoffset: 0; } }
+    @keyframes authPointBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+    }
+    @keyframes authAmbientDrift {
+      from { background-position: 0% 0%, 0% 100%; }
+      to { background-position: 100% 70%, 35% 20%; }
+    }
+    @keyframes authLogoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes authVisualSweep {
+      from { transform: translateX(0) skewX(-16deg); }
+      to { transform: translateX(380%) skewX(-16deg); }
+    }
+    @keyframes authCardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #auth-page:not(.hidden) #auth-card { animation: authCardEnter 550ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      #auth-page:not(.hidden) .auth-story { animation: authStoryIn 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      #auth-page:not(.hidden) .auth-story::before { animation: authAmbientDrift 14s ease-in-out infinite alternate; }
+      #auth-page:not(.hidden) .auth-story-brand { animation: authStoryRise 500ms 100ms both; }
+      #auth-page:not(.hidden) .auth-story-logo { animation: authLogoFloat 5s 650ms ease-in-out infinite; }
+      #auth-page:not(.hidden) .auth-story-copy { animation: authStoryRise 600ms 180ms both; }
+      #auth-page:not(.hidden) .auth-story-visual { animation: authStoryRise 650ms 260ms both; }
+      #auth-page:not(.hidden) .auth-story-visual::after { animation: authVisualSweep 8s 1.4s ease-in-out infinite; }
+      #auth-page:not(.hidden) .auth-progress-path { animation: authProgressDraw 1.6s 450ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+      #auth-page:not(.hidden) .auth-progress-point { animation: authPointBreathe 2.8s 2s ease-in-out infinite; }
+      #auth-page:not(.hidden) .auth-story-badge-dot { animation: authPointBreathe 2.8s ease-in-out infinite; }
+    }
+
+    @media (max-width: 960px) {
+      .auth-layout { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
+      .auth-story {
+        position: relative;
+        top: auto;
+        min-height: 0;
+        gap: 1.6rem;
+        padding: 1.5rem;
+      }
+      .auth-story-copy { margin: 0; }
+      .auth-story-title { max-width: 15ch; font-size: clamp(2.5rem, 8vw, 3.5rem); }
+      #auth-card { margin: 0 auto; }
+    }
+
+    @media (max-width: 600px) {
+      .auth-layout { gap: 0.85rem; }
+      .auth-story { gap: 1.1rem; padding: 1.15rem; border-radius: 1.35rem; }
+      .auth-story-logo { width: 7rem; height: 3.95rem; }
+      .auth-story-badge { font-size: 0.55rem; }
+      .auth-story-copy { display: grid; grid-template-columns: 1fr; gap: 0; }
+      .auth-story-eyebrow { margin-bottom: 0.55rem; font-size: 0.58rem; }
+      .auth-story-title { max-width: 13ch; font-size: clamp(2rem, 10vw, 2.7rem); }
+      .auth-story-description { margin-top: 0.6rem; font-size: 0.78rem; line-height: 1.55; }
+      .auth-story-visual, .auth-story-footer { display: none; }
     }
 
     /* Harmonize dynamically injected JS content inside inner tabs to Warm Ivory / Ink Black / Dusty Teal */
@@ -438,9 +706,23 @@
     #btn-enter-demo-mode:hover .auth-arrow { transform: translateX(3px); }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-photo-slide, .hero-photo-stage, #auth-card, #auth-card::before, .auth-stagger, .auth-btn-anim, .auth-ripple, .auth-panel-enter {
+      .hero-photo-slide, .hero-photo-stage, #auth-card, #auth-card::before, .auth-stagger, .auth-btn-anim, .auth-ripple, .auth-panel-enter,
+      .auth-story, .auth-story::before, .auth-story-brand, .auth-story-logo, .auth-story-copy, .auth-story-visual, .auth-story-visual::after, .auth-story-badge-dot, .auth-progress-point,
+      #reg-error:not(.hidden), #login-error:not(.hidden) {
         animation: none !important;
         transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .auth-progress-path { animation: none !important; stroke-dashoffset: 0; }
+      .auth-story-visual::after { display: none !important; }
+      #landing-hero .max-w-2xl > *,
+      .landing-theme .lp-reveal,
+      .landing-theme .lp-reveal.is-visible,
+      .landing-theme .lp-card {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
         opacity: 1 !important;
       }
     }
@@ -701,22 +983,126 @@
     #main-app-shell #modal-auth .text-\[\#4A9DAE\] { color: var(--teal-text) !important; }
 
     /* ---------- Page-specific polish ---------- */
-    #main-app-shell #tab-progress > div:first-child > div {
+    #main-app-shell #tab-progress .progress-stats > div {
       padding: 1.1rem 1.25rem;
       border-radius: 1.75rem;
       box-shadow: var(--shadow-card);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
     }
-    #main-app-shell #tab-progress > div:first-child > div > div {
+    #main-app-shell #tab-progress .progress-stats > div:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -28px rgba(9, 19, 21, 0.55);
+    }
+    #main-app-shell #tab-progress .progress-chart-card {
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    #main-app-shell #tab-progress .progress-chart-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px -28px rgba(9, 19, 21, 0.45);
+    }
+    #main-app-shell #tab-progress .progress-stats > div > div {
       font-size: 0.8125rem;
       font-weight: 500;
       color: var(--muted);
       margin-bottom: 0.15rem;
     }
-    #main-app-shell #tab-progress > div:first-child > div > strong {
+    #main-app-shell #tab-progress .progress-stats > div > strong {
       font-size: 2.25rem;
       line-height: 1.1;
       letter-spacing: -0.03em;
       font-weight: 800;
+    }
+    #main-app-shell .progress-chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    #main-app-shell .progress-grid-line {
+      stroke: var(--line);
+      stroke-width: 1;
+      stroke-dasharray: 3 5;
+    }
+    #main-app-shell .progress-axis-label {
+      fill: var(--muted);
+      font: 500 11px 'Plus Jakarta Sans', sans-serif;
+    }
+    #main-app-shell .progress-empty-label {
+      fill: var(--muted);
+      font: 600 13px 'Plus Jakarta Sans', sans-serif;
+    }
+    #main-app-shell .progress-chart-note {
+      margin-top: 0.25rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      line-height: 1.4;
+    }
+    #main-app-shell .progress-bar {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: progressBarRise 650ms var(--bar-delay, 0ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    #main-app-shell .progress-score-line {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: progressLineDraw 1.1s 120ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+    }
+    #main-app-shell .progress-score-point {
+      fill: var(--ivory-hi);
+      stroke: var(--teal-text);
+      stroke-width: 3;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: progressPointIn 350ms 850ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    #main-app-shell #tab-progress .progress-history-row {
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+    #main-app-shell #tab-progress .progress-history-row:hover {
+      transform: translateX(3px);
+      border-color: #b7d8df;
+      background-color: #e4eff1;
+    }
+    @keyframes progressSectionEnter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes progressHistoryEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes progressBarRise {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes progressLineDraw { to { stroke-dashoffset: 0; } }
+    @keyframes progressPointIn {
+      from { opacity: 0; transform: scale(0.3); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #main-app-shell #tab-progress:not(.hidden) .progress-motion-item {
+        animation: progressSectionEnter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      #main-app-shell #tab-progress:not(.hidden) .progress-motion-intro { animation-delay: 30ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-stat-card:nth-child(1) { animation-delay: 100ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-stat-card:nth-child(2) { animation-delay: 160ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-stat-card:nth-child(3) { animation-delay: 220ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-chart-card:nth-child(1) { animation-delay: 280ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-chart-card:nth-child(2) { animation-delay: 360ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-history-card { animation-delay: 430ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-fatigue-card { animation-delay: 500ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-history-row {
+        animation: progressHistoryEnter 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      #main-app-shell #tab-progress:not(.hidden) .progress-history-row:nth-child(2) { animation-delay: 60ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-history-row:nth-child(3) { animation-delay: 120ms; }
+      #main-app-shell #tab-progress:not(.hidden) .progress-history-row:nth-child(4) { animation-delay: 180ms; }
     }
     #main-app-shell #tab-coach .aspect-video { border-radius: 1.75rem; }
     #main-app-shell #coach-report-box { border-color: var(--teal) !important; }
@@ -763,8 +1149,2935 @@
     #main-app-shell input[type="radio"] { accent-color: var(--teal); }
     #main-app-shell input[type="file"]::file-selector-button { font-family: inherit; }
 
+    #plan-content .monthly-plan {
+      display: grid;
+      gap: 1.15rem;
+      color: #091315;
+    }
+
+    #plan-content .monthly-plan-hero {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.25rem;
+      overflow: hidden;
+      padding: clamp(1.2rem, 3vw, 2rem);
+      border: 1px solid #D5CDB6;
+      border-radius: 1.7rem;
+      background:
+        radial-gradient(circle at 95% 0%, rgba(74, 157, 174, 0.18), transparent 16rem),
+        linear-gradient(135deg, #F6F2E8, #E4EFF1);
+      box-shadow: 0 18px 42px -34px rgba(9, 19, 21, 0.42);
+    }
+
+    #plan-content .monthly-plan-hero-copy {
+      max-width: 42rem;
+    }
+
+    #plan-content .monthly-plan-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #2A6B7A;
+      font-size: 0.66rem;
+      font-weight: 850;
+      letter-spacing: 0.13em;
+    }
+
+    #plan-content .monthly-plan-eyebrow > span {
+      width: 0.52rem;
+      height: 0.52rem;
+      border-radius: 50%;
+      background: #4A9DAE;
+    }
+
+    #plan-content .monthly-plan-hero h2 {
+      margin: 0.55rem 0 0.35rem;
+      color: #091315;
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      font-weight: 850;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+
+    #plan-content .monthly-plan-hero-copy > p {
+      max-width: 38rem;
+      margin: 0;
+      color: #3F5053;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    #plan-content .monthly-plan-hero-copy > .monthly-plan-disclaimer {
+      margin-top: 0.7rem;
+      color: #596669;
+      font-size: 0.7rem;
+    }
+
+    #plan-content .monthly-plan-rebuild {
+      display: inline-flex;
+      min-height: 2.8rem;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      border: 0;
+      border-radius: 0.9rem;
+      background: #4A9DAE;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 10px 22px -15px rgba(42, 107, 122, 0.8);
+      transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    #plan-content .monthly-plan-rebuild:hover {
+      transform: translateY(-2px);
+      background: #2A6B7A;
+      box-shadow: 0 14px 24px -15px rgba(42, 107, 122, 0.85);
+    }
+
+    #plan-content .monthly-plan-rebuild > span {
+      display: inline-block;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    #plan-content .monthly-plan-overview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    #plan-content .monthly-plan-stat {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid #D5CDB6;
+      border-radius: 1.1rem;
+      background: rgba(246, 242, 232, 0.9);
+    }
+
+    #plan-content .monthly-plan-stat-icon {
+      display: grid;
+      width: 2.45rem;
+      height: 2.45rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 0.8rem;
+      background: #E4EFF1;
+      color: #2A6B7A;
+      font-size: 1.1rem;
+      font-weight: 850;
+    }
+
+    #plan-content .monthly-plan-stat > div {
+      display: grid;
+      min-width: 0;
+      gap: 0.08rem;
+    }
+
+    #plan-content .monthly-plan-stat small {
+      color: #596669;
+      font-size: 0.58rem;
+      font-weight: 850;
+      letter-spacing: 0.1em;
+    }
+
+    #plan-content .monthly-plan-stat strong {
+      color: #091315;
+      font-size: 1.05rem;
+      font-weight: 850;
+      line-height: 1.2;
+    }
+
+    #plan-content .monthly-plan-stat > div > span {
+      color: #4F5C5E;
+      font-size: 0.65rem;
+    }
+
+    #plan-content .monthly-plan-stat-recovery .monthly-plan-stat-icon {
+      background: #F5EEDC;
+      color: #896B2D;
+    }
+
+    #plan-content .monthly-plan-section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.35rem;
+    }
+
+    #plan-content .monthly-plan-section-heading > div > span {
+      color: #2A6B7A;
+      font-size: 0.62rem;
+      font-weight: 850;
+      letter-spacing: 0.13em;
+    }
+
+    #plan-content .monthly-plan-section-heading h3 {
+      margin: 0.12rem 0 0;
+      color: #091315;
+      font-size: 1.28rem;
+      font-weight: 850;
+      letter-spacing: -0.035em;
+    }
+
+    #plan-content .monthly-plan-section-heading > p {
+      margin: 0;
+      color: #596669;
+      font-size: 0.7rem;
+    }
+
+    #plan-content .monthly-plan-week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    #plan-content .monthly-plan-week {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid #D5CDB6;
+      border-radius: 1.4rem;
+      background: #F6F2E8;
+      box-shadow: 0 14px 34px -30px rgba(9, 19, 21, 0.45);
+      animation: monthly-plan-enter 420ms cubic-bezier(0.2, 0.75, 0.2, 1) both;
+      animation-delay: var(--week-delay, 0ms);
+    }
+
+    #plan-content .monthly-plan-week-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    #plan-content .monthly-plan-week-number {
+      display: grid;
+      width: 2.65rem;
+      height: 2.65rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #B7D8DF;
+      border-radius: 0.95rem;
+      background: #E4EFF1;
+      color: #2A6B7A;
+      font-size: 0.88rem;
+      font-weight: 850;
+    }
+
+    #plan-content .monthly-plan-week-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    #plan-content .monthly-plan-week-copy > span {
+      color: #4F5C5E;
+      font-size: 0.58rem;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+    }
+
+    #plan-content .monthly-plan-week-copy h3 {
+      margin: 0.08rem 0;
+      color: #091315;
+      font-size: 0.98rem;
+      font-weight: 850;
+    }
+
+    #plan-content .monthly-plan-week-copy p {
+      margin: 0;
+      color: #596669;
+      font-size: 0.65rem;
+    }
+
+    #plan-content .monthly-plan-phase {
+      flex: 0 0 auto;
+      padding: 0.38rem 0.55rem;
+      border: 1px solid #D5CDB6;
+      border-radius: 999px;
+      background: #F0EBDD;
+      color: #4F5C5E;
+      font-size: 0.57rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    #plan-content .monthly-plan-week:last-child .monthly-plan-week-number,
+    #plan-content .monthly-plan-week:last-child .monthly-plan-phase {
+      border-color: #E4D6B6;
+      background: #F5EEDC;
+      color: #765D2B;
+    }
+
+    #plan-content .monthly-plan-days {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    #plan-content .monthly-plan-day {
+      min-width: 0;
+      border: 1px solid #D5CDB6;
+      border-radius: 0.95rem;
+      background: #F0EBDD;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    #plan-content .monthly-plan-workout:hover {
+      transform: translateY(-1px);
+      border-color: #9CCAD2;
+      background: #E9F1F1;
+    }
+
+    #plan-content .monthly-plan-day-summary {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.7rem;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    #plan-content .monthly-plan-day-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    #plan-content .monthly-plan-day-icon {
+      display: grid;
+      width: 2.1rem;
+      height: 2.1rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 0.7rem;
+      background: #E4EFF1;
+      color: #2A6B7A;
+      font-size: 0.95rem;
+      font-weight: 850;
+    }
+
+    #plan-content .monthly-plan-day-copy {
+      display: grid;
+      min-width: 0;
+      gap: 0.1rem;
+    }
+
+    #plan-content .monthly-plan-day-copy > span {
+      color: #596669;
+      font-size: 0.55rem;
+      font-style: normal;
+      font-weight: 850;
+      letter-spacing: 0.1em;
+    }
+
+    #plan-content .monthly-plan-day-copy > span i {
+      font-style: normal;
+    }
+
+    #plan-content .monthly-plan-day-copy > strong {
+      overflow: hidden;
+      color: #091315;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #plan-content .monthly-plan-day-copy > p {
+      margin: 0;
+      color: #596669;
+      font-size: 0.61rem;
+    }
+
+    #plan-content .monthly-plan-day-tag {
+      padding: 0.32rem 0.45rem;
+      border-radius: 999px;
+      background: #E4EFF1;
+      color: #2A6B7A;
+      font-size: 0.54rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    #plan-content .monthly-plan-chevron {
+      color: #4F5C5E;
+      font-size: 1rem;
+      transition: transform 160ms ease;
+    }
+
+    #plan-content .monthly-plan-workout[open] .monthly-plan-chevron {
+      transform: rotate(180deg);
+    }
+
+    #plan-content .monthly-plan-exercise-list {
+      display: grid;
+      gap: 0.35rem;
+      margin: 0;
+      padding: 0.2rem 0.8rem 0.75rem 3.45rem;
+      list-style: none;
+    }
+
+    #plan-content .monthly-plan-exercise-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid rgba(213, 205, 182, 0.75);
+      color: #2B3A3D;
+      font-size: 0.66rem;
+    }
+
+    #plan-content .monthly-plan-exercise-list li strong {
+      flex: 0 0 auto;
+      color: #2A6B7A;
+      font-size: 0.61rem;
+      font-weight: 800;
+    }
+
+    #plan-content .monthly-plan-rest {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.7rem;
+      border-color: #D7D1BF;
+      background: #F7F1E4;
+    }
+
+    #plan-content .monthly-plan-rest .monthly-plan-day-icon {
+      background: #F1E8D2;
+      color: #896B2D;
+    }
+
+    #plan-content .monthly-plan-rest .monthly-plan-day-tag {
+      background: #F1E8D2;
+      color: #765D2B;
+    }
+
+    #plan-content .monthly-plan-rest .monthly-plan-day-copy > span {
+      color: #765D2B;
+    }
+
+    @keyframes monthly-plan-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      #plan-content .monthly-plan-week-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      #plan-content .monthly-plan-hero {
+        flex-direction: column;
+      }
+
+      #plan-content .monthly-plan-rebuild {
+        width: 100%;
+      }
+
+      #plan-content .monthly-plan-overview {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      #plan-content .monthly-plan-stat {
+        padding: 0.75rem 0.85rem;
+      }
+
+      #plan-content .monthly-plan-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      #plan-content .monthly-plan-week {
+        padding: 0.75rem;
+      }
+
+      #plan-content .monthly-plan-phase {
+        display: none;
+      }
+
+      #plan-content .monthly-plan-day-summary {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        padding: 0.6rem;
+      }
+
+      #plan-content .monthly-plan-day-summary .monthly-plan-day-tag {
+        display: none;
+      }
+
+      #plan-content .monthly-plan-exercise-list {
+        padding-left: 0.75rem;
+      }
+
+      #plan-content .monthly-plan-exercise-list li {
+        align-items: flex-start;
+        font-size: 0.62rem;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #main-app-shell * { transition: none !important; }
+      #plan-content .monthly-plan-week {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      #main-app-shell #tab-progress .progress-motion-item,
+      #main-app-shell #tab-progress .progress-history-row,
+      #main-app-shell .progress-bar,
+      #main-app-shell .progress-score-line,
+      #main-app-shell .progress-score-point {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+
+    #tab-profile.profile-page {
+      --profile-ink: #091315;
+      --profile-muted: #526164;
+      --profile-line: #d8d1bf;
+      --profile-surface: #fbf8f0;
+      --profile-well: #f0ecdf;
+      --profile-teal: #347f8d;
+      color: var(--profile-ink);
+    }
+
+    #tab-profile .profile-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: clamp(1.2rem, 3vw, 2rem);
+      border: 1px solid #cbd9d5;
+      border-radius: 2rem;
+      background:
+        radial-gradient(ellipse at 92% 8%, rgba(74, 157, 174, 0.18), transparent 36%),
+        linear-gradient(116deg, #fbf8f0 0%, #f5f2e8 52%, #e8f1ef 100%);
+      box-shadow: 0 18px 42px -34px rgba(9, 19, 21, 0.45);
+    }
+
+    #tab-profile .profile-hero-glow {
+      position: absolute;
+      z-index: -1;
+      top: -5rem;
+      right: 12%;
+      width: 14rem;
+      aspect-ratio: 1;
+      border: 1px solid rgba(74, 157, 174, 0.16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1.7rem rgba(74, 157, 174, 0.035), 0 0 0 3.4rem rgba(74, 157, 174, 0.025);
+      pointer-events: none;
+    }
+
+    #tab-profile .profile-hero-content,
+    #tab-profile .profile-identity,
+    #tab-profile .profile-name-row,
+    #tab-profile .profile-actions,
+    #tab-profile .profile-card-heading,
+    #tab-profile .profile-limitation-heading,
+    #tab-profile .profile-data-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    #tab-profile .profile-hero-content {
+      position: relative;
+      z-index: 1;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    #tab-profile .profile-identity { min-width: 0; gap: 1rem; }
+
+    #tab-profile .profile-avatar {
+      display: grid;
+      flex: 0 0 auto;
+      width: 4.25rem;
+      height: 4.25rem;
+      place-items: center;
+      border: 1px solid #b7d8df;
+      border-radius: 1.35rem;
+      background: linear-gradient(145deg, #e4eff1, #d6e8e9);
+      box-shadow: 0 0 0 6px rgba(74, 157, 174, 0.08);
+      color: #2a6b7a;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+    }
+
+    #tab-profile .profile-identity-copy { min-width: 0; }
+
+    #tab-profile .profile-eyebrow,
+    #tab-profile .profile-card-kicker {
+      margin: 0 0 0.35rem;
+      color: var(--profile-teal);
+      font-size: 0.63rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+
+    #tab-profile .profile-name-row { flex-wrap: wrap; gap: 0.55rem; }
+
+    #tab-profile .profile-name-row h1 {
+      margin: 0;
+      color: var(--profile-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.65rem, 4vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.1;
+    }
+
+    #tab-profile .profile-badge {
+      padding: 0.32rem 0.62rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #tab-profile .profile-badge-status {
+      border-color: #e6c6a9;
+      background: #fff3e5;
+      color: #865526;
+    }
+
+    #tab-profile .profile-badge-plan {
+      border-color: #cbd9d5;
+      background: rgba(255, 255, 255, 0.58);
+      color: #456267;
+    }
+
+    #tab-profile .profile-meta {
+      margin: 0.42rem 0 0;
+      color: var(--profile-muted);
+      font-size: 0.72rem;
+      overflow-wrap: anywhere;
+    }
+
+    #tab-profile .profile-intro {
+      margin: 0.6rem 0 0;
+      color: #3e4c4e;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    #tab-profile .profile-actions { flex: 0 0 auto; flex-wrap: wrap; gap: 0.6rem; }
+
+    #tab-profile .profile-button {
+      display: inline-flex;
+      min-height: 2.7rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 0.95rem;
+      font-size: 0.73rem;
+      font-weight: 750;
+      line-height: 1.3;
+      text-align: center;
+      transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+      cursor: pointer;
+    }
+
+    #tab-profile .profile-button-primary {
+      border-color: #408b99;
+      background: #4a9dae;
+      box-shadow: 0 8px 18px -12px rgba(42, 107, 122, 0.8);
+      color: #fffdf6;
+    }
+
+    #tab-profile .profile-button-primary:hover { background: #3b8595; }
+
+    #tab-profile .profile-button-secondary {
+      border-color: var(--profile-line);
+      background: rgba(255, 255, 255, 0.68);
+      color: var(--profile-ink);
+    }
+
+    #tab-profile .profile-button-secondary:hover,
+    #tab-profile .profile-button-outline:hover {
+      border-color: #96c3c9;
+      background: #edf5f4;
+    }
+
+    #tab-profile .profile-button-outline {
+      min-height: 2.35rem;
+      padding: 0.5rem 0.75rem;
+      border-color: #ecc4c4;
+      background: #fff6f3;
+      color: #8c4c4c;
+      font-size: 0.66rem;
+    }
+
+    #tab-profile .profile-button-danger {
+      border-color: #a64c4c;
+      background: #a95151;
+      color: #fffaf6;
+    }
+
+    #tab-profile .profile-button-danger:hover { background: #8c4141; }
+
+    #tab-profile .profile-plan-compare {
+      position: relative;
+      z-index: 1;
+      margin-top: 1.35rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid rgba(147, 168, 162, 0.42);
+      color: var(--profile-teal);
+      font-size: 0.73rem;
+    }
+
+    #tab-profile .profile-plan-compare summary,
+    #tab-profile .profile-faq-list summary {
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    #tab-profile .profile-plan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.8rem;
+    }
+
+    #tab-profile .profile-plan-option {
+      padding: 0.85rem;
+      border: 1px solid var(--profile-line);
+      border-radius: 1rem;
+      background: var(--profile-well);
+      color: #3e4c4e;
+    }
+
+    #tab-profile .profile-plan-option-featured { border-color: #c4dadd; background: #edf5f4; }
+
+    #tab-profile .profile-plan-option p {
+      margin: 0 0 0.45rem;
+      color: var(--profile-ink);
+      font-weight: 800;
+    }
+
+    #tab-profile .profile-plan-option p span { color: var(--profile-muted); font-weight: 500; }
+    #tab-profile .profile-plan-option ul { margin: 0; padding-left: 1.1rem; line-height: 1.65; }
+
+    #tab-profile .profile-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    #tab-profile .profile-card {
+      min-width: 0;
+      padding: clamp(1rem, 2.4vw, 1.5rem);
+      border: 1px solid var(--profile-line);
+      border-radius: 1.65rem;
+      background: var(--profile-surface);
+      box-shadow: 0 12px 30px -28px rgba(9, 19, 21, 0.5);
+      transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    #tab-profile .profile-card-heading {
+      min-width: 0;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    #tab-profile .profile-heading-mark {
+      display: grid;
+      flex: 0 0 auto;
+      width: 2.65rem;
+      height: 2.65rem;
+      place-items: center;
+      border: 1px solid #cfdfdc;
+      border-radius: 0.9rem;
+      background: #eaf2ef;
+      color: #347f8d;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    #tab-profile .profile-heading-mark-safety { border-color: #ead2c8; background: #fff2eb; color: #a05c4b; }
+    #tab-profile .profile-heading-mark-reminder { border-color: #e6dfc5; background: #f8f2de; color: #88703a; }
+    #tab-profile .profile-heading-mark-privacy { border-color: #d3d4e5; background: #f0f0f8; color: #676a91; }
+    #tab-profile .profile-heading-mark-faq { border-color: #cddfe5; background: #edf5f7; color: #467586; }
+    #tab-profile .profile-card-heading > div { min-width: 0; }
+
+    #tab-profile .profile-card-kicker { margin-bottom: 0.22rem; font-size: 0.58rem; }
+
+    #tab-profile .profile-card-heading h2 {
+      margin: 0;
+      color: var(--profile-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      text-transform: none;
+    }
+
+    #tab-profile .profile-card-heading > div > p:last-child {
+      margin: 0.28rem 0 0;
+      color: var(--profile-muted);
+      font-size: 0.69rem;
+      line-height: 1.5;
+    }
+
+    #tab-profile .profile-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 0.75rem;
+    }
+
+    #tab-profile .profile-field { min-width: 0; }
+    #tab-profile .profile-field-wide { grid-column: 1 / -1; }
+
+    #tab-profile .profile-field label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: #465456;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    #tab-profile .profile-control {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.62rem 0.75rem;
+      border: 1px solid #d5cfbc;
+      border-radius: 0.85rem;
+      outline: none;
+      background: #f3efe3;
+      color: var(--profile-ink);
+      font: inherit;
+      font-size: 0.78rem;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    #tab-profile .profile-control:focus {
+      border-color: #4a9dae;
+      background: #fffdf8;
+      box-shadow: 0 0 0 3px rgba(74, 157, 174, 0.16);
+    }
+
+    #tab-profile .profile-save-button { width: 100%; margin-top: 1.15rem; }
+
+    #tab-profile .profile-screening-topline {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.65rem;
+      color: #4b5a5c;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    #tab-profile .profile-screening-icon {
+      display: grid;
+      width: 1.7rem;
+      height: 1.7rem;
+      place-items: center;
+      border-radius: 0.6rem;
+      background: #e9f1ef;
+      color: #347f8d;
+      font-size: 1.1rem;
+    }
+
+    #tab-profile .profile-screening-banner {
+      padding: 0.9rem 1rem;
+      border: 1px solid #e8cfaa;
+      border-radius: 1rem;
+      background: #fff5e8;
+      color: #795b33;
+      font-size: 0.72rem;
+      line-height: 1.55;
+    }
+
+    #tab-profile .profile-screening-banner[data-screening-state="caution"] {
+      border-color: #ecc4c4;
+      background: #fff1ef;
+      color: #894747;
+    }
+
+    #tab-profile .profile-screening-banner[data-screening-state="cleared"] {
+      border-color: #bfd9ca;
+      background: #edf7f0;
+      color: #37684a;
+    }
+
+    #tab-profile .profile-limitation-heading {
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin: 1.15rem 0 0.7rem;
+    }
+
+    #tab-profile .profile-limitation-heading h3 {
+      margin: 0;
+      color: var(--profile-ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    #tab-profile .profile-limitation-heading p {
+      margin: 0.25rem 0 0;
+      color: var(--profile-muted);
+      font-size: 0.65rem;
+      line-height: 1.45;
+    }
+
+    #tab-profile .profile-limitations-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    #tab-profile .profile-limitation-option {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--profile-line);
+      border-radius: 0.85rem;
+      background: var(--profile-well);
+      color: #3e4c4e;
+      font-size: 0.72rem;
+      transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+      cursor: pointer;
+    }
+
+    #tab-profile .profile-limitation-option:hover,
+    #tab-profile .profile-limitation-option:focus-within {
+      border-color: #9dc6cb;
+      background: #edf5f4;
+    }
+
+    #tab-profile .profile-limitation-option input,
+    #tab-profile .profile-toggle-label input,
+    #tab-profile .profile-consent-option input {
+      width: 1rem;
+      height: 1rem;
+      flex: 0 0 auto;
+      accent-color: #4a9dae;
+    }
+
+    #tab-profile .profile-safety-note {
+      margin-top: 0.8rem;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid #d9d4c3;
+      border-radius: 0.95rem;
+      background: #f2efe5;
+    }
+
+    #tab-profile .profile-safety-note strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: #405255;
+      font-size: 0.65rem;
+    }
+
+    #tab-profile .profile-safety-note p {
+      margin: 0;
+      color: var(--profile-muted);
+      font-size: 0.64rem;
+      line-height: 1.5;
+    }
+
+    #tab-profile .profile-toggle-label {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 0.38rem;
+      margin-left: auto;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #cbd9d5;
+      border-radius: 999px;
+      background: #f0f6f3;
+      color: #3f6861;
+      font-size: 0.65rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #tab-profile .profile-time-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    #tab-profile .profile-consent-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.65rem;
+      padding: 0.9rem;
+      border: 1px solid var(--profile-line);
+      border-radius: 1rem;
+      background: var(--profile-well);
+      cursor: pointer;
+    }
+
+    #tab-profile .profile-consent-option span { min-width: 0; }
+    #tab-profile .profile-consent-option strong { display: block; color: #29383a; font-size: 0.7rem; }
+    #tab-profile .profile-consent-option small { display: block; margin-top: 0.22rem; color: var(--profile-muted); font-size: 0.63rem; }
+    #tab-profile .profile-data-actions { gap: 0.6rem; margin-top: 0.9rem; }
+    #tab-profile .profile-data-actions .profile-button { flex: 1 1 0; }
+
+    #tab-profile .profile-faq-card { padding-bottom: 1.25rem; }
+    #tab-profile .profile-faq-list { display: grid; gap: 0.55rem; }
+
+    #tab-profile .profile-faq-list details {
+      padding: 0.8rem 0.95rem;
+      border: 1px solid var(--profile-line);
+      border-radius: 0.9rem;
+      background: var(--profile-well);
+      color: var(--profile-ink);
+    }
+
+    #tab-profile .profile-faq-list summary {
+      position: relative;
+      padding-right: 1.7rem;
+      list-style: none;
+      font-size: 0.72rem;
+    }
+
+    #tab-profile .profile-faq-list summary::-webkit-details-marker { display: none; }
+
+    #tab-profile .profile-faq-list summary::after {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      color: var(--profile-teal);
+      content: "+";
+      font-size: 1rem;
+      transform: translateY(-50%);
+      transition: transform 160ms ease;
+    }
+
+    #tab-profile .profile-faq-list details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+
+    #tab-profile .profile-faq-list details p {
+      margin: 0.6rem 1.7rem 0 0;
+      color: var(--profile-muted);
+      font-size: 0.68rem;
+      line-height: 1.55;
+    }
+
+    #tab-profile :is(button, input, select, summary):focus-visible {
+      outline: 3px solid rgba(74, 157, 174, 0.45);
+      outline-offset: 3px;
+    }
+
+    @keyframes profile-card-enter {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes profile-orbit-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #tab-profile:not(.hidden) .profile-motion-item {
+        animation: profile-card-enter 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+
+      #tab-profile:not(.hidden) .profile-card-grid > .profile-motion-item:nth-child(1) { animation-delay: 80ms; }
+      #tab-profile:not(.hidden) .profile-card-grid > .profile-motion-item:nth-child(2) { animation-delay: 150ms; }
+      #tab-profile:not(.hidden) .profile-card-grid > .profile-motion-item:nth-child(3) { animation-delay: 220ms; }
+      #tab-profile:not(.hidden) .profile-card-grid > .profile-motion-item:nth-child(4) { animation-delay: 290ms; }
+      #tab-profile:not(.hidden) .profile-faq-card { animation-delay: 340ms; }
+      #tab-profile:not(.hidden) .profile-hero-glow { animation: profile-orbit-float 7s ease-in-out infinite; }
+
+      #tab-profile .profile-card:hover {
+        border-color: #bdcfca;
+        box-shadow: 0 18px 36px -30px rgba(9, 19, 21, 0.48);
+        transform: translateY(-2px);
+      }
+
+      #tab-profile .profile-button:hover { transform: translateY(-1px); }
+    }
+
+    @media (max-width: 760px) {
+      #tab-profile .profile-card-grid { grid-template-columns: minmax(0, 1fr); }
+      #tab-profile .profile-hero-content { align-items: flex-start; flex-direction: column; }
+      #tab-profile .profile-actions { width: 100%; }
+    }
+
+    @media (max-width: 520px) {
+      #tab-profile .profile-hero { border-radius: 1.5rem; }
+      #tab-profile .profile-identity { align-items: flex-start; gap: 0.8rem; }
+      #tab-profile .profile-avatar { width: 3.4rem; height: 3.4rem; border-radius: 1.1rem; font-size: 1.55rem; }
+      #tab-profile .profile-meta { font-size: 0.65rem; }
+      #tab-profile .profile-actions { display: grid; grid-template-columns: 1fr; }
+      #tab-profile .profile-actions .profile-button { width: 100%; }
+      #tab-profile .profile-plan-grid { grid-template-columns: minmax(0, 1fr); }
+      #tab-profile .profile-fields-grid { gap: 0.75rem 0.55rem; }
+      #tab-profile .profile-time-fields { grid-template-columns: minmax(0, 1fr); }
+      #tab-profile .profile-limitation-heading { align-items: flex-start; flex-direction: column; }
+      #tab-profile .profile-button-outline { align-self: flex-start; }
+      #tab-profile .profile-data-actions { align-items: stretch; flex-direction: column; }
+      #tab-profile .profile-data-actions .profile-button { width: 100%; }
+      #tab-profile .profile-card-heading { align-items: flex-start; }
+      #tab-profile .profile-toggle-label { margin-left: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #tab-profile .profile-motion-item,
+      #tab-profile .profile-hero-glow {
+        animation: none !important;
+      }
+
+      #tab-profile .profile-card,
+      #tab-profile .profile-button,
+      #tab-profile .profile-control,
+      #tab-profile .profile-limitation-option,
+      #tab-profile .profile-faq-list summary::after {
+        transition: none !important;
+      }
+    }
+
+    #today-content {
+      --today-ink: #091315;
+      --today-muted: #526164;
+      --today-line: #d8d1bf;
+      --today-surface: #fbf8f0;
+      --today-well: #f0ecdf;
+      --today-teal: #347f8d;
+      color: var(--today-ink);
+    }
+
+    #today-content .today-dashboard { display: grid; gap: 1rem; }
+
+    #today-content .today-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 15rem;
+      padding: clamp(1.25rem, 3vw, 2rem);
+      border: 1px solid #cbd9d5;
+      border-radius: 2rem;
+      background:
+        radial-gradient(ellipse at 86% 20%, rgba(74, 157, 174, 0.19), transparent 34%),
+        linear-gradient(118deg, #fbf8f0 0%, #f5f2e8 53%, #e8f1ef 100%);
+      box-shadow: 0 18px 42px -34px rgba(9, 19, 21, 0.45);
+    }
+
+    #today-content .today-hero-copy { position: relative; z-index: 1; max-width: 70%; }
+
+    #today-content .today-eyebrow,
+    #today-content .today-section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 0.55rem;
+      color: var(--today-teal);
+      font-size: 0.61rem;
+      font-weight: 850;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    #today-content .today-live-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #4a9dae;
+      box-shadow: 0 0 0 4px rgba(74, 157, 174, 0.12);
+    }
+
+    #today-content .today-eyebrow-divider { color: #a9ad9e; }
+
+    #today-content .today-hero h1 {
+      margin: 0;
+      color: var(--today-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+    }
+
+    #today-content .today-hero-lede {
+      max-width: 35rem;
+      margin: 0.7rem 0 0;
+      color: #48575a;
+      font-size: 0.82rem;
+      line-height: 1.65;
+    }
+
+    #today-content .today-goal-block {
+      display: grid;
+      gap: 0.18rem;
+      margin-top: 1rem;
+    }
+
+    #today-content .today-goal-label {
+      color: var(--today-muted);
+      font-size: 0.57rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+    }
+
+    #today-content .today-goal-block strong {
+      color: #2a6b7a;
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+      font-weight: 800;
+    }
+
+    #today-content .today-profile-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+
+    #today-content .today-profile-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.38rem 0.65rem;
+      border: 1px solid #d5cfbc;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      color: #4a5a5d;
+      font-size: 0.63rem;
+      font-weight: 700;
+    }
+
+    #today-content .today-protection-chip { border-color: #ebd5c1; background: #fff5eb; color: #805a37; }
+    #today-content .today-mobility-chip { border-color: #c9ded4; background: #edf6f0; color: #3d7054; }
+    #today-content .today-equipment-chip { text-transform: capitalize; }
+
+    #today-content .today-hero-art {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      right: 9%;
+      width: 12.5rem;
+      height: 12.5rem;
+      border: 1px solid rgba(74, 157, 174, 0.16);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.1) 62%, transparent 63%);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    #today-content .today-hero-orbit {
+      position: absolute;
+      inset: 12%;
+      border: 1px solid rgba(52, 127, 141, 0.22);
+      border-radius: 50%;
+      transform: rotate(-24deg) scaleX(0.7);
+    }
+
+    #today-content .today-hero-orbit-two {
+      inset: 25% -4%;
+      border-color: rgba(52, 127, 141, 0.15);
+      transform: rotate(38deg) scaleX(0.78);
+    }
+
+    #today-content .today-hero-art-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      color: #457d83;
+      font-size: 0.54rem;
+      font-weight: 850;
+      letter-spacing: 0.13em;
+      line-height: 1.5;
+      text-align: center;
+      transform: translate(-50%, -50%);
+    }
+
+    #today-content .today-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 0.9rem;
+      font-size: 0.71rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+      transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+      cursor: pointer;
+    }
+
+    #today-content .today-edit-profile { position: absolute; z-index: 2; top: 1.3rem; right: 1.3rem; }
+
+    #today-content .today-button-quiet {
+      border-color: var(--today-line);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--today-ink);
+    }
+
+    #today-content .today-button-quiet:hover { border-color: #a9c8c8; background: #eff6f4; }
+
+    #today-content .today-button-primary {
+      border-color: #367f8c;
+      background: #4a9dae;
+      box-shadow: 0 9px 20px -13px rgba(42, 107, 122, 0.85);
+      color: #fffdf6;
+    }
+
+    #today-content .today-button-primary:hover { background: #3b8595; }
+    #today-content .today-button-danger { border-color: #e4b7b2; background: #fff1ef; color: #8c4141; }
+    #today-content .today-button-danger:hover { background: #fbe2df; }
+
+    #today-content .today-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    #today-content .today-stat-card,
+    #today-content .today-panel,
+    #today-content .today-session-panel,
+    #today-content .today-tool-card,
+    #today-content .today-active-session {
+      min-width: 0;
+      border: 1px solid var(--today-line);
+      border-radius: 1.4rem;
+      background: var(--today-surface);
+      box-shadow: 0 12px 30px -28px rgba(9, 19, 21, 0.5);
+    }
+
+    #today-content .today-stat-card {
+      padding: 0.95rem 1rem;
+      animation: none;
+    }
+
+    #today-content .today-stat-label {
+      display: block;
+      color: var(--today-muted);
+      font-size: 0.61rem;
+      font-weight: 700;
+    }
+
+    #today-content .today-stat-primary {
+      display: flex;
+      min-height: 2.1rem;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem;
+      margin-top: 0.22rem;
+    }
+
+    #today-content .today-stat-primary strong {
+      color: var(--today-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    #today-content .today-stat-primary strong small { color: var(--today-muted); font-size: 0.72rem; letter-spacing: 0; }
+    #today-content .today-stat-primary > span { color: #357b67; font-size: 0.62rem; font-weight: 700; }
+
+    #today-content .today-stat-card > p {
+      display: flex;
+      min-height: 1.1rem;
+      align-items: center;
+      gap: 0.35rem;
+      margin: 0.32rem 0 0;
+      color: var(--today-muted);
+      font-size: 0.59rem;
+      line-height: 1.4;
+    }
+
+    #today-content .today-stat-card > p i {
+      width: 0.18rem;
+      height: 0.18rem;
+      border-radius: 50%;
+      background: #a5aea6;
+    }
+
+    #today-content .today-planning-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 0.9fr);
+      gap: 0.85rem;
+    }
+
+    #today-content .today-panel { padding: 1.1rem; }
+
+    #today-content .today-section-heading,
+    #today-content .today-session-heading,
+    #today-content .today-water-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    #today-content .today-section-heading { margin-bottom: 0.85rem; }
+    #today-content .today-section-kicker { margin-bottom: 0.2rem; font-size: 0.55rem; }
+
+    #today-content .today-section-heading h2,
+    #today-content .today-water-heading h2 {
+      margin: 0;
+      color: var(--today-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      text-transform: none;
+    }
+
+    #today-content .today-hint { color: var(--today-muted); font-size: 0.61rem; }
+
+    #today-content .today-week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    #today-content .today-day-button {
+      display: grid;
+      min-width: 0;
+      min-height: 4.55rem;
+      align-content: center;
+      justify-items: center;
+      gap: 0.28rem;
+      padding: 0.45rem 0.2rem;
+      border: 1px solid var(--today-line);
+      border-radius: 0.85rem;
+      background: var(--today-well);
+      color: #425154;
+      transition: transform 170ms ease, background-color 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+      cursor: pointer;
+    }
+
+    #today-content .today-day-button:hover { border-color: #a6c5c6; transform: translateY(-2px); }
+    #today-content .today-day-button.is-selected { border-color: #438d99; background: #e5f0ef; box-shadow: inset 0 0 0 1px rgba(74, 157, 174, 0.16); color: #245c66; }
+    #today-content .today-day-button.is-today:not(.is-selected) { border-color: #91bfc1; }
+    #today-content .today-day-name { font-size: 0.68rem; font-weight: 800; }
+    #today-content .today-day-dot { width: 0.38rem; height: 0.38rem; border-radius: 50%; background: #a1a79a; }
+    #today-content .today-day-button.is-training .today-day-dot { background: #4a9dae; }
+    #today-content .today-day-button.is-selected .today-day-dot { box-shadow: 0 0 0 3px rgba(74, 157, 174, 0.15); }
+    #today-content .today-day-status { color: var(--today-muted); font-size: 0.55rem; font-weight: 700; }
+
+    #today-content .today-readiness-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.38rem; }
+
+    #today-content .today-readiness-button {
+      min-height: 2.65rem;
+      padding: 0.45rem 0.35rem;
+      border: 1px solid var(--today-line);
+      border-radius: 0.8rem;
+      background: var(--today-well);
+      color: #49575a;
+      font-size: 0.62rem;
+      font-weight: 750;
+      line-height: 1.25;
+      transition: transform 170ms ease, background-color 170ms ease, border-color 170ms ease;
+      cursor: pointer;
+    }
+
+    #today-content .today-readiness-button:hover { border-color: #9dc3c5; transform: translateY(-1px); }
+    #today-content .today-readiness-button.is-selected { border-color: #64a29c; background: #e6f3eb; color: #356a57; }
+
+    #today-content .today-readiness-note {
+      min-height: 2.3rem;
+      margin: 0.65rem 0 0;
+      color: var(--today-muted);
+      font-size: 0.62rem;
+      line-height: 1.5;
+    }
+
+    #today-content .today-session-panel { padding: clamp(1.1rem, 2.6vw, 1.55rem); }
+
+    #today-content .today-session-heading { align-items: flex-start; margin-bottom: 1.05rem; }
+    #today-content .today-session-heading > div:first-child { min-width: 0; }
+
+    #today-content .today-session-heading h2 {
+      margin: 0;
+      color: var(--today-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      text-transform: none;
+    }
+
+    #today-content .today-session-heading > div > p:last-child {
+      margin: 0.35rem 0 0;
+      color: var(--today-muted);
+      font-size: 0.67rem;
+    }
+
+    #today-content .today-session-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 0.5rem; }
+
+    #today-content .today-exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    #today-content .today-exercise-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+      padding: 0.78rem;
+      border: 1px solid var(--today-line);
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #f8f5eb, #f1efe4);
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    #today-content .today-exercise-number {
+      display: grid;
+      width: 2.15rem;
+      height: 2.15rem;
+      place-items: center;
+      border: 1px solid #cbdedb;
+      border-radius: 0.7rem;
+      background: #e8f1ef;
+      color: #347f8d;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    #today-content .today-exercise-copy { min-width: 0; }
+
+    #today-content .today-exercise-copy h3 {
+      margin: 0;
+      color: #182527;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    #today-content .today-exercise-copy p { margin: 0.22rem 0 0; color: var(--today-muted); font-size: 0.62rem; }
+    #today-content .today-exercise-copy p span { padding: 0 0.12rem; color: #8a9b96; }
+
+    #today-content .today-demo-button {
+      min-height: 2.1rem;
+      padding: 0.42rem 0.6rem;
+      border: 1px solid #c8d9d7;
+      border-radius: 0.7rem;
+      background: #edf5f3;
+      color: #347481;
+      font-size: 0.59rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    #today-content .today-exercise-demo { grid-column: 1 / -1; padding-top: 0.65rem; border-top: 1px solid var(--today-line); }
+    #today-content .today-exercise-demo > p { margin: 0; color: var(--today-muted); font-size: 0.67rem; line-height: 1.55; }
+    #today-content .today-empty-session { grid-column: 1 / -1; margin: 0; padding: 1rem; border-radius: 0.9rem; background: var(--today-well); color: var(--today-muted); font-size: 0.75rem; }
+
+    #today-content .today-recovery-message {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1rem;
+      border: 1px solid #d9dcc8;
+      border-radius: 1rem;
+      background: linear-gradient(110deg, #f7f3e7, #edf4ed);
+    }
+
+    #today-content .today-recovery-icon {
+      display: grid;
+      width: 2.3rem;
+      height: 2.3rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 0.75rem;
+      background: #e5efe4;
+      color: #557b5b;
+      font-size: 1.1rem;
+    }
+
+    #today-content .today-recovery-message strong { color: #344a3c; font-size: 0.75rem; }
+    #today-content .today-recovery-message p { margin: 0.25rem 0 0; color: var(--today-muted); font-size: 0.67rem; line-height: 1.55; }
+
+    #today-content .today-tools-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+
+    #today-content .today-tool-card {
+      display: flex;
+      min-height: 14rem;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1.1rem;
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    #today-content .today-tool-icon {
+      display: grid;
+      width: 2.2rem;
+      height: 2.2rem;
+      place-items: center;
+      margin-bottom: 0.8rem;
+      border: 1px solid #cbdedb;
+      border-radius: 0.75rem;
+      background: #e8f1ef;
+      color: #347f8d;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    #today-content .today-tool-prescription .today-tool-icon { border-color: #ead2c8; background: #fff2eb; color: #a05c4b; }
+    #today-content .today-tool-card .today-section-kicker { margin-bottom: 0.35rem; }
+
+    #today-content .today-tool-card h2 {
+      margin: 0;
+      color: var(--today-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      text-transform: none;
+    }
+
+    #today-content .today-tool-card > p:not(.today-section-kicker) {
+      margin: 0.4rem 0 0.85rem;
+      color: var(--today-muted);
+      font-size: 0.67rem;
+      line-height: 1.55;
+    }
+
+    #today-content .today-tool-button,
+    #today-content .today-tool-link {
+      display: inline-flex;
+      min-height: 2.4rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #cbd9d5;
+      border-radius: 0.75rem;
+      background: #f0f6f3;
+      color: #347481;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #today-content .today-tool-button { width: 100%; }
+    #today-content .today-tool-link { width: 100%; margin-top: 0.55rem; background: #e9f2f0; }
+    #today-content .today-tool-button:hover,
+    #today-content .today-tool-link:hover { border-color: #94bdbe; background: #e5f0ef; }
+
+    #today-content .today-habits-card { gap: 0.55rem; }
+    #today-content .today-water-heading { width: 100%; align-items: flex-start; }
+    #today-content .today-water-heading h2 { font-size: 1.05rem; }
+    #today-content .today-water-value { color: #2a6b7a; font-size: 0.78rem; font-weight: 850; white-space: nowrap; }
+    #today-content .today-water-value small { color: var(--today-muted); font-size: 0.57rem; font-weight: 650; }
+
+    #today-content .today-water-track,
+    #today-content .today-progress-track {
+      width: 100%;
+      height: 0.55rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e6e3d8;
+    }
+
+    #today-content .today-water-track > div {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #78b8b2, #4a9dae);
+    }
+
+    #today-content .today-water-actions { display: flex; width: 100%; gap: 0.45rem; }
+
+    #today-content .today-water-actions button {
+      min-height: 2.15rem;
+      flex: 1 1 0;
+      border: 1px solid #c8d9d7;
+      border-radius: 0.7rem;
+      background: #edf5f3;
+      color: #347481;
+      font-size: 0.62rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #today-content .today-water-actions button:hover { background: #e1efec; }
+
+    #today-content .today-habit-option {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 0.5rem;
+      color: #455457;
+      font-size: 0.65rem;
+      cursor: pointer;
+    }
+
+    #today-content .today-habit-option input { width: 1rem; height: 1rem; accent-color: #4a9dae; }
+
+    #today-content .today-camera-button {
+      width: 100%;
+      min-height: 2.35rem;
+      margin-top: 0.15rem;
+      border: 1px solid #bcd5cc;
+      border-radius: 0.75rem;
+      background: #edf6f0;
+      color: #3e7054;
+      font-size: 0.64rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #today-content .today-camera-button:hover { background: #e2f0e7; }
+    #today-content .today-disclaimer { margin: -0.25rem 0 0; color: #657174; font-size: 0.61rem; line-height: 1.5; text-align: center; }
+
+    #today-content .today-safety-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid #e8c1b6;
+      border-radius: 1rem;
+      background: #fff2ec;
+      color: #70463a;
+    }
+
+    #today-content .today-safety-alert-mark {
+      display: grid;
+      width: 1.5rem;
+      height: 1.5rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: #f5d9cd;
+      color: #894c3d;
+      font-weight: 850;
+    }
+
+    #today-content .today-safety-alert p { margin: 0; font-size: 0.68rem; line-height: 1.55; }
+    #today-content .today-safety-alert strong { display: block; margin-bottom: 0.12rem; color: #75463a; }
+
+    #today-content .today-active-session { padding: clamp(1rem, 2.6vw, 1.55rem); }
+    #today-content .today-active-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    #today-content .today-active-heading h1 { margin: 0; color: var(--today-ink); font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -0.04em; }
+    #today-content .today-progress-summary { display: flex; justify-content: space-between; margin: 1.1rem 0 0.4rem; color: var(--today-muted); font-size: 0.65rem; }
+    #today-content .today-progress-summary strong { color: #327b68; }
+
+    #today-content .today-progress-track > div {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4a9dae, #77b89b);
+      transition: width 350ms ease;
+    }
+
+    #today-content .today-rest-timer {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid #bfd9ca;
+      border-radius: 1rem;
+      background: #edf7f0;
+      color: #355a47;
+    }
+
+    #today-content .today-rest-kicker { color: #4e765e; font-size: 0.58rem; font-weight: 850; letter-spacing: 0.1em; text-transform: uppercase; }
+    #today-content .today-rest-value { color: #294d3a; font-family: 'Inter Tight', sans-serif; font-size: 1.7rem; font-weight: 800; }
+    #today-content .today-rest-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    #today-content .today-rest-controls button,
+    #today-content .today-active-exercise-actions button {
+      min-height: 2.2rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #d0d5c5;
+      border-radius: 0.7rem;
+      background: #f9f8ef;
+      color: #3f5350;
+      font-size: 0.62rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #today-content .today-rest-controls button:last-child { border-color: #8ebba0; background: #dcefe1; color: #315d43; }
+    #today-content .today-active-exercise-list { display: grid; gap: 0.8rem; margin-top: 1.1rem; }
+
+    #today-content .today-active-exercise {
+      padding: 1rem;
+      border: 1px solid var(--today-line);
+      border-radius: 1.15rem;
+      background: #f8f6ee;
+    }
+
+    #today-content .today-active-exercise-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+    #today-content .today-active-exercise-heading h2 { margin: 0; color: var(--today-ink); font-size: 0.95rem; font-weight: 800; }
+    #today-content .today-active-exercise-heading p { margin: 0.3rem 0 0; color: var(--today-muted); font-size: 0.63rem; }
+    #today-content .today-active-exercise-heading p strong { color: #327b68; }
+    #today-content .today-active-exercise-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    #today-content .today-active-block-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.85rem; }
+
+    #today-content .today-active-block {
+      min-width: 0;
+      padding: 0.7rem;
+      border: 1px solid #dfdac9;
+      border-radius: 0.85rem;
+      background: #f0ede2;
+    }
+
+    #today-content .today-active-block > div:first-child { display: flex; min-height: 1.5rem; align-items: flex-start; justify-content: space-between; gap: 0.35rem; }
+    #today-content .today-active-block > span,
+    #today-content .today-active-block > div:first-child > span { color: #657174; font-size: 0.53rem; font-weight: 800; text-transform: uppercase; }
+    #today-content .today-active-block > strong { display: block; margin-top: 0.35rem; color: #327b68; font-size: 1.3rem; }
+    #today-content .today-active-block > small { color: var(--today-muted); font-size: 0.57rem; }
+    #today-content .today-active-block button { color: #407986; font-size: 0.52rem; font-weight: 750; }
+
+    #today-content .today-active-block input {
+      width: 100%;
+      min-height: 2rem;
+      margin-top: 0.45rem;
+      padding: 0.4rem 0.5rem;
+      border: 1px solid #d5cfbc;
+      border-radius: 0.6rem;
+      background: #fbf9f2;
+      color: var(--today-ink);
+      font-size: 0.68rem;
+    }
+
+    #today-content .today-input-mode { display: flex; gap: 0.15rem; }
+    #today-content .today-input-mode button { padding: 0.2rem 0.3rem; border-radius: 0.35rem; background: transparent; }
+    #today-content .today-input-mode button.is-selected { background: #dcebe8; color: #286f79; }
+    #today-content .today-log-actions { display: flex; gap: 0.35rem; margin-top: 0.4rem; }
+    #today-content .today-log-actions button { min-height: 2rem; flex: 1 1 0; border-radius: 0.55rem; background: #dfefe4; color: #326e4c; font-size: 0.56rem; white-space: nowrap; }
+    #today-content .today-log-actions button + button { background: #e5f0f1; color: #347481; }
+    #today-content .today-active-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--today-line); }
+    #today-content .today-active-footer label { display: flex; align-items: center; gap: 0.5rem; color: #4b5a5c; font-size: 0.68rem; }
+    #today-content .today-active-footer input { width: 1rem; height: 1rem; accent-color: #4a9dae; }
+
+    #today-content :is(button, input):focus-visible {
+      outline: 3px solid rgba(74, 157, 174, 0.42);
+      outline-offset: 3px;
+    }
+
+    @keyframes today-card-enter {
+      from { opacity: 0; transform: translateY(13px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes today-orbit-float {
+      0%, 100% { transform: translateY(-50%) rotate(0deg); }
+      50% { transform: translateY(calc(-50% - 5px)) rotate(4deg); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #tab-today:not(.hidden) #today-content .today-motion-item {
+        animation: today-card-enter 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+
+      #tab-today:not(.hidden) #today-content .today-stats-grid .today-motion-item:nth-child(2) { animation-delay: 60ms; }
+      #tab-today:not(.hidden) #today-content .today-stats-grid .today-motion-item:nth-child(3) { animation-delay: 120ms; }
+      #tab-today:not(.hidden) #today-content .today-stats-grid .today-motion-item:nth-child(4) { animation-delay: 180ms; }
+      #tab-today:not(.hidden) #today-content .today-tools-grid .today-motion-item:nth-child(2) { animation-delay: 90ms; }
+      #tab-today:not(.hidden) #today-content .today-tools-grid .today-motion-item:nth-child(3) { animation-delay: 180ms; }
+      #tab-today:not(.hidden) #today-content .today-hero-art { animation: today-orbit-float 8s ease-in-out infinite; }
+
+      #today-content .today-exercise-card:hover,
+      #today-content .today-tool-card:hover {
+        border-color: #b7cfca;
+        box-shadow: 0 16px 34px -28px rgba(9, 19, 21, 0.48);
+        transform: translateY(-2px);
+      }
+
+      #today-content .today-button:hover { transform: translateY(-1px); }
+    }
+
+    @media (max-width: 900px) {
+      #today-content .today-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #today-content .today-planning-row { grid-template-columns: minmax(0, 1fr); }
+      #today-content .today-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #today-content .today-habits-card { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 600px) {
+      #today-content .today-hero { min-height: 0; padding: 1.15rem; border-radius: 1.5rem; }
+      #today-content .today-hero-copy { max-width: 100%; padding-right: 0; }
+      #today-content .today-hero-art { display: none; }
+      #today-content .today-edit-profile { position: static; margin-top: 1rem; }
+      #today-content .today-stats-grid { gap: 0.55rem; }
+      #today-content .today-stat-card { padding: 0.75rem; }
+      #today-content .today-stat-primary strong { font-size: 1.25rem; }
+      #today-content .today-stat-primary > span { font-size: 0.55rem; }
+      #today-content .today-stat-card > p { font-size: 0.54rem; }
+      #today-content .today-panel { padding: 0.85rem; }
+      #today-content .today-hint { max-width: 7rem; text-align: right; }
+      #today-content .today-week-grid { gap: 0.25rem; }
+      #today-content .today-day-button { min-height: 4rem; padding-inline: 0.1rem; border-radius: 0.7rem; }
+      #today-content .today-day-name { font-size: 0.62rem; }
+      #today-content .today-day-status { font-size: 0.49rem; }
+      #today-content .today-session-heading { flex-direction: column; }
+      #today-content .today-session-actions { width: 100%; }
+      #today-content .today-session-actions .today-button { flex: 1 1 0; }
+      #today-content .today-exercise-grid { grid-template-columns: minmax(0, 1fr); }
+      #today-content .today-tools-grid { grid-template-columns: minmax(0, 1fr); }
+      #today-content .today-habits-card { grid-column: auto; }
+      #today-content .today-tool-card { min-height: 0; }
+      #today-content .today-active-heading,
+      #today-content .today-active-exercise-heading,
+      #today-content .today-active-footer { align-items: stretch; flex-direction: column; }
+      #today-content .today-active-block-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 380px) {
+      #today-content .today-exercise-card { grid-template-columns: auto minmax(0, 1fr); }
+      #today-content .today-demo-button { grid-column: 2; justify-self: start; }
+      #today-content .today-readiness-options { grid-template-columns: minmax(0, 1fr); }
+      #today-content .today-readiness-note { min-height: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #today-content .today-motion-item,
+      #today-content .today-hero-art {
+        animation: none !important;
+      }
+
+      #today-content .today-button,
+      #today-content .today-day-button,
+      #today-content .today-readiness-button,
+      #today-content .today-exercise-card,
+      #today-content .today-tool-card,
+      #today-content .today-progress-track > div {
+        transition: none !important;
+      }
+    }
+
+    #tab-coach.coach-page {
+      --coach-ink: #091315;
+      --coach-muted: #526164;
+      --coach-line: #d8d1bf;
+      --coach-surface: #fbf8f0;
+      --coach-well: #f0ecdf;
+      --coach-teal: #347f8d;
+      gap: 1rem;
+      color: var(--coach-ink);
+    }
+
+    #tab-coach.coach-page:not(.hidden) { display: grid; }
+
+    #tab-coach .coach-hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      min-height: 12.5rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      overflow: hidden;
+      padding: clamp(1.3rem, 3vw, 2rem);
+      border: 1px solid #cbd9d5;
+      border-radius: 2rem;
+      background:
+        radial-gradient(ellipse at 86% 20%, rgba(74, 157, 174, 0.19), transparent 34%),
+        linear-gradient(118deg, #fbf8f0 0%, #f5f2e8 52%, #e8f1ef 100%);
+      box-shadow: 0 18px 42px -34px rgba(9, 19, 21, 0.45);
+    }
+
+    #tab-coach .coach-hero > div:first-child { position: relative; z-index: 1; max-width: 39rem; }
+
+    #tab-coach .coach-eyebrow,
+    #tab-coach .coach-section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 0.45rem;
+      color: var(--coach-teal);
+      font-size: 0.59rem;
+      font-weight: 850;
+      letter-spacing: 0.13em;
+    }
+
+    #tab-coach .coach-live-dot {
+      width: 0.46rem;
+      height: 0.46rem;
+      border-radius: 50%;
+      background: #4a9dae;
+      box-shadow: 0 0 0 4px rgba(74, 157, 174, 0.12);
+    }
+
+    #tab-coach .coach-hero h1 {
+      margin: 0;
+      color: var(--coach-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+    }
+
+    #tab-coach .coach-hero > div:first-child > p:last-child {
+      max-width: 35rem;
+      margin: 0.7rem 0 0;
+      color: #48575a;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    #tab-coach .coach-privacy-badge {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(188, 214, 205, 0.9);
+      border-radius: 1rem;
+      background: rgba(251, 255, 249, 0.76);
+      box-shadow: 0 8px 26px -22px rgba(9, 19, 21, 0.5);
+    }
+
+    #tab-coach .coach-privacy-badge > span:first-child {
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      place-items: center;
+      border-radius: 0.7rem;
+      background: #e6f1ec;
+      color: #3a806b;
+      font-size: 1.2rem;
+    }
+
+    #tab-coach .coach-privacy-badge strong,
+    #tab-coach .coach-privacy-badge small { display: block; }
+
+    #tab-coach .coach-privacy-badge strong { color: #294d3f; font-size: 0.66rem; }
+    #tab-coach .coach-privacy-badge small { margin-top: 0.12rem; color: #5b7068; font-size: 0.56rem; }
+
+    #tab-coach .coach-hero-orbit {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      right: 18%;
+      width: 10.5rem;
+      height: 10.5rem;
+      border: 1px solid rgba(74, 157, 174, 0.14);
+      border-radius: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    #tab-coach .coach-hero-orbit span {
+      position: absolute;
+      inset: 12%;
+      border: 1px solid rgba(52, 127, 141, 0.2);
+      border-radius: 50%;
+      transform: rotate(-24deg) scaleX(0.7);
+    }
+
+    #tab-coach .coach-hero-orbit span + span {
+      inset: 24% -5%;
+      border-color: rgba(52, 127, 141, 0.14);
+      transform: rotate(38deg) scaleX(0.78);
+    }
+
+    #tab-coach .coach-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      align-items: start;
+      gap: 0.9rem;
+    }
+
+    #tab-coach .coach-setup-column,
+    #tab-coach .coach-preview-column { display: grid; min-width: 0; gap: 0.8rem; }
+
+    #tab-coach .coach-card,
+    #tab-coach .coach-tip-card,
+    #tab-coach .coach-report-box {
+      min-width: 0;
+      border: 1px solid var(--coach-line);
+      border-radius: 1.5rem;
+      background: var(--coach-surface);
+      box-shadow: 0 12px 30px -28px rgba(9, 19, 21, 0.5);
+    }
+
+    #tab-coach .coach-setup-card,
+    #tab-coach .coach-preview-card { padding: clamp(1rem, 2.4vw, 1.4rem); }
+
+    #tab-coach .coach-card-heading,
+    #tab-coach .coach-preview-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    #tab-coach .coach-card-heading { justify-content: flex-start; }
+
+    #tab-coach .coach-step-mark {
+      display: grid;
+      width: 2.55rem;
+      height: 2.55rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #cbdedb;
+      border-radius: 0.85rem;
+      background: #e8f1ef;
+      color: #347f8d;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    #tab-coach .coach-section-kicker { margin-bottom: 0.2rem; font-size: 0.54rem; }
+
+    #tab-coach .coach-card-heading h2,
+    #tab-coach .coach-preview-heading h2 {
+      margin: 0;
+      color: var(--coach-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      text-transform: none;
+    }
+
+    #tab-coach .coach-card-heading > div > p:last-child {
+      margin: 0.25rem 0 0;
+      color: var(--coach-muted);
+      font-size: 0.64rem;
+      line-height: 1.45;
+    }
+
+    #tab-coach .coach-exercise-field { display: grid; gap: 0.35rem; margin-bottom: 0.85rem; }
+
+    #tab-coach .coach-exercise-field label,
+    #tab-coach .coach-upload-heading label {
+      color: #3e4c4e;
+      font-size: 0.67rem;
+      font-weight: 750;
+    }
+
+    #tab-coach .coach-control {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d5cfbc;
+      border-radius: 0.8rem;
+      outline: none;
+      background: #f3efe3;
+      color: var(--coach-ink);
+      font: inherit;
+      font-size: 0.73rem;
+    }
+
+    #tab-coach .coach-control:focus {
+      border-color: #4a9dae;
+      background: #fffdf8;
+      box-shadow: 0 0 0 3px rgba(74, 157, 174, 0.15);
+    }
+
+    #tab-coach .coach-mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+
+    #tab-coach .coach-mode-card {
+      display: flex;
+      min-width: 0;
+      min-height: 8.5rem;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0.75rem;
+      border: 1px solid var(--coach-line);
+      border-radius: 1rem;
+      background: var(--coach-well);
+      text-align: left;
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+      cursor: pointer;
+    }
+
+    #tab-coach .coach-mode-card.is-selected {
+      border-color: #75afb2;
+      background: linear-gradient(140deg, #e8f2ef, #f3f6eb);
+      box-shadow: inset 0 0 0 1px rgba(74, 157, 174, 0.12);
+    }
+
+    #tab-coach .coach-mode-topline { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+
+    #tab-coach .coach-mode-topline > span:first-child {
+      display: grid;
+      width: 1.45rem;
+      height: 1.45rem;
+      place-items: center;
+      border-radius: 0.5rem;
+      background: rgba(74, 157, 174, 0.12);
+      color: #347f8d;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    #tab-coach .coach-mode-tag {
+      color: #607575;
+      font-size: 0.49rem;
+      font-weight: 850;
+      letter-spacing: 0.09em;
+    }
+
+    #tab-coach .coach-mode-card strong { color: var(--coach-ink); font-size: 0.72rem; font-weight: 800; }
+    #tab-coach .coach-mode-copy { margin-top: 0.28rem; color: var(--coach-muted); font-size: 0.6rem; line-height: 1.45; }
+
+    #tab-coach .coach-setup-guide {
+      margin: 0.8rem 0;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #cbdcdb;
+      border-radius: 0.8rem;
+      background: #edf5f3;
+      color: #3d7078;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    #tab-coach .coach-start-controls:not(.hidden),
+    #tab-coach .coach-active-controls:not(.hidden),
+    #tab-coach .coach-upload-panel:not(.hidden) { display: grid; gap: 0.65rem; }
+
+    #tab-coach .coach-consent-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.75rem;
+      border: 1px solid var(--coach-line);
+      border-radius: 0.9rem;
+      background: #f5f1e6;
+      cursor: pointer;
+    }
+
+    #tab-coach .coach-consent-option input { width: 1rem; height: 1rem; flex: 0 0 auto; margin-top: 0.15rem; accent-color: #4a9dae; }
+    #tab-coach .coach-consent-option strong,
+    #tab-coach .coach-consent-option small { display: block; }
+    #tab-coach .coach-consent-option strong { color: #35474a; font-size: 0.65rem; }
+    #tab-coach .coach-consent-option small { margin-top: 0.2rem; color: var(--coach-muted); font-size: 0.58rem; line-height: 1.4; }
+
+    #tab-coach .coach-button {
+      min-height: 2.65rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid transparent;
+      border-radius: 0.8rem;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-align: center;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      cursor: pointer;
+    }
+
+    #tab-coach .coach-button:not(.hidden) { display: inline-flex; }
+
+    #tab-coach .coach-button-primary { border-color: #408b99; background: #4a9dae; color: #fffdf6; box-shadow: 0 8px 18px -13px rgba(42, 107, 122, 0.8); }
+    #tab-coach .coach-button-primary:hover:not(:disabled) { background: #3b8595; }
+    #tab-coach .coach-button-primary:disabled { opacity: 0.48; cursor: not-allowed; }
+    #tab-coach .coach-button-secondary { border-color: #cbd9d5; background: #edf5f3; color: #347481; }
+    #tab-coach .coach-button-danger { border-color: #e4b7b2; background: #fff1ef; color: #8c4141; }
+    #tab-coach .coach-button-danger:hover { background: #fbe2df; }
+    #tab-coach .coach-start-controls .coach-button { width: 100%; }
+    #tab-coach .coach-active-buttons { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    #tab-coach .coach-setup-status { padding: 0.65rem 0.75rem; border: 1px solid #cbdcdb; border-radius: 0.8rem; background: #edf5f3; color: #3d6268; font-size: 0.64rem; line-height: 1.45; }
+
+    #tab-coach .coach-upload-panel {
+      padding: 0.8rem;
+      border: 1px dashed #c9c1aa;
+      border-radius: 1rem;
+      background: #f4f0e5;
+    }
+
+    #tab-coach .coach-upload-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+    #tab-coach .coach-upload-heading > div { min-width: 0; }
+    #tab-coach .coach-upload-heading p { margin: 0.3rem 0 0; color: var(--coach-muted); font-size: 0.57rem; line-height: 1.5; }
+    #tab-coach .coach-speed-control { width: auto; min-height: 2.3rem; padding: 0.4rem; font-size: 0.58rem; }
+    #tab-coach .coach-file-control { width: 100%; min-height: 2.5rem; color: #455457; font-size: 0.6rem; }
+    #tab-coach .coach-file-control::file-selector-button { margin-right: 0.5rem; padding: 0.5rem 0.65rem; border: 0; border-radius: 0.6rem; background: #ded8c6; color: var(--coach-ink); font: inherit; font-weight: 750; cursor: pointer; }
+    #tab-coach .coach-upload-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    #tab-coach .coach-upload-actions .coach-button { flex: 1 1 auto; }
+
+    #tab-coach .coach-tip-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.85rem;
+      border-color: #d7ddc9;
+      background: linear-gradient(115deg, #f8f5e9, #eef4ed);
+    }
+
+    #tab-coach .coach-tip-icon {
+      display: grid;
+      width: 1.9rem;
+      height: 1.9rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 0.65rem;
+      background: #e3eee4;
+      color: #527951;
+      font-size: 0.9rem;
+    }
+
+    #tab-coach .coach-tip-card strong { color: #3b523f; font-size: 0.65rem; }
+    #tab-coach .coach-tip-card p { margin: 0.22rem 0 0; color: #586762; font-size: 0.6rem; line-height: 1.5; }
+
+    #tab-coach .coach-preview-heading { margin-bottom: 0.75rem; }
+    #tab-coach .coach-preview-status { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.38rem 0.55rem; border: 1px solid #cbd9cf; border-radius: 999px; background: #edf6ef; color: #48745b; font-size: 0.52rem; font-weight: 850; letter-spacing: 0.08em; }
+    #tab-coach .coach-preview-status i { width: 0.35rem; height: 0.35rem; border-radius: 50%; background: #6ea983; }
+
+    #tab-coach .coach-camera-stage {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid #243b3d;
+      border-radius: 1.15rem;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(74, 157, 174, 0.2), transparent 46%),
+        linear-gradient(145deg, #122123, #091315 70%);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.025);
+    }
+
+    #tab-coach .coach-camera-stage::before,
+    #tab-coach .coach-camera-stage::after {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 50%;
+      width: 58%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(125, 185, 183, 0.16);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    #tab-coach .coach-camera-stage::after { width: 38%; border-color: rgba(125, 185, 183, 0.1); }
+
+    #tab-coach .coach-camera-stage video {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: transparent;
+    }
+
+    #tab-coach .coach-pose-canvas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+    #tab-coach .coach-metrics-overlay {
+      position: absolute;
+      z-index: 3;
+      top: 0.65rem;
+      right: 0.65rem;
+      left: 0.65rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid rgba(189, 215, 205, 0.15);
+      border-radius: 0.85rem;
+      background: rgba(9, 19, 21, 0.86);
+      color: #f6f2e8;
+      backdrop-filter: blur(8px);
+    }
+
+    #tab-coach .coach-live-metric span { display: block; color: #b6c8c0; font-size: 0.47rem; font-weight: 750; letter-spacing: 0.08em; }
+    #tab-coach .coach-live-metric strong { display: block; margin-top: 0.1rem; color: #8bd1c4; font-family: 'Oswald', sans-serif; font-size: 1.25rem; line-height: 1; }
+    #tab-coach .coach-live-metric-last { text-align: right; }
+    #tab-coach #coach-live-cue { margin: 0; color: #f6f2e8; font-size: 0.61rem; font-weight: 700; line-height: 1.4; text-align: center; }
+
+    #tab-coach .coach-preview-caption { display: flex; align-items: flex-start; gap: 0.45rem; margin: 0.75rem 0 0; color: var(--coach-muted); font-size: 0.61rem; line-height: 1.5; }
+    #tab-coach .coach-caption-dot { width: 0.38rem; height: 0.38rem; flex: 0 0 auto; margin-top: 0.18rem; border-radius: 50%; background: #4a9dae; }
+
+    #tab-coach .coach-report-box {
+      padding: 0.95rem 1rem;
+      border-color: #b7d8df;
+      background: #edf5f3;
+      color: #2b3a3d;
+    }
+
+    #tab-coach .coach-report-box h4 { margin: 0 0 0.4rem; color: #2a6b7a; font-size: 0.95rem; font-weight: 850; }
+    #tab-coach .coach-report-box p { margin: 0.3rem 0 0; color: #405255; font-size: 0.67rem; line-height: 1.5; }
+
+    #tab-coach :is(button, input, select):focus-visible {
+      outline: 3px solid rgba(74, 157, 174, 0.42);
+      outline-offset: 3px;
+    }
+
+    @keyframes coach-enter {
+      from { opacity: 0; transform: translateY(13px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes coach-orbit-drift {
+      0%, 100% { transform: translateY(-50%) rotate(0deg); }
+      50% { transform: translateY(calc(-50% - 5px)) rotate(4deg); }
+    }
+
+    @keyframes coach-dot-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(74, 157, 174, 0.12); }
+      50% { box-shadow: 0 0 0 7px rgba(74, 157, 174, 0.06); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #tab-coach:not(.hidden) .coach-motion-item { animation: coach-enter 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      #tab-coach:not(.hidden) .coach-preview-card { animation-delay: 100ms; }
+      #tab-coach:not(.hidden) .coach-tip-card { animation-delay: 180ms; }
+      #tab-coach:not(.hidden) .coach-hero-orbit { animation: coach-orbit-drift 8s ease-in-out infinite; }
+      #tab-coach:not(.hidden) .coach-live-dot { animation: coach-dot-pulse 2.8s ease-in-out infinite; }
+      #tab-coach .coach-mode-card:hover { border-color: #9dc3c5; transform: translateY(-2px); }
+      #tab-coach .coach-button:hover:not(:disabled) { transform: translateY(-1px); }
+    }
+
+    @media (max-width: 850px) {
+      #tab-coach .coach-workspace { grid-template-columns: minmax(0, 1fr); }
+      #tab-coach .coach-setup-column { order: 2; }
+      #tab-coach .coach-preview-column { order: 1; }
+    }
+
+    @media (max-width: 560px) {
+      #tab-coach .coach-hero { min-height: 0; align-items: flex-start; flex-direction: column; border-radius: 1.5rem; }
+      #tab-coach .coach-privacy-badge { padding: 0.6rem 0.7rem; }
+      #tab-coach .coach-hero-orbit { right: 4%; width: 8rem; height: 8rem; opacity: 0.7; }
+      #tab-coach .coach-mode-grid { grid-template-columns: minmax(0, 1fr); }
+      #tab-coach .coach-mode-card { min-height: 7rem; }
+      #tab-coach .coach-preview-card,
+      #tab-coach .coach-setup-card { padding: 0.85rem; }
+      #tab-coach .coach-metrics-overlay { top: 0.4rem; right: 0.4rem; left: 0.4rem; gap: 0.35rem; padding: 0.45rem; }
+      #tab-coach #coach-live-cue { font-size: 0.53rem; }
+      #tab-coach .coach-live-metric span { font-size: 0.4rem; }
+      #tab-coach .coach-live-metric strong { font-size: 1rem; }
+      #tab-coach .coach-active-buttons { display: grid; grid-template-columns: 1fr; }
+      #tab-coach .coach-active-buttons .coach-button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #tab-coach .coach-motion-item,
+      #tab-coach .coach-hero-orbit,
+      #tab-coach .coach-live-dot {
+        animation: none !important;
+      }
+
+      #tab-coach .coach-mode-card,
+      #tab-coach .coach-button {
+        transition: none !important;
+      }
+    }
+
+    #tab-prescription.prescription-page {
+      --rx-ink: #091315;
+      --rx-muted: #526164;
+      --rx-line: #d8d1bf;
+      --rx-surface: #fbf8f0;
+      --rx-well: #f0ecdf;
+      --rx-teal: #347f8d;
+      gap: 1rem;
+      color: var(--rx-ink);
+    }
+
+    #tab-prescription.prescription-page:not(.hidden) { display: grid; }
+
+    #tab-prescription .rx-hero {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      min-height: 12rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      overflow: hidden;
+      padding: clamp(1.3rem, 3vw, 2rem);
+      border: 1px solid #cbd9d5;
+      border-radius: 2rem;
+      background:
+        radial-gradient(ellipse at 86% 20%, rgba(74, 157, 174, 0.2), transparent 34%),
+        linear-gradient(118deg, #fbf8f0 0%, #f5f2e8 52%, #e8f1ef 100%);
+      box-shadow: 0 18px 42px -34px rgba(9, 19, 21, 0.45);
+    }
+
+    #tab-prescription .rx-hero-copy { position: relative; z-index: 1; max-width: 42rem; }
+    #tab-prescription .rx-eyebrow,
+    #tab-prescription .rx-section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0 0 0.45rem;
+      color: var(--rx-teal);
+      font-size: 0.58rem;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+    }
+
+    #tab-prescription .rx-status-dot {
+      width: 0.46rem;
+      height: 0.46rem;
+      border-radius: 50%;
+      background: #4a9dae;
+      box-shadow: 0 0 0 4px rgba(74, 157, 174, 0.12);
+    }
+
+    #tab-prescription .rx-hero h1 {
+      margin: 0;
+      color: var(--rx-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+    }
+
+    #tab-prescription .rx-hero-copy > p:last-child {
+      max-width: 37rem;
+      margin: 0.7rem 0 0;
+      color: #48575a;
+      font-size: 0.76rem;
+      line-height: 1.6;
+    }
+
+    #tab-prescription .rx-hero-badge {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid rgba(188, 214, 205, 0.9);
+      border-radius: 1rem;
+      background: rgba(251, 255, 249, 0.82);
+      box-shadow: 0 8px 26px -22px rgba(9, 19, 21, 0.5);
+    }
+
+    #tab-prescription .rx-badge-icon,
+    #tab-prescription .rx-history-icon {
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 0.7rem;
+      background: #e6f1ec;
+      color: #3a806b;
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    #tab-prescription .rx-hero-badge strong,
+    #tab-prescription .rx-hero-badge small { display: block; }
+    #tab-prescription .rx-hero-badge strong { color: #294d3f; font-size: 0.63rem; }
+    #tab-prescription .rx-hero-badge small { margin-top: 0.12rem; color: #5b7068; font-size: 0.55rem; }
+
+    #tab-prescription .rx-hero-orbit {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      right: 18%;
+      width: 10rem;
+      height: 10rem;
+      border: 1px solid rgba(74, 157, 174, 0.14);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    #tab-prescription .rx-hero-orbit span {
+      position: absolute;
+      inset: 12%;
+      border: 1px solid rgba(52, 127, 141, 0.2);
+      border-radius: 50%;
+      transform: rotate(-24deg) scaleX(0.7);
+    }
+
+    #tab-prescription .rx-hero-orbit span + span {
+      inset: 24% -5%;
+      border-color: rgba(52, 127, 141, 0.14);
+      transform: rotate(38deg) scaleX(0.78);
+    }
+
+    #tab-prescription .rx-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 0.85fr);
+      align-items: start;
+      gap: 0.9rem;
+    }
+
+    #tab-prescription .rx-main-column,
+    #tab-prescription .rx-side-column { display: grid; min-width: 0; gap: 0.85rem; }
+
+    #tab-prescription .rx-card {
+      min-width: 0;
+      padding: clamp(1rem, 2.4vw, 1.4rem);
+      border: 1px solid var(--rx-line);
+      border-radius: 1.5rem;
+      background: var(--rx-surface);
+      box-shadow: 0 12px 30px -28px rgba(9, 19, 21, 0.5);
+    }
+
+    #tab-prescription .rx-card-heading,
+    #tab-prescription .rx-history-heading {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    #tab-prescription .rx-step-mark {
+      display: grid;
+      width: 2.55rem;
+      height: 2.55rem;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #cbdedb;
+      border-radius: 0.85rem;
+      background: #e8f1ef;
+      color: var(--rx-teal);
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    #tab-prescription .rx-card-heading h2,
+    #tab-prescription .rx-how-card h2,
+    #tab-prescription .rx-history-heading h2 {
+      margin: 0;
+      color: var(--rx-ink);
+      font-family: 'Inter Tight', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      text-transform: none;
+    }
+
+    #tab-prescription .rx-card-heading .rx-section-kicker,
+    #tab-prescription .rx-history-heading .rx-section-kicker { margin-bottom: 0.18rem; font-size: 0.53rem; }
+    #tab-prescription .rx-card-heading > div > p:last-child { margin: 0.25rem 0 0; color: var(--rx-muted); font-size: 0.62rem; line-height: 1.45; }
+
+    #tab-prescription .rx-examples {
+      display: grid;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      padding: 0.8rem;
+      border: 1px solid #e1dbc9;
+      border-radius: 1rem;
+      background: #f5f1e6;
+    }
+
+    #tab-prescription .rx-examples .rx-field-label { margin: 0; color: #3f6267; font-size: 0.52rem; font-weight: 850; letter-spacing: 0.1em; }
+    #tab-prescription .rx-muted-copy { margin: 0.25rem 0 0; color: var(--rx-muted); font-size: 0.58rem; line-height: 1.5; }
+    #tab-prescription .rx-file-status { margin: 0; color: #4a696d; font-size: 0.55rem; line-height: 1.45; }
+    #tab-prescription .rx-example-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    #tab-prescription .rx-example-button {
+      min-height: 2.2rem;
+      padding: 0.48rem 0.65rem;
+      border: 1px solid #d5cdb6;
+      border-radius: 0.7rem;
+      background: #fbf8f0;
+      color: #39494c;
+      font-size: 0.57rem;
+      font-weight: 750;
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+      cursor: pointer;
+    }
+
+    #tab-prescription .rx-example-button:hover {
+      transform: translateY(-1px);
+      border-color: #8eb9bd;
+      background: #edf5f3;
+    }
+
+    #tab-prescription .rx-form { display: grid; gap: 0.8rem; }
+    #tab-prescription .rx-input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+
+    #tab-prescription .rx-input-card {
+      display: grid;
+      align-content: start;
+      gap: 0.4rem;
+      min-width: 0;
+      padding: 0.85rem;
+      border: 1px solid var(--rx-line);
+      border-radius: 1rem;
+      background: var(--rx-well);
+    }
+
+    #tab-prescription .rx-input-step { color: var(--rx-teal); font-size: 0.5rem; font-weight: 850; letter-spacing: 0.1em; }
+    #tab-prescription .rx-input-card > label { color: #34474a; font-size: 0.67rem; font-weight: 800; }
+
+    #tab-prescription .rx-file-input,
+    #tab-prescription #rx-text-input {
+      width: 100%;
+      min-width: 0;
+      color: var(--rx-ink);
+      font: inherit;
+      font-size: 0.63rem;
+    }
+
+    #tab-prescription .rx-file-input {
+      min-height: 2.65rem;
+      padding: 0.35rem;
+      border: 1px solid #d5cdb6;
+      border-radius: 0.75rem;
+      background: #fbf8f0;
+    }
+
+    #tab-prescription .rx-file-input::file-selector-button {
+      margin-right: 0.45rem;
+      padding: 0.47rem 0.6rem;
+      border: 0;
+      border-radius: 0.55rem;
+      background: #ded8c6;
+      color: var(--rx-ink);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    #tab-prescription #rx-text-input {
+      min-height: 9.5rem;
+      padding: 0.7rem;
+      border: 1px solid #d5cdb6;
+      border-radius: 0.75rem;
+      outline: none;
+      background: #fbf8f0;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    #tab-prescription #rx-text-input:focus,
+    #tab-prescription .rx-file-input:focus-visible {
+      border-color: #4a9dae;
+      box-shadow: 0 0 0 3px rgba(74, 157, 174, 0.14);
+    }
+
+    #tab-prescription .rx-image-preview-wrap { padding-top: 0.3rem; }
+    #tab-prescription .rx-image-preview { max-width: 100%; max-height: 9rem; border: 1px solid #d5cdb6; border-radius: 0.75rem; background: #fbf8f0; object-fit: contain; }
+
+    #tab-prescription .rx-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.75rem;
+      border: 1px solid #d5cdb6;
+      border-radius: 0.9rem;
+      background: #f5f1e6;
+      color: #465457;
+      cursor: pointer;
+    }
+
+    #tab-prescription .rx-consent input { width: 1rem; height: 1rem; flex: 0 0 auto; margin: 0.1rem 0 0; accent-color: #4a9dae; }
+    #tab-prescription .rx-consent strong,
+    #tab-prescription .rx-consent small { display: block; }
+    #tab-prescription .rx-consent strong { color: #35474a; font-size: 0.63rem; }
+    #tab-prescription .rx-consent small { margin-top: 0.2rem; font-size: 0.58rem; line-height: 1.45; }
+
+    #tab-prescription .rx-form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    #tab-prescription .rx-button {
+      display: inline-flex;
+      min-height: 2.65rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid transparent;
+      border-radius: 0.8rem;
+      font-size: 0.64rem;
+      font-weight: 800;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      cursor: pointer;
+    }
+
+    #tab-prescription .rx-button-primary { flex: 1 1 13rem; border-color: #408b99; background: #4a9dae; color: #fffdf6; box-shadow: 0 8px 18px -13px rgba(42, 107, 122, 0.8); }
+    #tab-prescription .rx-button-primary:hover:not(:disabled) { background: #3b8595; }
+    #tab-prescription .rx-button-primary:disabled { opacity: 0.55; cursor: wait; }
+    #tab-prescription .rx-button-secondary { border-color: #d5cdb6; background: #f0ecdf; color: #39494c; }
+    #tab-prescription .rx-button-secondary:hover { border-color: #b7aaa0; background: #e8e1d1; }
+
+    #tab-prescription .rx-how-card .rx-section-kicker { margin-bottom: 0.3rem; }
+    #tab-prescription .rx-how-list { display: grid; gap: 0.65rem; margin: 0.95rem 0; padding: 0; list-style: none; }
+    #tab-prescription .rx-how-list li { display: flex; align-items: flex-start; gap: 0.55rem; }
+    #tab-prescription .rx-how-list li > span { display: grid; width: 1.55rem; height: 1.55rem; flex: 0 0 auto; place-items: center; border-radius: 0.55rem; background: #e7f0ed; color: var(--rx-teal); font-family: 'Oswald', sans-serif; font-size: 0.66rem; font-weight: 700; }
+    #tab-prescription .rx-how-list p { margin: 0; }
+    #tab-prescription .rx-how-list strong,
+    #tab-prescription .rx-how-list small { display: block; }
+    #tab-prescription .rx-how-list strong { color: #34474a; font-size: 0.63rem; }
+    #tab-prescription .rx-how-list small { margin-top: 0.16rem; color: var(--rx-muted); font-size: 0.57rem; line-height: 1.45; }
+
+    #tab-prescription .rx-safety-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.7rem;
+      border: 1px solid #e5d7b6;
+      border-radius: 0.85rem;
+      background: #fbf3df;
+    }
+
+    #tab-prescription .rx-safety-note > span { display: grid; width: 1.25rem; height: 1.25rem; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #efe2c4; color: #755e30; font-size: 0.7rem; font-weight: 850; }
+    #tab-prescription .rx-safety-note p { margin: 0; color: #64583e; font-size: 0.57rem; line-height: 1.5; }
+    #tab-prescription .rx-history-heading { justify-content: space-between; margin-bottom: 0.75rem; }
+    #tab-prescription .rx-history-icon { width: 1.8rem; height: 1.8rem; color: #347f8d; font-size: 0.8rem; }
+    #tab-prescription .rx-history-list { display: grid; gap: 0.5rem; color: var(--rx-ink); font-size: 0.63rem; }
+    #tab-prescription .rx-history-list > p { margin: 0; padding: 0.7rem; border-radius: 0.75rem; background: var(--rx-well); color: var(--rx-muted); font-size: 0.6rem; }
+    #tab-prescription .rx-history-list > div { padding: 0.75rem; border: 1px solid #d5cdb6 !important; border-radius: 0.85rem; background: #f3efe3 !important; }
+    #tab-prescription .rx-history-list > div p { overflow-wrap: anywhere; color: #34474a !important; }
+    #tab-prescription .rx-history-list > div button { min-height: 2rem; border: 1px solid #cbd9d5; border-radius: 0.6rem; background: #e7f0ed !important; color: #347481 !important; font-weight: 750; }
+    #tab-prescription .rx-history-list > div button[aria-label^="Delete"] { border-color: #e4c8bd; background: #faeee8 !important; color: #8c5141 !important; }
+
+    #tab-prescription .rx-results:not(.hidden) { display: grid; gap: 0.75rem; }
+    #tab-prescription .rx-results > div:first-child {
+      padding: 1rem;
+      border: 1px solid #b7d8df !important;
+      border-radius: 1.2rem;
+      background: #edf5f3 !important;
+    }
+
+    #tab-prescription .rx-results > div:first-child h3 { margin: 0; color: #2a6b7a !important; font-size: 0.95rem; font-weight: 850; }
+    #tab-prescription .rx-results > div:first-child p { color: #405255 !important; font-size: 0.66rem; line-height: 1.55; }
+    #tab-prescription .rx-results > div:not(:first-child) { padding: 0.95rem; border: 1px solid var(--rx-line); border-radius: 1.2rem; background: var(--rx-surface); }
+    #tab-prescription .rx-results > div:not(:first-child) > h3 { color: var(--rx-teal) !important; font-size: 0.86rem; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div { border: 1px solid #d5cdb6 !important; border-radius: 1.1rem; background: #f3efe3 !important; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div h4 { color: var(--rx-ink) !important; font-size: 0.85rem; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div p { color: #526164 !important; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div a { color: #2a6b7a !important; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div > div > div { border-color: #d5cdb6 !important; background: #fbf8f0 !important; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div ol { color: #34474a !important; }
+    #tab-prescription .rx-results > div:not(:first-child) > .grid > div > button { border-color: #cbd9d5 !important; background: #e7f0ed !important; color: #347481 !important; }
+
+    #tab-prescription :is(button, input, textarea):focus-visible {
+      outline: 3px solid rgba(74, 157, 174, 0.42);
+      outline-offset: 3px;
+    }
+
+    #tab-library .library-motion-card {
+      transform-origin: center;
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+
+    #tab-library .library-motion-card:hover,
+    #tab-library .library-motion-card:focus-within {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 30px -20px rgba(9, 19, 21, 0.48);
+    }
+
+    @keyframes library-filter-enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes library-card-enter {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #main-app-shell #tab-library:not(.hidden) .library-filter-bar {
+        animation: library-filter-enter 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+
+      #main-app-shell #tab-library:not(.hidden) .library-motion-card {
+        animation: library-card-enter 420ms ease both;
+      }
+
+      #main-app-shell #tab-library:not(.hidden) .library-motion-card:nth-child(2) { animation-delay: 50ms; }
+      #main-app-shell #tab-library:not(.hidden) .library-motion-card:nth-child(3) { animation-delay: 100ms; }
+      #main-app-shell #tab-library:not(.hidden) .library-motion-card:nth-child(4) { animation-delay: 150ms; }
+      #main-app-shell #tab-library:not(.hidden) .library-motion-card:nth-child(5) { animation-delay: 200ms; }
+      #main-app-shell #tab-library:not(.hidden) .library-motion-card:nth-child(6) { animation-delay: 250ms; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #tab-library .library-filter-bar,
+      #tab-library .library-motion-card {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    @keyframes rx-enter {
+      from { opacity: 0; transform: translateY(13px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rx-orbit-drift {
+      0%, 100% { transform: translateY(-50%) rotate(0deg); }
+      50% { transform: translateY(calc(-50% - 5px)) rotate(4deg); }
+    }
+
+    @keyframes rx-dot-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(74, 157, 174, 0.12); }
+      50% { box-shadow: 0 0 0 7px rgba(74, 157, 174, 0.06); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #tab-prescription:not(.hidden) .rx-motion-item { animation: rx-enter 540ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      #tab-prescription:not(.hidden) .rx-workbench { animation-delay: 80ms; }
+      #tab-prescription:not(.hidden) .rx-how-card { animation-delay: 150ms; }
+      #tab-prescription:not(.hidden) .rx-history-card { animation-delay: 220ms; }
+      #tab-prescription:not(.hidden) .rx-hero-orbit { animation: rx-orbit-drift 8s ease-in-out infinite; }
+      #tab-prescription:not(.hidden) .rx-status-dot { animation: rx-dot-pulse 2.8s ease-in-out infinite; }
+      #tab-prescription:not(.hidden) .rx-results > * { animation: rx-enter 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+      #tab-prescription:not(.hidden) .rx-results > *:nth-child(2) { animation-delay: 80ms; }
+      #tab-prescription:not(.hidden) .rx-results > *:nth-child(3) { animation-delay: 150ms; }
+      #tab-prescription:not(.hidden) .rx-history-list > div { animation: rx-enter 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    }
+
+    @media (max-width: 850px) {
+      #tab-prescription .rx-layout { grid-template-columns: minmax(0, 1fr); }
+      #tab-prescription .rx-side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    }
+
+    @media (max-width: 560px) {
+      #tab-prescription .rx-hero { min-height: 0; align-items: flex-start; flex-direction: column; border-radius: 1.5rem; }
+      #tab-prescription .rx-hero-badge { padding: 0.6rem 0.7rem; }
+      #tab-prescription .rx-hero-orbit { right: 4%; width: 8rem; height: 8rem; opacity: 0.7; }
+      #tab-prescription .rx-side-column,
+      #tab-prescription .rx-input-grid { grid-template-columns: minmax(0, 1fr); }
+      #tab-prescription .rx-card { padding: 0.85rem; }
+      #tab-prescription .rx-form-actions { display: grid; grid-template-columns: 1fr; }
+      #tab-prescription .rx-button { width: 100%; }
+      #tab-prescription .rx-example-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+      #tab-prescription .rx-example-button { width: 100%; text-align: left; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #tab-prescription .rx-motion-item,
+      #tab-prescription .rx-hero-orbit,
+      #tab-prescription .rx-status-dot,
+      #tab-prescription .rx-results > *,
+      #tab-prescription .rx-history-list > div {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      #tab-prescription .rx-example-button,
+      #tab-prescription .rx-button,
+      #tab-prescription .rx-history-list > div {
+        transition: none !important;
+      }
     }
   </style>
   <!-- ===================================================================== -->
@@ -803,12 +4116,43 @@
     #landing-page > footer p.font-medium { color: #4A9DAE !important; }
 
     /* ---- Auth gateway: ink frame around the ivory card ---- */
-    #auth-page { background-color: #091315 !important; }
+    #auth-page {
+      background-color: #EAE4D4 !important;
+      background-image:
+        radial-gradient(ellipse at 8% 10%, rgba(74, 157, 174, 0.1), transparent 24%),
+        radial-gradient(ellipse at 94% 88%, rgba(9, 19, 21, 0.06), transparent 25%) !important;
+    }
     #auth-card { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(246, 242, 232, 0.12); }
+
+    @keyframes system-view-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #landing-page:not(.hidden),
+      #auth-page:not(.hidden),
+      #main-app-shell:not(.hidden) {
+        animation: system-view-fade 220ms ease-out both;
+      }
+
+      #main-app-shell .tab-panel:not(.hidden) {
+        animation: system-view-fade 180ms ease-out both;
+      }
+
+      :where(#landing-page, #auth-page, #main-app-shell) :where(button, a, [role="button"]) {
+        transition: filter 140ms ease-out;
+      }
+
+      :where(#landing-page, #auth-page, #main-app-shell) :where(button, a, [role="button"]):active:not(:disabled) {
+        filter: brightness(0.96);
+      }
+    }
 
     /* ---- Mobile browser chrome ---- */
     /* (theme-color meta stays ivory to match the 60% base) */
   </style>
+  <link rel="stylesheet" href="fitwithai.css">
 </head>
 <body class="bg-[#EAE4D4] text-[#091315] min-h-screen antialiased selection:bg-[#4A9DAE] selection:text-[#F6F2E8]">
 
@@ -855,18 +4199,18 @@
       <!-- Moving Photo Stage -->
       <div id="hero-parallax-stage" class="hero-photo-stage">
         <img
-          src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2000&q=85"
-          alt="Strength athlete training in dark gym"
+          src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=2000&q=85"
+          alt="Athlete preparing to lift a barbell in a gym"
           class="hero-photo-slide active"
         >
         <img
-          src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=2000&q=85"
-          alt="Heavy barbell lifting performance"
+          src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=2000&q=85"
+          alt="Athlete working out in a gym"
           class="hero-photo-slide"
         >
         <img
-          src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=2000&q=85"
-          alt="Athletic core and functional conditioning"
+          src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=2000&q=85"
+          alt="Athlete lifting a barbell in a gym"
           class="hero-photo-slide"
         >
       </div>
@@ -900,19 +4244,20 @@
             </a>
           </div>
 
-          <!-- Slide Switcher Controls + Quick Metrics -->
+          <!-- Quick Metrics -->
           <div class="pt-6 flex flex-wrap items-center justify-between gap-6 border-t border-[#091315]/15">
             <div class="flex items-center gap-6 text-xs uppercase tracking-wider text-[#2B3A3D]">
               <div><strong class="block font-display text-xl text-[#091315]">33-Point</strong>On-Device Pose AI</div>
               <div><strong class="block font-display text-xl text-[#091315]">4-Week</strong>Adaptive Cycles</div>
               <div><strong class="block font-display text-xl text-[#091315]">PAR-Q+</strong>Joint Protection</div>
             </div>
-
-            <div class="flex items-center gap-2" aria-label="Hero background slides">
-              <button type="button" data-hero-slide="0" class="hero-dot w-8 h-1.5 bg-[#4A9DAE] transition-all" title="Slide 1"></button>
-              <button type="button" data-hero-slide="1" class="hero-dot w-5 h-1.5 bg-[#C4BBA2] hover:bg-[#091315]/60 transition-all" title="Slide 2"></button>
-              <button type="button" data-hero-slide="2" class="hero-dot w-5 h-1.5 bg-[#C4BBA2] hover:bg-[#091315]/60 transition-all" title="Slide 3"></button>
-            </div>
+            <p class="w-full text-[10px] text-[#4F5C5E]">
+              Photos by
+              <a href="https://unsplash.com/@victorpfreitas" target="_blank" rel="noopener noreferrer" class="underline">Victor Freitas</a>,
+              <a href="https://unsplash.com/@echaparro" target="_blank" rel="noopener noreferrer" class="underline">Edgar Chaparro</a>, and
+              <a href="https://unsplash.com/@visualsbyroyalz" target="_blank" rel="noopener noreferrer" class="underline">Anastase Maragos</a>
+              on Unsplash.
+            </p>
           </div>
         </div>
       </div>
@@ -1041,6 +4386,69 @@
             <p class="text-sm sm:text-base text-[#2B3A3D] leading-relaxed">
               Most fitness apps hand out generic routines without checking joint history, available equipment, or movement posture. Smart Gym combines structured periodization, readiness screening, and real-time computer vision inside an offline-ready workspace.
             </p>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4" aria-label="Athletes training">
+            <figure class="relative min-h-64 overflow-hidden bg-[#091315]">
+              <img
+                src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=900&amp;q=82"
+                alt="Athlete preparing for a strength training session"
+                class="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              >
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091315]/85 to-transparent px-5 pb-4 pt-12 font-display text-lg font-bold uppercase tracking-wide text-[#F6F2E8]">Build strength</figcaption>
+            </figure>
+            <figure class="relative min-h-64 overflow-hidden bg-[#091315]">
+              <img
+                src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&amp;fit=crop&amp;w=900&amp;q=82"
+                alt="Athlete exercising in a gym"
+                class="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              >
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091315]/85 to-transparent px-5 pb-4 pt-12 font-display text-lg font-bold uppercase tracking-wide text-[#F6F2E8]">Move with purpose</figcaption>
+            </figure>
+            <figure class="relative min-h-64 overflow-hidden bg-[#091315]">
+              <img
+                src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&amp;fit=crop&amp;w=900&amp;q=82"
+                alt="Athlete lifting a barbell during training"
+                class="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              >
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091315]/85 to-transparent px-5 pb-4 pt-12 font-display text-lg font-bold uppercase tracking-wide text-[#F6F2E8]">Train your way</figcaption>
+            </figure>
+            <figure class="relative min-h-64 overflow-hidden bg-[#091315]">
+              <img
+                src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&amp;fit=crop&amp;w=900&amp;q=82"
+                alt="Athlete practicing controlled bodyweight movement"
+                class="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              >
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091315]/85 to-transparent px-5 pb-4 pt-12 font-display text-lg font-bold uppercase tracking-wide text-[#F6F2E8]">Find your balance</figcaption>
+            </figure>
+            <figure class="relative min-h-64 overflow-hidden bg-[#091315]">
+              <img
+                src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&amp;fit=crop&amp;w=900&amp;q=82"
+                alt="Athlete working through a gym training session"
+                class="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              >
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091315]/85 to-transparent px-5 pb-4 pt-12 font-display text-lg font-bold uppercase tracking-wide text-[#F6F2E8]">Keep progressing</figcaption>
+            </figure>
+            <figure class="relative min-h-64 overflow-hidden bg-[#091315]">
+              <img
+                src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&amp;fit=crop&amp;w=900&amp;q=82"
+                alt="Athlete building strength with free weights"
+                class="absolute inset-0 h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              >
+              <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091315]/85 to-transparent px-5 pb-4 pt-12 font-display text-lg font-bold uppercase tracking-wide text-[#F6F2E8]">Show up stronger</figcaption>
+            </figure>
           </div>
 
           <div class="grid md:grid-cols-3 gap-6">
@@ -1181,8 +4589,8 @@
             </article>
             <article class="lp-card p-6 space-y-3">
               <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">NUTRITION &amp; RECOVERY</span>
-              <h3 class="font-display text-lg font-bold uppercase text-[#091315]">Personalized Predictions</h3>
-              <p class="text-xs text-[#2B3A3D] leading-relaxed">The diet model predicts a diet strategy from profile metrics; the app calculates nutrition targets and builds meals from your food choices. Fatigue forecasting can use recent training data and a check-in. Local formula-based estimates are used when these ML predictions are unavailable.</p>
+              <h3 class="font-display text-lg font-bold uppercase text-[#091315]">Transparent Nutrition Estimates</h3>
+              <p class="text-xs text-[#2B3A3D] leading-relaxed">The Diet Planner estimates energy needs from profile metrics and builds a flexible meal outline around your food preferences. Targets are general estimates, not clinical advice. Fatigue forecasting can use recent training data and a check-in.</p>
             </article>
             <article class="lp-card p-6 space-y-3">
               <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">SERVICE STATUS</span>
@@ -1272,7 +4680,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
               <div class="p-4 bg-[#EAE4D4] border border-[#D5CDB6] space-y-2">
                 <p class="font-display text-xs font-bold uppercase tracking-wider text-[#4A9DAE]">Action Checklist</p>
                 <ul id="manual-checklist" class="text-xs sm:text-sm text-[#2B3A3D] list-disc pl-5 space-y-1.5">
-                  <li>Enter your name, email, age, height, and weight.</li>
+                  <li>Choose a unique username, then enter your name, email, age, height, and weight.</li>
                   <li>Choose a training goal and the equipment you can use.</li>
                   <li>Review the BMI and calorie estimates as general information, not medical advice.</li>
                 </ul>
@@ -1299,8 +4707,40 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
   <!-- ===================================================================== -->
   <!-- 2. LOGIN / REGISTRATION GATEWAY (WARM IVORY / INK BLACK / DUSTY TEAL) -->
   <!-- ===================================================================== -->
-  <div id="auth-page" class="hidden min-h-screen flex items-center justify-center p-4 bg-[#EAE4D4] text-[#091315] relative">
-    <div id="auth-card" class="max-w-lg w-full bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10">
+  <div id="auth-page" class="hidden min-h-screen flex items-start justify-center p-3 sm:p-5 lg:p-6 bg-[#EAE4D4] text-[#091315] relative">
+    <div class="auth-layout">
+      <aside class="auth-story" aria-labelledby="auth-story-title">
+        <div class="auth-story-brand">
+          <img src="logo.jpg" alt="Smart Gym" class="auth-story-logo" onerror="this.src='../logo.jpg'">
+          <span class="auth-story-badge"><span class="auth-story-badge-dot"></span>Your pace, your plan</span>
+        </div>
+
+        <div class="auth-story-copy">
+          <p class="auth-story-eyebrow">Stronger, one session at a time</p>
+          <h1 id="auth-story-title" class="auth-story-title">Make room for your <span>strongest self.</span></h1>
+          <p class="auth-story-description">A thoughtful place for your workouts, recovery, and nutrition. Start where you are. We’ll help you build a rhythm that fits real life.</p>
+        </div>
+
+        <div class="auth-story-visual" aria-hidden="true">
+          <div class="auth-visual-heading"><span>Progress, at your pace</span><span>01 — 04</span></div>
+          <div class="auth-progress-chart">
+            <svg viewBox="0 0 350 124" preserveAspectRatio="none">
+              <path class="auth-progress-path" d="M12 101 C54 99 72 77 112 83 S173 45 211 59 S269 24 338 20" />
+              <circle class="auth-progress-point" cx="338" cy="20" r="6" />
+            </svg>
+          </div>
+          <div class="auth-visual-caption"><span class="auth-visual-live-dot"></span><span>Small steps count. Start where you are.</span></div>
+        </div>
+
+        <div class="auth-story-footer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75 14.2 9.8l6.05 2.2-6.05 2.2L12 20.25l-2.2-6.05-6.05-2.2 6.05-2.2L12 3.75Z" />
+          </svg>
+          Thoughtful training. No perfect weeks required.
+        </div>
+      </aside>
+
+    <div id="auth-card" class="max-w-2xl w-full bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10">
       <div class="flex justify-between items-center mb-4">
         <button type="button" onclick="openLandingPage()" class="text-xs text-[#4F5C5E] hover:text-[#091315] transition flex items-center gap-1 font-semibold">← Back to Home</button>
         <span class="font-display text-xs font-bold text-[#2A6B7A] uppercase tracking-wider bg-[#E4EFF1] px-3 py-1 rounded-full border border-[#B7D8DF]">Athlete Portal</span>
@@ -1327,6 +4767,10 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
           <div class="grid sm:grid-cols-2 gap-3">
             <div class="auth-input-group"><input id="reg-name" required autocomplete="name" aria-label="Full name" placeholder="Full Name" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-2.5 text-sm text-[#091315]"></div>
             <div class="auth-input-group"><input id="reg-email" type="email" required autocomplete="email" aria-label="Email address" placeholder="Email Address" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-2.5 text-sm text-[#091315]"></div>
+          </div>
+          <div class="auth-input-group">
+            <input id="reg-username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Username" title="Use 3–30 letters, numbers, dots, underscores, or hyphens." placeholder="Unique Username" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-2.5 text-sm text-[#091315]">
+            <p class="text-[11px] text-[#4F5C5E] mt-1 px-1">3–30 characters: letters, numbers, dots, underscores, or hyphens.</p>
           </div>
           <div class="grid sm:grid-cols-2 gap-3">
             <div class="auth-input-group"><input id="reg-password" type="password" required minlength="6" autocomplete="new-password" aria-label="Password" placeholder="Password (min 6 chars)" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-2.5 text-sm text-[#091315]"></div>
@@ -1360,10 +4804,11 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
         <p id="login-error" class="hidden text-xs text-rose-800 bg-rose-100/80 p-2.5 rounded-xl border border-rose-300"></p>
         
         <form id="form-athlete-login" class="space-y-4 pt-1">
-          <div class="auth-input-group"><input id="login-email" type="email" required autocomplete="email" aria-label="Email address" placeholder="Email Address" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-3 text-sm text-[#091315]"></div>
+          <div class="auth-input-group"><input id="login-identifier" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" aria-label="Email address or username" placeholder="Email Address or Username" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-3 text-sm text-[#091315]"></div>
           <div class="auth-input-group"><input id="login-password" type="password" required autocomplete="current-password" aria-label="Password" placeholder="Password" class="w-full bg-[#EAE4D4]/70 border border-[#D5CDB6] rounded-xl px-3.5 py-3 text-sm text-[#091315]"></div>
           <button id="btn-login-submit" type="submit" class="auth-btn-anim font-display uppercase tracking-wider w-full py-3.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm shadow-lg shadow-[#4A9DAE]/25">Sign In</button>
         </form>
+      </div>
       </div>
     </div>
   </div>
@@ -1389,7 +4834,6 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
       <!-- Task Bar -->
       <nav id="app-taskbar" class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto text-sm font-medium">
         <button type="button" data-tab="today" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-[#4A9DAE] text-[#F6F2E8] whitespace-nowrap shadow-sm font-semibold">Today</button>
-        <a href="./nutrition.html" class="font-display uppercase tracking-wider min-h-[38px] px-4 py-1.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#091315] whitespace-nowrap inline-flex items-center shadow-sm font-semibold">Diet Plan</a>
         <button type="button" data-tab="fitwithai" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">FitWithAI</button>
         <button type="button" data-tab="coach" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Coach</button>
         <button type="button" data-tab="prescription" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Prescription</button>
@@ -1397,6 +4841,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
         <button type="button" data-tab="library" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Library</button>
         <button type="button" data-tab="progress" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Progress</button>
         <button type="button" data-tab="profile" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Athlete &amp; Safety</button>
+        <a href="./nutrition.html" class="font-display uppercase tracking-wider min-h-[38px] px-4 py-1.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] whitespace-nowrap inline-flex items-center shadow-sm font-semibold">Diet Planner</a>
       </nav>
     </header>
 
@@ -1405,73 +4850,170 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
       <section id="tab-fitwithai" class="tab-panel hidden"><div id="fitwithai-root"></div></section>
       <section id="tab-plan" class="tab-panel hidden"><div id="plan-content"></div></section>
 
-      <section id="tab-coach" class="tab-panel hidden">
-        <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div><h2 class="font-display text-2xl font-bold uppercase text-[#091315]">Form Coach</h2><p class="text-xs text-[#4F5C5E]">Pose tracking runs locally in your browser. Video is never uploaded to the server.</p></div>
-            <select id="coach-exercise-select" title="Coach exercise" aria-label="Coach exercise" class="min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3.5 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]"></select>
+      <section id="tab-coach" class="tab-panel hidden coach-page">
+        <div class="coach-hero coach-motion-item">
+          <div>
+            <p class="coach-eyebrow"><span class="coach-live-dot"></span>REAL-TIME FORM FEEDBACK</p>
+            <h1>Move with confidence.</h1>
+            <p>Choose an exercise, set up your camera, and get clear movement cues as you train.</p>
+          </div>
+          <div class="coach-privacy-badge"><span aria-hidden="true">◎</span><span><strong>Private by design</strong><small>Pose tracking stays on this device</small></span></div>
+          <div class="coach-hero-orbit" aria-hidden="true"><span></span><span></span></div>
+        </div>
+
+        <div class="coach-workspace">
+          <div class="coach-setup-column">
+            <section class="coach-card coach-setup-card coach-motion-item">
+              <div class="coach-card-heading">
+                <span class="coach-step-mark" aria-hidden="true">01</span>
+                <div><p class="coach-section-kicker">SESSION SETUP</p><h2>Choose your movement</h2><p>We’ll tailor the guidance to your exercise.</p></div>
+              </div>
+              <div class="coach-exercise-field"><label for="coach-exercise-select">Exercise to coach</label><select id="coach-exercise-select" title="Coach exercise" aria-label="Coach exercise" class="coach-control"></select></div>
+
+              <div class="coach-mode-grid" role="group" aria-label="Choose coaching mode">
+                <button type="button" id="btn-mode-live" aria-pressed="true" class="choice-card coach-mode-card is-selected">
+                  <span class="coach-mode-topline"><span>01</span><span class="coach-mode-tag">LIVE</span></span>
+                  <strong>Live camera</strong>
+                  <span class="coach-mode-copy">Get rep counting and posture cues in real time.</span>
+                </button>
+                <button type="button" id="btn-mode-upload" aria-pressed="false" class="choice-card coach-mode-card">
+                  <span class="coach-mode-topline"><span>02</span><span class="coach-mode-tag">VIDEO</span></span>
+                  <strong>Upload a clip</strong>
+                  <span class="coach-mode-copy">Review an MP4, WebM, or MOV recording locally.</span>
+                </button>
+              </div>
+
+              <p id="coach-setup-guide" class="coach-setup-guide">Camera setup: Side or 45° angle, 2 meters away, full body visible</p>
+
+              <div id="panel-coach-live" class="coach-live-panel">
+                <div id="coach-start-controls" class="coach-start-controls">
+                  <label class="coach-consent-option"><input id="coach-consent-check" type="checkbox"><span><strong>On-device camera consent</strong><small>I agree to use local pose tracking for this session.</small></span></label>
+                  <button id="btn-coach-check" type="button" class="coach-button coach-button-primary">Start camera &amp; check setup <span aria-hidden="true">→</span></button>
+                </div>
+                <div id="coach-active-controls" class="hidden coach-active-controls">
+                  <div id="coach-setup-status" class="coach-setup-status" role="status" aria-live="polite">Initializing camera...</div>
+                  <div class="coach-active-buttons">
+                    <button id="btn-coach-begin-set" type="button" disabled class="coach-button coach-button-primary">Begin rep counting</button>
+                    <button id="btn-coach-finish" type="button" class="coach-button coach-button-secondary">Finish &amp; save set</button>
+                    <button id="btn-coach-stop" type="button" class="coach-button coach-button-danger">Stop</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="panel-coach-upload" class="hidden coach-upload-panel">
+                <div class="coach-upload-heading"><div><label for="coach-video-file">Choose a workout video</label><p>Processed locally — never sent to a server. For best results, keep one person and their full body in view.</p></div><select id="coach-upload-speed" title="Video playback speed" class="coach-control coach-speed-control"><option value="1">1.0× Normal</option><option value="0.75">0.75× Slow</option></select></div>
+                <input id="coach-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="coach-file-control">
+                <div class="coach-upload-actions"><button id="btn-upload-analyze" type="button" class="coach-button coach-button-primary">Analyze video</button><button id="btn-upload-finish" type="button" class="hidden coach-button coach-button-primary">Finish &amp; save report</button><button id="btn-upload-stop" type="button" class="hidden coach-button coach-button-danger">Cancel</button></div>
+              </div>
+            </section>
+
+            <aside class="coach-tip-card coach-motion-item"><span class="coach-tip-icon" aria-hidden="true">↗</span><div><strong>Set up for a clear view</strong><p>Use a side or 45° angle, keep about 2 meters away, and make sure your full body is visible.</p></div></aside>
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-3 mb-4">
-            <button type="button" id="btn-mode-live" class="choice-card min-h-[60px] p-3.5 rounded-2xl bg-[#E4EFF1] border-2 border-[#4A9DAE] text-left"><div class="flex justify-between"><span class="font-bold text-sm text-[#091315]">1. Live Camera</span><span class="text-[10px] px-2 py-0.5 rounded bg-[#4A9DAE]/15 text-[#2A6B7A] font-semibold uppercase">Real-Time</span></div><p class="text-xs text-[#2B3A3D] mt-1">Use your webcam for live rep counting and posture tips.</p></button>
-            <button type="button" id="btn-mode-upload" class="choice-card min-h-[60px] p-3.5 rounded-2xl bg-[#EAE4D4] border border-[#D5CDB6] text-left"><div class="flex justify-between"><span class="font-bold text-sm text-[#091315]">2. Manual Video Upload</span><span class="text-[10px] px-2 py-0.5 rounded bg-[#E4EFF1] text-[#2A6B7A] font-semibold uppercase">Recorded Clip</span></div><p class="text-xs text-[#2B3A3D] mt-1">Analyze an MP4, WebM, or MOV recording locally.</p></button>
+          <div class="coach-preview-column">
+            <section class="coach-card coach-preview-card coach-motion-item">
+              <div class="coach-preview-heading"><div><p class="coach-section-kicker">YOUR SESSION</p><h2>Camera preview</h2></div><span class="coach-preview-status"><i></i>READY</span></div>
+              <div class="coach-camera-stage" role="region" aria-label="Camera and movement feedback">
+                <video id="coach-video" playsinline muted></video>
+                <canvas id="coach-canvas" class="coach-pose-canvas"></canvas>
+                <div class="coach-metrics-overlay">
+                  <div class="coach-live-metric"><span>REPS / SECS</span><strong id="coach-rep-count" aria-live="polite">0</strong></div>
+                  <p id="coach-live-cue" aria-live="polite">Ready when you are</p>
+                  <div class="coach-live-metric coach-live-metric-last"><span>LAST REP</span><strong id="coach-last-score" aria-live="polite">—</strong></div>
+                </div>
+              </div>
+              <p class="coach-preview-caption"><span class="coach-caption-dot"></span>Position yourself inside the frame before starting your setup check.</p>
+            </section>
+            <div id="coach-report-box" class="hidden coach-report-box"></div>
           </div>
-
-          <p id="coach-setup-guide" class="text-xs text-[#2A6B7A] bg-[#E4EFF1] border border-[#B7D8DF] px-3 py-2 rounded-xl mb-4 font-medium">Camera setup: Side or 45° angle, 2 meters away, full body visible</p>
-
-          <div id="panel-coach-live">
-            <div id="coach-start-controls" class="space-y-3 mb-4">
-              <label class="flex items-center gap-3 p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-sm cursor-pointer text-[#091315]"><input id="coach-consent-check" type="checkbox" class="w-4 h-4 accent-[#4A9DAE]"><span>I consent to on-device camera pose tracking.</span></label>
-              <button id="btn-coach-check" type="button" class="font-display uppercase tracking-wider min-h-[44px] px-5 py-2.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm">1. Start Camera &amp; Run Setup Check</button>
-            </div>
-            <div id="coach-active-controls" class="hidden space-y-3 mb-4"><div id="coach-setup-status" class="text-sm px-3.5 py-2.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-[#091315]">Initializing camera...</div><div class="flex flex-wrap gap-2.5"><button id="btn-coach-begin-set" type="button" disabled class="font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-[#4A9DAE] text-[#F6F2E8] disabled:opacity-40 font-bold text-sm">2. Begin Rep Counting</button><button id="btn-coach-finish" type="button" class="font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-[#4A9DAE] text-[#F6F2E8] font-bold text-sm">Finish &amp; Save Set</button><button id="btn-coach-stop" type="button" class="font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-rose-700 text-[#F6F2E8] font-bold text-sm">STOP</button></div></div>
-          </div>
-
-          <div id="panel-coach-upload" class="hidden space-y-3 mb-4">
-            <div class="p-4 rounded-xl bg-[#EAE4D4] border border-dashed border-[#B7AE96] space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3"><div><label for="coach-video-file" class="block text-sm font-semibold text-[#091315]">Choose Workout Video File</label><p class="text-xs text-[#4F5C5E]">Processed locally—never sent to a server. Best results: one person, side view, full joints visible, good lighting.</p></div><select id="coach-upload-speed" title="Video playback speed" class="min-h-[38px] bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl px-3 text-xs text-[#091315]"><option value="1">1.0x Normal</option><option value="0.75">0.75x Slow</option></select></div>
-              <input id="coach-video-file" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="block w-full text-xs text-[#2B3A3D] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#D5CDB6] file:text-[#091315]">
-              <div class="flex flex-wrap gap-2.5"><button id="btn-upload-analyze" type="button" class="font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm">Analyze Uploaded Video</button><button id="btn-upload-finish" type="button" class="hidden font-display uppercase tracking-wider min-h-[44px] px-5 rounded-xl bg-[#4A9DAE] text-[#F6F2E8] font-bold text-sm">Finish &amp; Save Report</button><button id="btn-upload-stop" type="button" class="hidden font-display uppercase tracking-wider min-h-[44px] px-4 rounded-xl bg-rose-700 text-[#F6F2E8] font-bold text-sm">Cancel</button></div>
-            </div>
-          </div>
-
-          <div class="relative max-w-xl mx-auto rounded-2xl overflow-hidden bg-[#091315] border border-[#2B3A3D] aspect-video">
-            <video id="coach-video" class="w-full h-full object-contain bg-[#091315]" playsinline muted></video>
-            <canvas id="coach-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-            <div class="absolute top-3 left-3 right-3 flex items-center justify-between bg-[#091315]/90 px-4 py-2 rounded-xl border border-[#2B3A3D]"><div><span class="text-[11px] text-[#C4BBA2] block">Reps / Secs</span><span id="coach-rep-count" class="font-display text-xl font-bold text-[#4A9DAE]">0</span></div><p id="coach-live-cue" class="text-xs sm:text-sm font-medium text-center px-2 text-[#F6F2E8]">Ready when you are</p><div class="text-right"><span class="text-[11px] text-[#C4BBA2] block">Last Rep</span><span id="coach-last-score" class="font-display text-base font-bold text-[#4A9DAE]">—</span></div></div>
-          </div>
-          <div id="coach-report-box" class="hidden mt-4 p-4 rounded-xl bg-[#EAE4D4] border border-[#4A9DAE]/60 text-[#091315]"></div>
         </div>
       </section>
 
-      <section id="tab-prescription" class="tab-panel hidden space-y-5">
-        <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 sm:p-6 shadow-sm">
-          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-            <div><span class="font-display text-xs uppercase tracking-wider text-[#4A9DAE] font-bold">Consent-Based Guidance</span><h2 class="font-display text-2xl font-bold uppercase mt-0.5 text-[#091315]">Prescription &amp; Physio Note Analyzer</h2><p class="text-xs text-[#4F5C5E] mt-1">Upload or paste doctor recommendations and match them with verified exercise instructions and demos.</p></div>
-            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-[#E4EFF1] text-[#2A6B7A] border border-[#B7D8DF] font-semibold">Not Medical Software</span>
+      <section id="tab-prescription" class="tab-panel hidden prescription-page">
+        <div class="rx-hero rx-motion-item">
+          <div class="rx-hero-copy">
+            <p class="rx-eyebrow"><span class="rx-status-dot"></span>CONSENT-BASED MOVEMENT GUIDANCE</p>
+            <h1>Prescription &amp; physio notes</h1>
+            <p>Match written recommendations with exercises from the Smart Gym library. Review every suggestion with your clinician before training.</p>
+          </div>
+          <div class="rx-hero-badge">
+            <span class="rx-badge-icon" aria-hidden="true">+</span>
+            <span><strong>General fitness guidance</strong><small>Not diagnosis or medical treatment</small></span>
+          </div>
+          <div class="rx-hero-orbit" aria-hidden="true"><span></span><span></span></div>
+        </div>
+
+        <div class="rx-layout">
+          <div class="rx-main-column">
+            <section class="rx-card rx-workbench rx-motion-item">
+              <div class="rx-card-heading">
+                <span class="rx-step-mark" aria-hidden="true">01</span>
+                <div><p class="rx-section-kicker">YOUR NOTE</p><h2>Share the written guidance</h2><p>Use a sample or enter the wording from your doctor or physiotherapist.</p></div>
+              </div>
+
+              <div class="rx-examples">
+                <div><p class="rx-field-label">START WITH AN EXAMPLE</p><p class="rx-muted-copy">Samples are editable before analysis.</p></div>
+                <div class="rx-example-list">
+                  <button type="button" data-rx-sample="Doctor advised: Glute bridge and Bird-dog daily for mild lower back stiffness. Avoid heavy spinal loading." class="choice-card rx-example-button">Back guidance</button>
+                  <button type="button" data-rx-sample="Patient recovering from mild right knee strain. Needs gentle low-impact leg and core movement without deep knee bending." class="choice-card rx-example-button">Knee precautions</button>
+                  <button type="button" data-rx-sample="Physio note: Wall push-up, Seated band row, and Forearm plank 3x/week for shoulder posture." class="choice-card rx-example-button">Upper-body plan</button>
+                </div>
+              </div>
+
+              <form id="form-prescription-analyze" class="rx-form">
+                <div class="rx-input-grid">
+                  <div class="rx-input-card">
+                    <span class="rx-input-step">STEP 1</span>
+                    <label for="rx-file-input">Upload a prescription</label>
+                    <p class="rx-muted-copy">TXT files and text-based PDFs are read automatically. Scanned PDFs and images need text pasted into the notes field.</p>
+                    <input id="rx-file-input" type="file" accept="image/*,.pdf,.txt" class="rx-file-input">
+                    <p id="rx-file-status" class="rx-file-status" role="status" aria-live="polite">PDF text extraction runs in your browser. Scanned PDFs and images need notes pasted.</p>
+                    <div id="rx-image-preview-wrap" class="hidden rx-image-preview-wrap"><img id="rx-image-preview" alt="Prescription preview" class="rx-image-preview"></div>
+                  </div>
+                  <div class="rx-input-card rx-notes-card">
+                    <span class="rx-input-step">STEP 2</span>
+                    <label for="rx-text-input">Prescription notes</label>
+                    <p class="rx-muted-copy">Paste the relevant recommendation and any exercise restrictions.</p>
+                    <textarea id="rx-text-input" rows="6" placeholder="Paste doctor or physiotherapist recommendations..."></textarea>
+                  </div>
+                </div>
+
+                <label class="rx-consent">
+                  <input id="rx-consent-check" type="checkbox" required>
+                  <span><strong>Explicit consent required</strong><small>I consent to analyzing this note for library exercise matches. This is fitness guidance, not medical diagnosis.</small></span>
+                </label>
+
+                <div class="rx-form-actions">
+                  <button type="submit" id="btn-rx-submit" class="rx-button rx-button-primary">Analyze note <span aria-hidden="true">→</span></button>
+                  <button type="button" id="btn-rx-clear" class="rx-button rx-button-secondary">Clear form</button>
+                </div>
+              </form>
+            </section>
+            <div id="rx-results-container" class="hidden rx-results"></div>
           </div>
 
-          <div class="mb-4"><span class="text-[11px] text-[#4F5C5E] block mb-1.5 font-medium">Quick test examples:</span><div class="flex flex-wrap gap-2 text-xs">
-            <button type="button" data-rx-sample="Doctor advised: Glute bridge and Bird-dog daily for mild lower back stiffness. Avoid heavy spinal loading." class="choice-card px-3 py-1.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-[#2B3A3D] font-medium hover:border-[#4A9DAE]">Back Rehab Sample</button>
-            <button type="button" data-rx-sample="Patient recovering from mild right knee strain. Needs gentle low-impact leg and core movement without deep knee bending." class="choice-card px-3 py-1.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-[#2B3A3D] font-medium hover:border-[#4A9DAE]">Knee Precaution Sample</button>
-            <button type="button" data-rx-sample="Physio note: Wall push-up, Seated band row, and Forearm plank 3x/week for shoulder posture." class="choice-card px-3 py-1.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-[#2B3A3D] font-medium hover:border-[#4A9DAE]">Upper-Body Rehab Sample</button>
-          </div></div>
+          <aside class="rx-side-column">
+            <section class="rx-card rx-how-card rx-motion-item">
+              <p class="rx-section-kicker">HOW IT WORKS</p>
+              <h2>Keep your clinician in the loop</h2>
+              <ol class="rx-how-list">
+                <li><span>1</span><p><strong>Share the note</strong><small>Paste text or upload a supported file.</small></p></li>
+                <li><span>2</span><p><strong>Review library matches</strong><small>Check the exercise details and recognized precautions.</small></p></li>
+                <li><span>3</span><p><strong>Choose what fits</strong><small>Ask your clinician before adding a movement to your plan.</small></p></li>
+              </ol>
+              <div class="rx-safety-note"><span aria-hidden="true">!</span><p>Stop if you feel pain. This tool cannot assess an injury or replace professional advice.</p></div>
+            </section>
 
-          <form id="form-prescription-analyze" class="space-y-4">
-            <div class="grid md:grid-cols-2 gap-4">
-              <div class="p-4 rounded-2xl bg-[#EAE4D4] border border-dashed border-[#B7AE96] space-y-3"><div><label for="rx-file-input" class="block text-sm font-semibold text-[#091315]">1. Upload Prescription</label><p class="text-xs text-[#4F5C5E] mt-0.5">TXT files are read automatically. For image or PDF uploads, paste the prescription text into the notes field.</p></div><input id="rx-file-input" type="file" accept="image/*,.pdf,.txt" class="block w-full text-xs text-[#2B3A3D] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#D5CDB6] file:text-[#091315]"><div id="rx-image-preview-wrap" class="hidden"><img id="rx-image-preview" alt="Prescription preview" class="max-h-36 rounded-xl border border-[#D5CDB6] object-contain bg-[#F6F2E8] p-1"></div></div>
-              <div class="p-4 rounded-2xl bg-[#EAE4D4] border border-[#D5CDB6] space-y-2"><label for="rx-text-input" class="block text-sm font-semibold text-[#091315]">2. Prescription Notes</label><textarea id="rx-text-input" rows="4" placeholder="Paste doctor or physiotherapist recommendations..." class="w-full bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl p-3 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]"></textarea></div>
-            </div>
-            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-xs cursor-pointer text-[#2B3A3D]"><input id="rx-consent-check" type="checkbox" required class="w-4 h-4 mt-0.5 accent-[#4A9DAE]"><span><strong class="text-[#091315]">Explicit Consent:</strong> I consent to analyzing this note for library exercise matches. This is fitness guidance, not medical diagnosis.</span></label>
-            <div class="flex flex-wrap gap-3"><button type="submit" id="btn-rx-submit" class="font-display uppercase tracking-wider min-h-[44px] px-6 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm">Analyze Prescription &amp; Match Exercises</button><button type="button" id="btn-rx-clear" class="min-h-[44px] px-4 rounded-xl bg-[#EAE4D4] hover:bg-[#E0D9C6] border border-[#D5CDB6] text-[#2B3A3D] text-sm font-semibold">Clear</button></div>
-          </form>
+            <section class="rx-card rx-history-card rx-motion-item">
+              <div class="rx-history-heading"><div><p class="rx-section-kicker">YOUR SAVED NOTES</p><h2>Analysis history</h2></div><span class="rx-history-icon" aria-hidden="true">↻</span></div>
+              <div id="rx-history-list" class="rx-history-list"></div>
+            </section>
+          </aside>
         </div>
-        <div id="rx-results-container" class="hidden space-y-5"></div>
-        <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 shadow-sm"><h3 class="font-display text-lg font-bold uppercase mb-3 text-[#091315]">Saved Prescription Analyses</h3><div id="rx-history-list" class="space-y-2.5 text-sm"></div></div>
       </section>
 
       <section id="tab-library" class="tab-panel hidden">
-        <div class="flex flex-wrap gap-3 mb-4">
+        <div class="library-filter-bar library-motion-item flex flex-wrap gap-3 mb-4">
           <input id="library-search" class="flex-1 min-w-48 p-3 rounded-xl bg-[#F6F2E8] border border-[#D5CDB6] text-[#091315] placeholder-[#4F5C5E] focus:outline-none focus:border-[#4A9DAE]" placeholder="Search exercises">
           <select id="library-equip-filter" title="Filter exercises by equipment" aria-label="Filter exercises by equipment" class="p-3 rounded-xl bg-[#F6F2E8] border border-[#D5CDB6] text-[#091315] focus:outline-none focus:border-[#4A9DAE]">
             <option value="all">All equipment</option><option value="none">No equipment</option><option value="home_basics">Home basics</option><option value="full_gym">Full gym</option>
@@ -1481,15 +5023,43 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
       </section>
 
       <section id="tab-progress" class="tab-panel hidden">
-        <div class="grid sm:grid-cols-3 gap-3 mb-4">
-          <div class="p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Workouts</div><strong id="stat-workouts" class="font-display text-3xl text-[#091315]">0</strong></div>
-          <div class="p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Recent streak</div><strong id="stat-streak" class="font-display text-3xl text-[#4A9DAE]">0 days</strong></div>
-          <div class="p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Average form</div><strong id="stat-form-score" class="font-display text-3xl text-[#091315]">—</strong></div>
+        <div class="progress-motion-item progress-motion-intro flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <p class="font-display text-xs uppercase tracking-wider text-[#4A9DAE] font-bold">Training snapshot</p>
+            <h1 class="font-display text-3xl font-bold uppercase text-[#091315]">Your Progress</h1>
+            <p class="text-sm text-[#4F5C5E] mt-1">A clear view of your saved workouts and form-check scores.</p>
+          </div>
+          <span class="text-xs font-medium text-[#4F5C5E] bg-[#F6F2E8] border border-[#D5CDB6] px-3 py-1.5 rounded-full">Based on your activity</span>
         </div>
-        <div id="progress-history" class="space-y-3"></div>
+        <div class="progress-stats grid sm:grid-cols-3 gap-3 mb-4">
+          <div class="progress-motion-item progress-stat-card p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Workouts</div><strong id="stat-workouts" class="font-display text-3xl text-[#091315]">0</strong></div>
+          <div class="progress-motion-item progress-stat-card p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Recent streak</div><strong id="stat-streak" class="font-display text-3xl text-[#4A9DAE]">0 days</strong></div>
+          <div class="progress-motion-item progress-stat-card p-4 rounded-3xl bg-[#F6F2E8] border border-[#D5CDB6] shadow-sm"><div class="text-xs uppercase tracking-wider text-[#4F5C5E] font-semibold">Average form</div><strong id="stat-form-score" class="font-display text-3xl text-[#091315]">—</strong></div>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-4 mb-5">
+          <section class="progress-motion-item progress-chart-card bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-4 sm:p-5 shadow-sm" aria-labelledby="progress-workout-title">
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <div><h2 id="progress-workout-title" class="font-display text-lg font-bold uppercase text-[#091315]">Workout activity</h2><p class="text-xs text-[#4F5C5E] mt-0.5">Sessions logged each day</p></div>
+              <span id="progress-week-total" class="text-xs font-semibold text-[#2A6B7A] bg-[#E4EFF1] border border-[#B7D8DF] px-2.5 py-1 rounded-full">0 this week</span>
+            </div>
+            <div id="progress-workout-chart"></div>
+          </section>
+          <section class="progress-motion-item progress-chart-card bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-4 sm:p-5 shadow-sm" aria-labelledby="progress-form-title">
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <div><h2 id="progress-form-title" class="font-display text-lg font-bold uppercase text-[#091315]">Form score trend</h2><p class="text-xs text-[#4F5C5E] mt-0.5">Latest saved coaching checks</p></div>
+              <span class="text-xs font-semibold text-[#4F5C5E] bg-[#EAE4D4] border border-[#D5CDB6] px-2.5 py-1 rounded-full">0–100</span>
+            </div>
+            <div id="progress-form-chart"></div>
+          </section>
+        </div>
+
+        <section class="progress-motion-item progress-history-card bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-4 sm:p-5 shadow-sm mb-5" aria-labelledby="progress-history-title">
+          <div class="mb-3"><h2 id="progress-history-title" class="font-display text-lg font-bold uppercase text-[#091315]">Recent workouts</h2><p class="text-xs text-[#4F5C5E] mt-0.5">Your latest saved training sessions</p></div>
+          <div id="progress-history" class="space-y-2.5"></div>
+        </section>
 
         <!-- Fatigue, Overtraining & Injury Risk ML Card inside #tab-progress -->
-        <div id="fatigue-ml-card" class="mt-6 bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div id="fatigue-ml-card" class="progress-motion-item progress-fatigue-card mt-6 bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <span class="font-display text-xs uppercase tracking-wider text-[#4A9DAE] font-bold">Preventative ML Analytics</span>
@@ -1533,55 +5103,116 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
         </div>
       </section>
 
-      <section id="tab-profile" class="tab-panel hidden space-y-5">
-        <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-              <div id="prof-hero-avatar" class="w-14 h-14 rounded-2xl bg-[#E4EFF1] border border-[#B7D8DF] text-[#2A6B7A] font-display text-2xl font-bold flex items-center justify-center">A</div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2"><h1 id="prof-hero-name" class="font-display text-2xl font-bold uppercase text-[#091315]">Athlete</h1><span id="prof-hero-status" class="text-xs px-2.5 py-0.5 rounded-lg bg-rose-100/80 text-rose-800 border border-rose-300 font-medium">Guest Mode</span><span class="text-xs px-2.5 py-0.5 rounded-lg bg-[#EAE4D4] text-[#2A6B7A] border border-[#D5CDB6] font-semibold">Free Plan</span></div>
-                <p id="prof-hero-meta" class="text-xs text-[#4F5C5E] mt-1">guest@smartgym.local • Units: KG • Time Zone: UTC</p>
+      <section id="tab-profile" class="tab-panel hidden space-y-5 profile-page">
+        <div class="profile-hero profile-motion-item">
+          <div class="profile-hero-glow" aria-hidden="true"></div>
+          <div class="profile-hero-content">
+            <div class="profile-identity">
+              <div id="prof-hero-avatar" class="profile-avatar">A</div>
+              <div class="profile-identity-copy">
+                <p class="profile-eyebrow">YOUR TRAINING SPACE</p>
+                <div class="profile-name-row">
+                  <h1 id="prof-hero-name">Athlete</h1>
+                  <span id="prof-hero-status" class="profile-badge profile-badge-status">Guest Mode</span>
+                  <span class="profile-badge profile-badge-plan">Free Plan</span>
+                </div>
+                <p id="prof-hero-meta" class="profile-meta">guest@smartgym.local • Units: KG • Time Zone: UTC</p>
+                <p class="profile-intro">Keep your training preferences, recovery reminders, and safety settings in one place.</p>
               </div>
             </div>
-            <div class="flex flex-wrap gap-2"><button id="btn-prof-wizard" type="button" class="min-h-[40px] px-4 rounded-xl bg-[#EAE4D4] hover:bg-[#E0D9C6] text-xs font-semibold border border-[#D5CDB6] text-[#091315]">Run Guided Setup</button><button id="btn-prof-auth-action" type="button" class="font-display uppercase tracking-wider min-h-[40px] px-4 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] text-xs font-bold">Connect Account</button></div>
+            <div class="profile-actions">
+              <button id="btn-prof-wizard" type="button" class="profile-button profile-button-secondary">Run Guided Setup</button>
+              <button id="btn-prof-auth-action" type="button" class="profile-button profile-button-primary">Connect Account</button>
+            </div>
           </div>
-          <details class="mt-4 pt-3 border-t border-[#D5CDB6] text-xs"><summary class="cursor-pointer font-semibold text-[#4A9DAE]">Compare Free vs. Paid Individual Plan Features</summary><div class="grid sm:grid-cols-2 gap-3 mt-3"><div class="p-3.5 rounded-2xl bg-[#EAE4D4] border border-[#D5CDB6]"><p class="font-bold mb-1 text-[#091315]">Free Plan (Active)</p><ul class="space-y-1 text-[#2B3A3D] list-disc pl-4"><li>Exercise library and demos</li><li>Today, rest timer, and workout logging</li><li>Starter live camera coach</li></ul></div><div class="p-3.5 rounded-2xl bg-[#E4EFF1] border border-[#B7D8DF]"><p class="font-bold text-[#2A6B7A] mb-1">Paid Plan (Coming Soon)</p><ul class="space-y-1 text-[#2B3A3D] list-disc pl-4"><li>Unlimited plan rebuilds</li><li>Unlimited coach sessions</li><li>Advanced exports and sync</li></ul></div></div></details>
+          <div class="profile-hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+          <details class="profile-plan-compare">
+            <summary>Compare Free vs. Paid Individual Plan Features</summary>
+            <div class="profile-plan-grid">
+              <div class="profile-plan-option"><p>Free Plan <span>(Active)</span></p><ul><li>Exercise library and demos</li><li>Today, rest timer, and workout logging</li><li>Starter live camera coach</li></ul></div>
+              <div class="profile-plan-option profile-plan-option-featured"><p>Paid Plan <span>(Coming Soon)</span></p><ul><li>Unlimited plan rebuilds</li><li>Unlimited coach sessions</li><li>Advanced exports and sync</li></ul></div>
+            </div>
+          </details>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-5">
-          <form id="form-profile-prefs" class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 space-y-4 shadow-sm">
-            <h2 class="font-display text-xl font-bold uppercase text-[#091315]">Athlete Identity &amp; Plan Settings</h2>
-            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-[#4F5C5E] font-semibold">Display Name</label><input id="prof-name" type="text" required title="Display name" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Primary Goal</label><select id="prof-goal" title="Primary goal" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"><option value="build_strength">Build Strength</option><option value="lose_weight">Lose Weight</option><option value="move_more">Move More</option><option value="stay_mobile">Stay Mobile</option><option value="recover">Recover Gently</option></select></div></div>
-            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-[#4F5C5E] font-semibold">Height (cm)</label><input id="prof-height" type="number" step="0.1" min="100" max="250" title="Height in centimeters" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Weight (kg)</label><input id="prof-weight" type="number" step="0.1" min="30" max="300" title="Weight in kilograms" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"></div></div>
-            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-[#4F5C5E] font-semibold">Experience</label><select id="prof-exp" title="Experience" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"><option value="new">New</option><option value="some">Some Experience</option><option value="experienced">Experienced</option></select></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Equipment</label><select id="prof-equip" title="Equipment" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"><option value="none">None</option><option value="home_basics">Home Basics</option><option value="full_gym">Full Gym</option></select></div></div>
-            <div class="grid grid-cols-3 gap-2.5"><div><label class="text-xs text-[#4F5C5E] font-semibold">Days</label><select id="prof-days" title="Days per week" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-2 text-sm text-[#091315]"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Minutes</label><select id="prof-mins" title="Minutes per session" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-2 text-sm text-[#091315]"><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="60">60</option></select></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Units</label><select id="prof-units" title="Weight units" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-2 text-sm text-[#091315]"><option value="kg">kg</option><option value="lb">lb</option></select></div></div>
-            <div class="grid sm:grid-cols-2 gap-3"><div><label class="text-xs text-[#4F5C5E] font-semibold">Language</label><select id="prof-lang" title="Language" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-sm text-[#091315]"><option value="en">English</option><option value="bn">বাংলা</option></select></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Time Zone</label><input id="prof-timezone" type="text" title="Time zone" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 text-xs text-[#091315]"></div></div>
-            <button type="submit" class="font-display uppercase tracking-wider w-full min-h-[44px] rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] font-bold text-sm text-[#F6F2E8]">Save Preferences &amp; Refresh Plan</button>
+        <div class="profile-card-grid">
+          <form id="form-profile-prefs" class="profile-card profile-motion-item profile-settings-card">
+            <div class="profile-card-heading">
+              <span class="profile-heading-mark" aria-hidden="true">01</span>
+              <div><p class="profile-card-kicker">MAKE IT YOURS</p><h2>Athlete identity &amp; plan</h2><p>Set the details that shape your training plan.</p></div>
+            </div>
+            <div class="profile-fields-grid">
+              <div class="profile-field"><label for="prof-name">Display name</label><input id="prof-name" type="text" required title="Display name" class="profile-control"></div>
+              <div class="profile-field"><label for="prof-goal">Primary goal</label><select id="prof-goal" title="Primary goal" class="profile-control"><option value="build_strength">Build Strength</option><option value="lose_weight">Lose Weight</option><option value="move_more">Move More</option><option value="stay_mobile">Stay Mobile</option><option value="recover">Recover Gently</option></select></div>
+              <div class="profile-field"><label for="prof-height">Height (cm)</label><input id="prof-height" type="number" step="0.1" min="100" max="250" title="Height in centimeters" class="profile-control"></div>
+              <div class="profile-field"><label for="prof-weight">Weight (kg)</label><input id="prof-weight" type="number" step="0.1" min="30" max="300" title="Weight in kilograms" class="profile-control"></div>
+              <div class="profile-field"><label for="prof-exp">Experience</label><select id="prof-exp" title="Experience" class="profile-control"><option value="new">New</option><option value="some">Some Experience</option><option value="experienced">Experienced</option></select></div>
+              <div class="profile-field"><label for="prof-equip">Equipment</label><select id="prof-equip" title="Equipment" class="profile-control"><option value="none">None</option><option value="home_basics">Home Basics</option><option value="full_gym">Full Gym</option></select></div>
+              <div class="profile-field"><label for="prof-days">Days per week</label><select id="prof-days" title="Days per week" class="profile-control"><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div>
+              <div class="profile-field"><label for="prof-mins">Minutes per session</label><select id="prof-mins" title="Minutes per session" class="profile-control"><option value="15">15 min</option><option value="25">25 min</option><option value="40">40 min</option><option value="60">60 min</option></select></div>
+              <div class="profile-field"><label for="prof-units">Weight units</label><select id="prof-units" title="Weight units" class="profile-control"><option value="kg">kg</option><option value="lb">lb</option></select></div>
+              <div class="profile-field"><label for="prof-lang">Language</label><select id="prof-lang" title="Language" class="profile-control"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+              <div class="profile-field profile-field-wide"><label for="prof-timezone">Time zone</label><input id="prof-timezone" type="text" title="Time zone" class="profile-control"></div>
+            </div>
+            <button type="submit" class="profile-button profile-button-primary profile-save-button">Save preferences &amp; refresh plan</button>
           </form>
 
-          <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 space-y-4 shadow-sm">
-            <div class="flex items-center justify-between"><h2 class="font-display text-xl font-bold uppercase text-[#091315]">Health Screening &amp; Injuries</h2><button id="btn-retake-screening" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-rose-100/80 text-rose-800 border border-rose-300 font-semibold">Retake PAR-Q+</button></div>
-            <div id="prof-screening-banner" class="p-3.5 rounded-xl bg-rose-100/80 border border-rose-300 text-xs text-rose-900"></div>
-            <p class="text-xs font-semibold text-[#091315]">Protected Joints &amp; Limitations</p>
-            <div id="prof-limitations-grid" class="grid grid-cols-2 gap-2.5 text-xs"><label class="min-h-[42px] px-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] flex items-center gap-2 text-[#2B3A3D]"><input type="checkbox" value="knee" class="prof-lim-check accent-[#4A9DAE]">Knee</label><label class="min-h-[42px] px-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] flex items-center gap-2 text-[#2B3A3D]"><input type="checkbox" value="lower_back" class="prof-lim-check accent-[#4A9DAE]">Lower Back</label><label class="min-h-[42px] px-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] flex items-center gap-2 text-[#2B3A3D]"><input type="checkbox" value="shoulder" class="prof-lim-check accent-[#4A9DAE]">Shoulder</label><label class="min-h-[42px] px-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] flex items-center gap-2 text-[#2B3A3D]"><input type="checkbox" value="wrist" class="prof-lim-check accent-[#4A9DAE]">Wrist</label></div>
-            <div class="p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-[11px] text-[#4F5C5E]">Flagged areas automatically exclude high-load exercises and reduce Form Coach depth targets.</div>
+          <div class="profile-card profile-motion-item profile-safety-card">
+            <div class="profile-card-heading">
+              <span class="profile-heading-mark profile-heading-mark-safety" aria-hidden="true">02</span>
+              <div><p class="profile-card-kicker">MOVE WITH CARE</p><h2>Health screening</h2><p>Use your screening to tailor movement guardrails.</p></div>
+            </div>
+            <div class="profile-screening-topline"><span class="profile-screening-icon" aria-hidden="true">+</span><span>PAR-Q+ safety check</span></div>
+            <div id="prof-screening-banner" class="profile-screening-banner" role="status" aria-live="polite"></div>
+            <div class="profile-limitation-heading">
+              <div><h3>Protected joints &amp; limitations</h3><p>Select areas you want your plan to protect.</p></div>
+              <button id="btn-retake-screening" type="button" class="profile-button profile-button-outline">Retake PAR-Q+</button>
+            </div>
+            <div id="prof-limitations-grid" class="profile-limitations-grid">
+              <label class="profile-limitation-option"><input type="checkbox" value="knee" class="prof-lim-check"><span>Knee</span></label>
+              <label class="profile-limitation-option"><input type="checkbox" value="lower_back" class="prof-lim-check"><span>Lower back</span></label>
+              <label class="profile-limitation-option"><input type="checkbox" value="shoulder" class="prof-lim-check"><span>Shoulder</span></label>
+              <label class="profile-limitation-option"><input type="checkbox" value="wrist" class="prof-lim-check"><span>Wrist</span></label>
+            </div>
+            <div class="profile-safety-note"><strong>How this helps</strong><p>Flagged areas automatically exclude high-load exercises and reduce Form Coach depth targets.</p></div>
           </div>
 
-          <form id="form-profile-reminders" class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 space-y-4 shadow-sm">
-            <div class="flex items-center justify-between"><div><h2 class="font-display text-xl font-bold uppercase text-[#091315]">Reminders &amp; Motivation</h2><p class="text-xs text-[#4F5C5E]">Gentle nudges with rest-day streak protection.</p></div><label class="text-xs text-[#4A9DAE] font-semibold"><input id="rem-enabled" type="checkbox" class="accent-[#4A9DAE] mr-1">Enabled</label></div>
-            <div class="grid grid-cols-3 gap-2.5"><div><label class="text-xs text-[#4F5C5E] font-semibold">Reminder</label><input id="rem-time" type="time" title="Reminder time" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-2 text-sm text-[#091315]"></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Quiet Start</label><input id="rem-quiet-start" type="time" title="Quiet hours start" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-2 text-sm text-[#091315]"></div><div><label class="text-xs text-[#4F5C5E] font-semibold">Quiet End</label><input id="rem-quiet-end" type="time" title="Quiet hours end" class="w-full min-h-[42px] mt-1 bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-2 text-sm text-[#091315]"></div></div>
-            <button type="submit" class="w-full min-h-[44px] rounded-xl bg-[#EAE4D4] hover:bg-[#E0D9C6] border border-[#D5CDB6] font-semibold text-sm text-[#091315]">Save Reminder Schedule</button>
+          <form id="form-profile-reminders" class="profile-card profile-motion-item">
+            <div class="profile-card-heading">
+              <span class="profile-heading-mark profile-heading-mark-reminder" aria-hidden="true">03</span>
+              <div><p class="profile-card-kicker">A ROUTINE THAT FITS</p><h2>Reminders &amp; motivation</h2><p>Gentle nudges with rest-day streak protection.</p></div>
+              <label class="profile-toggle-label"><input id="rem-enabled" type="checkbox"><span>Enabled</span></label>
+            </div>
+            <div class="profile-fields-grid profile-time-fields">
+              <div class="profile-field"><label for="rem-time">Reminder</label><input id="rem-time" type="time" title="Reminder time" class="profile-control"></div>
+              <div class="profile-field"><label for="rem-quiet-start">Quiet start</label><input id="rem-quiet-start" type="time" title="Quiet hours start" class="profile-control"></div>
+              <div class="profile-field"><label for="rem-quiet-end">Quiet end</label><input id="rem-quiet-end" type="time" title="Quiet hours end" class="profile-control"></div>
+            </div>
+            <button type="submit" class="profile-button profile-button-secondary profile-save-button">Save reminder schedule</button>
           </form>
 
-          <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 space-y-4 shadow-sm">
-            <h2 class="font-display text-xl font-bold uppercase text-[#091315]">Privacy Consents &amp; Data</h2>
-            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-xs text-[#2B3A3D]"><div><p class="font-semibold text-[#091315]">On-Device Camera Tracking</p><p class="text-[#4F5C5E]">Video never leaves your device.</p></div><input id="consent-camera" type="checkbox" class="w-4 h-4 accent-[#4A9DAE]"></label>
-            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-xs text-[#2B3A3D]"><div><p class="font-semibold text-[#091315]">Health Screening Storage</p><p class="text-[#4F5C5E]">Enables injury-aware plan filtering.</p></div><input id="consent-health" type="checkbox" class="w-4 h-4 accent-[#4A9DAE]"></label>
-            <div class="grid grid-cols-2 gap-2.5"><button id="btn-export-data" type="button" class="font-display uppercase tracking-wider min-h-[42px] rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] text-xs font-bold">Export JSON</button><button id="btn-delete-account" type="button" class="font-display uppercase tracking-wider min-h-[42px] rounded-xl bg-rose-700 hover:bg-rose-800 text-[#F6F2E8] text-xs font-bold">Delete Account &amp; Data</button></div>
+          <div class="profile-card profile-motion-item profile-privacy-card">
+            <div class="profile-card-heading">
+              <span class="profile-heading-mark profile-heading-mark-privacy" aria-hidden="true">04</span>
+              <div><p class="profile-card-kicker">YOU'RE IN CONTROL</p><h2>Privacy &amp; your data</h2><p>Choose what stays on this device and manage your data.</p></div>
+            </div>
+            <label class="profile-consent-option"><span><strong>On-device camera tracking</strong><small>Video never leaves your device.</small></span><input id="consent-camera" type="checkbox"></label>
+            <label class="profile-consent-option"><span><strong>Health screening storage</strong><small>Enables injury-aware plan filtering.</small></span><input id="consent-health" type="checkbox"></label>
+            <div class="profile-data-actions"><button id="btn-export-data" type="button" class="profile-button profile-button-primary">Export JSON</button><button id="btn-delete-account" type="button" class="profile-button profile-button-danger">Delete account &amp; data</button></div>
           </div>
         </div>
 
-        <div class="bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-5 space-y-3 shadow-sm"><h2 class="font-display text-xl font-bold uppercase text-[#091315]">Help &amp; Quick FAQ</h2><details class="p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6]"><summary class="font-semibold cursor-pointer text-[#091315]">Does the camera upload or record my video?</summary><p class="text-xs text-[#4F5C5E] mt-2">No. Pose tracking runs on your device. Only rep counts and numeric scores are stored.</p></details><details class="p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6]"><summary class="font-semibold cursor-pointer text-[#091315]">How are injuries protected?</summary><p class="text-xs text-[#4F5C5E] mt-2">Flagged body parts exclude high-load exercises and adjust Form Coach targets.</p></details><details class="p-3 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6]"><summary class="font-semibold cursor-pointer text-[#091315]">Can I use the app offline?</summary><p class="text-xs text-[#4F5C5E] mt-2">Yes. Plans and logs stay locally and sync to the backend after login.</p></details></div>
+        <div class="profile-card profile-motion-item profile-faq-card">
+          <div class="profile-card-heading">
+            <span class="profile-heading-mark profile-heading-mark-faq" aria-hidden="true">?</span>
+            <div><p class="profile-card-kicker">GOOD TO KNOW</p><h2>Help &amp; quick answers</h2><p>Clear answers about your privacy and training safeguards.</p></div>
+          </div>
+          <div class="profile-faq-list">
+            <details><summary>Does the camera upload or record my video?</summary><p>No. Pose tracking runs on your device. Only rep counts and numeric scores are stored.</p></details>
+            <details><summary>How are injuries protected?</summary><p>Flagged body parts exclude high-load exercises and adjust Form Coach targets.</p></details>
+            <details><summary>Can I use the app offline?</summary><p>Yes. Plans and logs stay locally and sync to the backend after login.</p></details>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -1664,16 +5295,18 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
             <option value="login">Sign In to Existing Account</option>
           </select>
         </label>
-        <div><input name="displayName" type="text" placeholder="Display name (for registration)" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
-        <div><input name="email" type="email" required placeholder="you@example.com" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
+        <div data-auth-register-only><input name="displayName" type="text" required placeholder="Full name" autocomplete="name" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
+        <div data-auth-register-only><input name="username" type="text" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Unique username" title="Use 3–30 letters, numbers, dots, underscores, or hyphens." class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
+        <div data-auth-login-only class="hidden"><input name="identifier" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Email address or username" aria-label="Email address or username" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
+        <div data-auth-register-only><input name="email" type="email" required autocomplete="email" placeholder="Email address" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
         <div><input name="password" type="password" required minlength="6" placeholder="Password (min 6 characters)" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
-        <div><input name="birthYear" type="number" value="2000" min="1930" max="2010" placeholder="Birth year" title="Birth year" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
+        <div data-auth-register-only><input name="birthYear" type="number" value="2000" min="1920" max="2010" placeholder="Birth year" title="Birth year" class="w-full min-h-[42px] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]"></div>
         <button type="submit" class="font-display uppercase tracking-wider w-full min-h-[44px] rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] font-bold text-sm shadow-lg shadow-[#4A9DAE]/25">Continue</button>
       </form>
     </div>
 
     <script type="module">
-      import * as appModule from './js/app.js?v=16';
+      import * as appModule from './js/app.js?v=22';
       import './js/fatigue.js';
       window.openAuthGateway = appModule.openAuthGateway;
       window.openLandingPage = appModule.openLandingPage;
@@ -1760,11 +5393,10 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
       if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     </script>
 
-    <!-- Hero Moving Photo Carousel, Parallax & Sticky Navbar -->
+    <!-- Auto-Cycling Hero Photos, Parallax & Sticky Navbar -->
     <script>
       (function heroMovingPhotoController() {
         const slides = Array.from(document.querySelectorAll('.hero-photo-slide'));
-        const dots = Array.from(document.querySelectorAll('.hero-dot'));
         const stage = document.getElementById('hero-parallax-stage');
         const hero = document.getElementById('landing-hero');
         const header = document.getElementById('lp-header');
@@ -1775,29 +5407,12 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
           if (!slides.length) return;
           current = (index + slides.length) % slides.length;
           slides.forEach((img, idx) => img.classList.toggle('active', idx === current));
-          dots.forEach((dot, idx) => {
-            if (idx === current) {
-              dot.classList.remove('w-5', 'bg-[#C4BBA2]');
-              dot.classList.add('w-8', 'bg-[#4A9DAE]');
-            } else {
-              dot.classList.remove('w-8', 'bg-[#4A9DAE]');
-              dot.classList.add('w-5', 'bg-[#C4BBA2]');
-            }
-          });
         }
 
         function startAutoCycle() {
           if (timer) clearInterval(timer);
           timer = setInterval(() => showSlide(current + 1), 6500);
         }
-
-        dots.forEach((dot) => {
-          dot.addEventListener('click', () => {
-            const idx = Number(dot.getAttribute('data-hero-slide') || 0);
-            showSlide(idx);
-            startAutoCycle();
-          });
-        });
 
         if (hero && stage && window.matchMedia('(pointer: fine)').matches) {
           hero.addEventListener('pointermove', (e) => {

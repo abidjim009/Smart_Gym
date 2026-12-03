@@ -370,19 +370,47 @@ function bindProfileActions() {
 }
 
 function bindAuth() {
-  $('form-auth')?.addEventListener('submit', async (event) => {
+  const authForm = $('form-auth');
+  const authMode = authForm?.querySelector('[name="authMode"]');
+  const syncAuthFields = () => {
+    const isRegister = authMode?.value === 'register';
+    authForm?.querySelectorAll('[data-auth-register-only]').forEach((field) => {
+      field.classList.toggle('hidden', !isRegister);
+      field.querySelectorAll('input, select').forEach((input) => {
+        input.disabled = !isRegister;
+      });
+    });
+    authForm?.querySelectorAll('[data-auth-login-only]').forEach((field) => {
+      field.classList.toggle('hidden', isRegister);
+      field.querySelectorAll('input, select').forEach((input) => {
+        input.disabled = isRegister;
+      });
+    });
+  };
+  authMode?.addEventListener('change', syncAuthFields);
+  syncAuthFields();
+
+  authForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = new FormData(event.target);
     const error = $('auth-error');
     error?.classList.add('hidden');
 
     try {
-      await store.loginOrRegister(form.get('authMode'), {
-        email: form.get('email'),
-        password: form.get('password'),
-        displayName: form.get('displayName') || store.state.user.displayName,
-        birthYear: Number(form.get('birthYear') || 2000)
-      });
+      const mode = form.get('authMode');
+      const credentials = mode === 'register'
+        ? {
+          username: form.get('username'),
+          email: form.get('email'),
+          password: form.get('password'),
+          displayName: form.get('displayName'),
+          birthYear: Number(form.get('birthYear') || 2000)
+        }
+        : {
+          identifier: form.get('identifier'),
+          password: form.get('password')
+        };
+      await store.loginOrRegister(mode, credentials);
       closeModal('modal-auth');
       closeWelcomeOverlay();
       renderAll();
@@ -798,40 +826,40 @@ function renderActiveWorkout(riskBanner) {
   const progress = totalTarget ? Math.min(100, Math.round((totalDone / totalTarget) * 100)) : 0;
 
   $('today-content').innerHTML = `
-    ${riskBanner}
-    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
-      <div>
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div><span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">Active Session</span><h2 class="text-2xl font-extrabold mt-0.5">${escapeHtml(activeWorkout.title)}</h2></div>
-          <button onclick="stopWorkoutEmergency()" class="min-h-[46px] px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">STOP</button>
+    <div class="today-dashboard today-active-view">
+      ${riskBanner}
+      <section class="today-active-session">
+        <div class="today-active-heading">
+          <div><p class="today-eyebrow"><span class="today-live-dot"></span> SESSION IN PROGRESS</p><h1>${escapeHtml(activeWorkout.title)}</h1></div>
+          <button type="button" onclick="stopWorkoutEmergency()" class="today-button today-button-danger">Stop session</button>
         </div>
-        <div class="flex justify-between text-xs text-slate-400 mb-1.5"><span>${totalDone} of ${totalTarget} sets</span><strong class="text-emerald-400">${progress}%</strong></div>
-        <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-500 to-sky-400" style="width:${progress}%"></div></div>
-      </div>
+        <div class="today-progress-summary"><span>${totalDone} of ${totalTarget} sets completed</span><strong>${progress}%</strong></div>
+        <div class="today-progress-track" role="progressbar" aria-label="Workout progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><div style="width:${progress}%"></div></div>
 
-      <div id="rest-timer-box" class="${restSecondsRemaining > 0 ? '' : 'hidden'} p-4 rounded-2xl bg-emerald-950/90 border border-emerald-500 flex flex-wrap items-center justify-between gap-3">
-        <div><span class="text-xs font-bold uppercase text-emerald-300">Rest Timer</span><div id="rest-timer-val" class="text-3xl font-black">${restSecondsRemaining}s</div></div>
-        <div class="flex gap-2"><button onclick="adjustRestTimer(-15)" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs">-15s</button><button onclick="adjustRestTimer(15)" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs">+15s</button><button onclick="skipRestTimer()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-xs font-bold">Skip</button></div>
-      </div>
+        <div id="rest-timer-box" class="${restSecondsRemaining > 0 ? '' : 'hidden'} today-rest-timer flex flex-wrap items-center justify-between gap-3">
+          <div><span class="today-rest-kicker">Rest timer</span><div id="rest-timer-val" class="today-rest-value">${restSecondsRemaining}s</div></div>
+          <div class="today-rest-controls"><button type="button" onclick="adjustRestTimer(-15)">-15s</button><button type="button" onclick="adjustRestTimer(15)">+15s</button><button type="button" onclick="skipRestTimer()">Skip</button></div>
+        </div>
 
-      <div class="space-y-4">
+        <div class="today-active-exercise-list">
         ${activeWorkout.items.map((item, idx) => {
           const ex = EXERCISES.find((e) => e.id === item.exerciseId);
           const demoOpen = expandedDemoIds.has(item.exerciseId);
-          return `<div class="p-4 sm:p-5 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-3">
-            <div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="font-extrabold text-lg">${escapeHtml(item.name)}</h3><p class="text-xs text-slate-400">Target: ${item.targetSets} × ${item.targetReps}${item.isStatic ? 's (Static)' : ' reps'} • Logged: <strong class="text-emerald-400">${item.setsCompleted} sets</strong></p></div><div class="flex gap-2">${ex ? `<button onclick="toggleInlineDemo(${item.exerciseId})" class="min-h-[36px] px-3 rounded-xl bg-slate-900 text-sky-300 border border-slate-700 text-xs">${demoOpen ? 'Hide Guide' : '▶ Demo & Steps'}</button>` : ''}<button onclick="swapExercise(${idx})" class="min-h-[36px] px-3 rounded-xl bg-slate-900 border border-slate-600 text-xs">Swap</button></div></div>
+          return `<article class="today-active-exercise">
+            <div class="today-active-exercise-heading"><div><h2>${escapeHtml(item.name)}</h2><p>Target: ${item.targetSets} × ${item.targetReps}${item.isStatic ? 's (Static)' : ' reps'} <span>•</span> Logged: <strong>${item.setsCompleted} sets</strong></p></div><div class="today-active-exercise-actions">${ex ? `<button type="button" onclick="toggleInlineDemo(${item.exerciseId})">${demoOpen ? 'Hide Guide' : '▶ Demo & Steps'}</button>` : ''}<button type="button" onclick="swapExercise(${idx})">Swap</button></div></div>
             ${demoOpen && ex ? `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 grid md:grid-cols-2 gap-3">${renderVideoPreviewCard(`active-vid-${item.exerciseId}`, ex.youtubeId, ex.name, true)}<div><p class="font-bold text-emerald-400 text-xs mb-1">Form Steps:</p><ol class="list-decimal pl-4 text-xs text-slate-300 space-y-1">${ex.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div></div>` : ''}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><div class="flex justify-between text-[10px] uppercase text-slate-400 mb-1"><span>1. Sets Done</span><button onclick="resetExerciseSets(${idx})" class="px-1.5 rounded bg-slate-800 border border-slate-700 font-bold">↺ 0</button></div><div class="flex justify-between"><strong class="text-xl text-emerald-400">${item.setsCompleted}</strong><span class="text-[11px] text-slate-500">of ${item.targetSets} sets</span></div></div>
-              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><div class="flex justify-between text-[10px] uppercase text-slate-400 mb-1"><span>${item.isStatic ? '2. Static (Sec)' : '2. Reps'}</span><button onclick="toggleExerciseStatic(${idx})" class="px-1.5 rounded bg-slate-800 text-sky-300 border border-slate-700 text-[9px]">${item.isStatic ? 'Switch Reps' : 'Switch Static'}</button></div><input type="number" min="1" value="${item.targetReps}" onchange="updateExerciseReps(${idx},this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold"></div>
-              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><div class="flex justify-between text-[10px] uppercase text-slate-400 mb-1"><span>3. ${item.inputMode === 'scan' ? 'Scan' : 'Manual (' + store.state.user.units + ')'}</span><div class="inline-flex bg-slate-800 p-0.5 rounded"><button onclick="setBlock3Mode(${idx},'manual')" class="px-1.5 text-[9px] ${item.inputMode === 'manual' ? 'bg-emerald-600 rounded text-white' : 'text-slate-400'}">Manual</button><button onclick="setBlock3Mode(${idx},'scan')" class="px-1.5 text-[9px] ${item.inputMode === 'scan' ? 'bg-sky-600 rounded text-white' : 'text-slate-400'}">Scan</button></div></div>${item.inputMode === 'scan' ? `<input type="text" value="${escapeHtml(item.scanCode || '')}" onchange="updateBlock3Value(${idx},this.value)" class="w-full bg-slate-800 border border-sky-600/50 rounded-lg px-2.5 py-1 text-xs text-sky-300" placeholder="Scan code or score...">` : `<input type="number" step="0.5" value="${item.manualValue}" onchange="updateBlock3Value(${idx},this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-sm font-bold">`}</div>
-              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700"><span class="text-[10px] uppercase text-slate-400 block mb-1">4. Log &amp; Evaluate</span><div class="flex gap-1.5"><button onclick="logSet(${idx})" class="flex-1 min-h-[38px] px-2.5 rounded-lg bg-emerald-600 font-bold text-xs whitespace-nowrap">+ Log Set</button><button onclick="redirectToCameraScan(${idx})" class="min-h-[38px] px-2.5 rounded-lg bg-sky-600 font-bold text-xs whitespace-nowrap">📷 Scan</button></div></div>
+            <div class="today-active-block-grid">
+              <div class="today-active-block"><div><span>1 · Sets done</span><button type="button" onclick="resetExerciseSets(${idx})">Reset</button></div><strong>${item.setsCompleted}</strong><small>of ${item.targetSets} sets</small></div>
+              <div class="today-active-block"><div><span>${item.isStatic ? '2 · Hold time' : '2 · Repetitions'}</span><button type="button" onclick="toggleExerciseStatic(${idx})">${item.isStatic ? 'Switch to reps' : 'Switch to hold'}</button></div><input aria-label="Target repetitions or hold time" type="number" min="1" value="${item.targetReps}" onchange="updateExerciseReps(${idx},this.value)"></div>
+              <div class="today-active-block"><div><span>3 · ${item.inputMode === 'scan' ? 'Scan entry' : 'Manual (' + escapeHtml(store.state.user.units) + ')'}</span><div class="today-input-mode"><button type="button" onclick="setBlock3Mode(${idx},'manual')" class="${item.inputMode === 'manual' ? 'is-selected' : ''}">Manual</button><button type="button" onclick="setBlock3Mode(${idx},'scan')" class="${item.inputMode === 'scan' ? 'is-selected' : ''}">Scan</button></div></div>${item.inputMode === 'scan' ? `<input aria-label="Scan code or score" type="text" value="${escapeHtml(item.scanCode || '')}" onchange="updateBlock3Value(${idx},this.value)" placeholder="Scan code or score...">` : `<input aria-label="Weight or score" type="number" step="0.5" value="${item.manualValue}" onchange="updateBlock3Value(${idx},this.value)">`}</div>
+              <div class="today-active-block"><span>4 · Log this set</span><div class="today-log-actions"><button type="button" onclick="logSet(${idx})">+ Log set</button><button type="button" onclick="redirectToCameraScan(${idx})">Camera scan</button></div></div>
             </div>
-          </div>`;
+          </article>`;
         }).join('')}
-      </div>
+        </div>
 
-      <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap justify-between gap-3"><label class="flex items-center gap-2 text-sm text-slate-300"><input id="workout-pain-check" type="checkbox" class="accent-emerald-500">Report joint/muscle discomfort</label><button onclick="finishWorkout()" class="min-h-[48px] px-6 rounded-xl bg-emerald-600 font-bold">Finish Workout</button></div>
+        <div class="today-active-footer"><label><input id="workout-pain-check" type="checkbox">Report joint or muscle discomfort</label><button type="button" onclick="finishWorkout()" class="today-button today-button-primary">Finish workout</button></div>
+      </section>
     </div>
   `;
 }
@@ -912,7 +940,7 @@ function renderToday() {
   if (activeWorkout) {
     renderActiveWorkout(
       store.state.screening.riskFlagged
-        ? '<div class="p-3.5 mb-4 rounded-2xl bg-amber-950/80 border border-amber-500 text-amber-200 text-sm"><strong>Health Screening Notice:</strong> Check with your doctor before starting.</div>'
+        ? '<div class="today-safety-alert" role="alert"><span class="today-safety-alert-mark" aria-hidden="true">!</span><p><strong>Health screening notice</strong>Check with your doctor before starting. Stop if anything feels painful or unusual.</p></div>'
         : ''
     );
     return;
@@ -921,63 +949,141 @@ function renderToday() {
   const selectedDay = getTodaysPlanDay(selectedPlanDay);
   const todayNum = ((new Date().getDay() + 6) % 7) + 1;
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const sessionItems = Array.isArray(selectedDay.items) ? selectedDay.items : [];
+  const currentUtc = new Date();
+  const weekStartUtc = new Date(Date.UTC(currentUtc.getUTCFullYear(), currentUtc.getUTCMonth(), currentUtc.getUTCDate()));
+  weekStartUtc.setUTCDate(weekStartUtc.getUTCDate() - ((weekStartUtc.getUTCDay() + 6) % 7));
+  const nextWeekStartUtc = new Date(weekStartUtc);
+  nextWeekStartUtc.setUTCDate(nextWeekStartUtc.getUTCDate() + 7);
+  const weekStartKey = weekStartUtc.toISOString().slice(0, 10);
+  const nextWeekStartKey = nextWeekStartUtc.toISOString().slice(0, 10);
+  const workoutsThisWeek = logs.filter((log) => {
+    const loggedDate = typeof log.date === 'string' ? log.date.slice(0, 10) : '';
+    return loggedDate >= weekStartKey && loggedDate < nextWeekStartKey;
+  }).length;
   const waterPct = Math.min(100, Math.round(((habits.waterMl || 0) / (habits.waterGoal || 2500)) * 100));
   const latestScore = liveSessions[0]?.score ?? null;
   const limitations = store.state.limitations?.length
-    ? store.state.limitations.map((l) => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-600/40">${escapeHtml(l.replace('_', ' '))} protected</span>`).join('')
-    : '<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-600/40">Full Joint Mobility</span>';
+    ? store.state.limitations.map((l) => `<span class="today-profile-chip today-protection-chip">${escapeHtml(l.replace('_', ' '))} protected</span>`).join('')
+    : '<span class="today-profile-chip today-mobility-chip">Full joint mobility</span>';
+  const readinessNotes = {
+    energized: 'A little extra energy? Your workout targets will include a small progression.',
+    normal: 'Balanced mode is on. Your plan targets stay as written.',
+    tired: 'Taking it lighter? Your session will use reduced volume.'
+  };
+  const riskBanner = store.state.screening.riskFlagged
+    ? '<div class="today-safety-alert" role="alert"><span class="today-safety-alert-mark" aria-hidden="true">!</span><p><strong>Health screening notice</strong>Check with your doctor before starting. Stop if anything feels painful or unusual.</p></div>'
+    : '';
 
   container.innerHTML = `
-    <div class="space-y-5">
-      ${store.state.screening.riskFlagged ? '<div class="p-3.5 rounded-2xl bg-amber-950/80 border border-amber-500 text-amber-200 text-sm"><strong>Health Screening Notice:</strong> Check with your doctor before starting.</div>' : ''}
+    <div class="today-dashboard">
+      ${riskBanner}
 
-      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
-        <div class="flex flex-wrap justify-between gap-3">
-          <div><p class="text-xs font-bold uppercase tracking-wider text-emerald-400">${getGreeting()}, ${escapeHtml(stats.name)}</p><h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Goal: <span class="text-emerald-400">${escapeHtml(stats.goalTitle)}</span></h1><div class="flex flex-wrap gap-2 mt-3">${limitations}<span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 capitalize">${escapeHtml(stats.equipment)}</span></div></div>
-          <button type="button" onclick="switchTab('profile')" class="min-h-[38px] px-3.5 rounded-xl bg-slate-800 text-xs font-semibold border border-slate-700">Edit Goal &amp; Metrics</button>
+      <section class="today-hero today-motion-item">
+        <div class="today-hero-copy">
+          <p class="today-eyebrow"><span class="today-live-dot"></span>${escapeHtml(dateLabel)} <span class="today-eyebrow-divider">/</span> YOUR TRAINING DAY</p>
+          <h1>${getGreeting()}, ${escapeHtml(stats.name)}.</h1>
+          <p class="today-hero-lede">A steady session today is progress. Move at your pace and make room for recovery.</p>
+          <div class="today-goal-block"><span class="today-goal-label">YOUR CURRENT GOAL</span><strong>${escapeHtml(stats.goalTitle)}</strong></div>
+          <div class="today-profile-chips">${limitations}<span class="today-profile-chip today-equipment-chip">${escapeHtml(stats.equipment)}</span></div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-800">
-          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Body Mass Index</span><strong class="text-xl">${stats.bmi}</strong> <span class="text-xs text-emerald-400">${stats.bmiLabel}</span><p class="text-[10px] text-slate-500">${stats.heightCm} cm • ${stats.weightKg} kg • ${stats.age}y</p></div>
-          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Daily Energy Burn</span><strong class="text-xl text-sky-400">${stats.dailyKcal.toLocaleString()}</strong> <span class="text-xs text-slate-400">kcal</span></div>
-          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Weekly Target</span><strong class="text-xl">${Math.min(logs.length, stats.daysPerWeek)} / ${stats.daysPerWeek}</strong><p class="text-[10px] text-slate-500">${stats.minutesPerSession} min/session</p></div>
-          <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800"><span class="text-[11px] text-slate-400 block">Form Score</span><strong class="text-xl text-emerald-400">${latestScore !== null ? latestScore + '%' : 'Ready'}</strong><p class="text-[10px] text-slate-500">${liveSessions.length} scans</p></div>
+        <div class="today-hero-art" aria-hidden="true">
+          <span class="today-hero-orbit today-hero-orbit-one"></span><span class="today-hero-orbit today-hero-orbit-two"></span>
+          <span class="today-hero-art-label">SHOW UP<br>FOR YOURSELF</span>
         </div>
-      </div>
+        <button type="button" onclick="switchTab('profile')" class="today-button today-button-quiet today-edit-profile">Edit goal &amp; metrics</button>
+      </section>
 
-      <div class="grid lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <div class="flex justify-between mb-2"><span class="text-xs font-bold uppercase tracking-wider text-slate-400">Weekly Schedule</span><span class="text-[11px] text-emerald-400">Tap to preview</span></div>
-          <div class="grid grid-cols-7 gap-1.5">
+      <section class="today-stats-grid" aria-label="Your training snapshot">
+        <article class="today-stat-card today-motion-item">
+          <span class="today-stat-label">Body mass index</span>
+          <div class="today-stat-primary"><strong>${stats.bmi}</strong><span>${escapeHtml(stats.bmiLabel)}</span></div>
+          <p>${stats.heightCm} cm <i></i> ${stats.weightKg} kg <i></i> ${stats.age} years</p>
+        </article>
+        <article class="today-stat-card today-motion-item">
+          <span class="today-stat-label">Daily energy estimate</span>
+          <div class="today-stat-primary"><strong>${stats.dailyKcal.toLocaleString()}</strong><span>kcal</span></div>
+          <p>Profile-based estimate</p>
+        </article>
+        <article class="today-stat-card today-motion-item">
+          <span class="today-stat-label">Weekly workout target</span>
+          <div class="today-stat-primary"><strong>${Math.min(workoutsThisWeek, stats.daysPerWeek)} <small>/ ${stats.daysPerWeek}</small></strong><span>sessions</span></div>
+          <p>${stats.minutesPerSession} min per session</p>
+        </article>
+        <article class="today-stat-card today-motion-item">
+          <span class="today-stat-label">Latest form score</span>
+          <div class="today-stat-primary"><strong>${latestScore !== null ? `${latestScore}%` : 'Ready'}</strong></div>
+          <p>${liveSessions.length} camera ${liveSessions.length === 1 ? 'check' : 'checks'}</p>
+        </article>
+      </section>
+
+      <section class="today-planning-row">
+        <div class="today-panel today-schedule-panel today-motion-item">
+          <div class="today-section-heading"><div><p class="today-section-kicker">PLAN YOUR WEEK</p><h2>Weekly schedule</h2></div><span class="today-hint">Choose a day to preview</span></div>
+          <div class="today-week-grid">
             ${dayNames.map((label, i) => {
               const d = i + 1;
               const selected = d === selectedPlanDay;
               const workout = d <= stats.daysPerWeek;
-              return `<button type="button" onclick="selectTodayDay(${d})" class="py-2.5 px-1 rounded-xl border text-center ${selected ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-300'}"><span class="text-[11px] font-bold block">${label}</span><span class="block w-2 h-2 mx-auto my-1 rounded-full ${workout ? 'bg-emerald-400' : 'bg-slate-600'}"></span><span class="text-[9px]">${d === todayNum ? 'Today' : workout ? 'Train' : 'Rest'}</span></button>`;
+              const status = d === todayNum ? 'Today' : workout ? 'Train' : 'Rest';
+              return `<button type="button" onclick="selectTodayDay(${d})" aria-label="${label}, ${status}" aria-pressed="${selected}" class="today-day-button${selected ? ' is-selected' : ''}${d === todayNum ? ' is-today' : ''}${workout ? ' is-training' : ' is-rest'}"><span class="today-day-name">${label}</span><span class="today-day-dot"></span><span class="today-day-status">${status}</span></button>`;
             }).join('')}
           </div>
         </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">How Do You Feel?</span>
-          <div class="grid grid-cols-3 gap-1.5 mt-2">
-            ${[['energized', 'High Energy'], ['normal', 'Ready'], ['tired', 'Sore / Light']].map(([key, label]) => `<button type="button" onclick="setTodayReadiness('${key}')" class="py-2.5 px-1 rounded-xl border text-xs font-semibold ${todayReadiness === key ? 'border-emerald-400 bg-emerald-950/60 text-emerald-200' : 'border-slate-800 bg-slate-950 text-slate-400'}">${label}</button>`).join('')}
+        <div class="today-panel today-readiness-panel today-motion-item">
+          <div class="today-section-heading"><div><p class="today-section-kicker">CHECK IN</p><h2>How do you feel?</h2></div></div>
+          <div class="today-readiness-options" role="group" aria-label="Choose today's readiness">
+            ${[['energized', 'High energy'], ['normal', 'Ready'], ['tired', 'Sore / light']].map(([key, label]) => `<button type="button" onclick="setTodayReadiness('${key}')" aria-pressed="${todayReadiness === key}" class="today-readiness-button${todayReadiness === key ? ' is-selected' : ''}">${label}</button>`).join('')}
           </div>
+          <p class="today-readiness-note">${readinessNotes[todayReadiness] || readinessNotes.normal}</p>
         </div>
-      </div>
+      </section>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6">
-        <div class="flex flex-wrap justify-between items-center gap-3 mb-4"><div><span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">${selectedPlanDay === todayNum ? "Today's Scheduled Session" : `Previewing ${dayNames[selectedPlanDay - 1]} Session`}</span><h2 class="text-2xl font-extrabold">${escapeHtml(selectedDay.title)}</h2></div><div class="flex gap-2">${logs.length ? '<button onclick="repeatLastWorkout()" class="min-h-[46px] px-4 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold">Repeat Last</button>' : ''}<button onclick="startTodayWorkout()" class="min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">${selectedDay.isRest ? 'Start Gentle Stretch →' : 'Start Workout →'}</button></div></div>
-        ${selectedDay.isRest ? '' : `<div class="grid sm:grid-cols-2 gap-3">${selectedDay.items.map((it) => {
+      <section class="today-session-panel today-motion-item">
+        <div class="today-session-heading">
+          <div><p class="today-section-kicker">${selectedPlanDay === todayNum ? "TODAY'S SCHEDULED SESSION" : `PREVIEWING ${dayNames[selectedPlanDay - 1].toUpperCase()}`}</p><h2>${escapeHtml(selectedDay.title)}</h2><p>${selectedDay.isRest ? 'Recovery is part of training. Keep movement gentle and optional.' : `${sessionItems.length} planned ${sessionItems.length === 1 ? 'movement' : 'movements'} · ${stats.minutesPerSession} min target`}</p></div>
+          <div class="today-session-actions">${logs.length ? '<button type="button" onclick="repeatLastWorkout()" class="today-button today-button-quiet">Repeat last</button>' : ''}<button type="button" onclick="startTodayWorkout()" class="today-button today-button-primary">${selectedDay.isRest ? 'Start gentle stretch' : 'Start workout'} <span aria-hidden="true">→</span></button></div>
+        </div>
+        ${selectedDay.isRest
+          ? '<div class="today-recovery-message"><span class="today-recovery-icon" aria-hidden="true">↗</span><div><strong>Make space to recover</strong><p>Try a comfortable walk or a few minutes of gentle mobility. Skip anything that does not feel right.</p></div></div>'
+          : `<div class="today-exercise-grid" aria-label="Planned exercises">${sessionItems.map((it, index) => {
           const ex = EXERCISES.find((e) => e.id === it.exerciseId);
           const open = expandedDemoIds.has(it.exerciseId);
-          return `<div class="p-4 rounded-2xl bg-slate-800/60 border border-slate-700"><div class="flex justify-between gap-2"><div><b>${escapeHtml(it.name)}</b><p class="text-xs text-slate-400">${it.sets} sets × ${it.reps}</p></div><button onclick="toggleInlineDemo(${it.exerciseId})" class="text-[11px] px-2.5 rounded-lg bg-slate-900 text-sky-300 border border-slate-700">${open ? 'Hide' : '▶ Demo'}</button></div>${open && ex ? `<div class="mt-3 space-y-2">${renderVideoPreviewCard(`today-vid-${it.exerciseId}`, ex.youtubeId, ex.name, true)}<p class="text-xs text-slate-300">${escapeHtml(ex.steps[0])}</p></div>` : ''}</div>`;
-        }).join('')}</div>`}
-      </div>
+          return `<article class="today-exercise-card">
+            <span class="today-exercise-number">${String(index + 1).padStart(2, '0')}</span>
+            <div class="today-exercise-copy"><h3>${escapeHtml(it.name)}</h3><p>${escapeHtml(it.sets)} sets <span>×</span> ${escapeHtml(it.reps)}</p></div>
+            <button type="button" onclick="toggleInlineDemo(${it.exerciseId})" aria-expanded="${open}" class="today-demo-button">${open ? 'Hide demo' : '▶ Demo'}</button>
+            ${open && ex ? `<div id="today-exercise-demo-${it.exerciseId}" class="today-exercise-demo">${renderVideoPreviewCard(`today-vid-${it.exerciseId}`, ex.youtubeId, ex.name, true)}<p>${escapeHtml(ex.steps[0])}</p></div>` : ''}
+          </article>`;
+        }).join('') || '<p class="today-empty-session">No movements are scheduled for this session yet.</p>'}</div>`}
+      </section>
 
-      <div class="grid md:grid-cols-3 gap-4">
-        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"><div><span class="text-xs font-bold uppercase tracking-wider text-sky-400">FitWithAI Split</span>${fit?.generatedPlan ? `<h3 class="font-bold mt-2">${escapeHtml(fit.generatedPlan.programName)}</h3><p class="text-xs text-slate-300 mt-1">${escapeHtml(fit.generatedPlan.days[fit.selectedDayIndex || 0]?.dayTitle || 'Custom Split')} • ${escapeHtml(fit.generatedPlan.strengthGain)} projected gain</p><button onclick="loadFitWithAIDayIntoToday()" class="w-full mt-3 min-h-[40px] rounded-xl bg-sky-500 text-white font-bold text-xs">Load into Today</button>` : '<p class="text-xs text-slate-400 mt-2">Create a personalized strength split based on your body metrics.</p>'}</div><button onclick="switchTab('fitwithai')" class="w-full min-h-[40px] rounded-xl bg-slate-800 text-sky-300 border border-slate-700 text-xs font-semibold">${fit?.generatedPlan ? 'Open FitWithAI' : 'Build Split Plan →'}</button></div>
-        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"><div><span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Prescription Guidance</span>${latestRx ? `<h3 class="font-bold mt-2">Latest Clinical Match</h3><p class="text-xs text-slate-300 mt-1">${escapeHtml(latestRx.summaryNote || 'Prescription exercises analyzed.')}</p>` : '<h3 class="font-bold mt-2">Have a Doctor\'s Note?</h3><p class="text-xs text-slate-400 mt-1">Analyze a prescription for safe exercise matches and demo videos.</p>'}</div><button onclick="switchTab('prescription')" class="w-full min-h-[40px] rounded-xl bg-slate-800 text-emerald-300 border border-slate-700 text-xs font-semibold">${latestRx ? 'View Prescription Details →' : 'Analyze Prescription →'}</button></div>
-        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-3"><div class="flex justify-between"><span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Daily Readiness</span><b class="text-xs">${habits.waterMl} / ${habits.waterGoal} ml</b></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-400" style="width:${waterPct}%"></div></div><div class="flex gap-2"><button onclick="addTodayWater(250)" class="flex-1 py-2 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/50 text-xs font-bold">+250 ml</button><button onclick="addTodayWater(500)" class="flex-1 py-2 rounded-xl bg-sky-950/70 text-sky-300 border border-sky-700/50 text-xs font-bold">+500 ml</button></div><label class="flex gap-2 text-xs text-slate-300"><input type="checkbox" ${habits.warmup ? 'checked' : ''} onchange="toggleDailyHabit('warmup')" class="accent-emerald-500">5-min mobility warmup</label><label class="flex gap-2 text-xs text-slate-300"><input type="checkbox" ${habits.stretch ? 'checked' : ''} onchange="toggleDailyHabit('stretch')" class="accent-emerald-500">Cooldown stretch</label><button onclick="launchQuickCameraTest()" class="w-full min-h-[40px] rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">Quick Camera Form Check</button></div>
-      </div>
+      <section class="today-tools-grid" aria-label="Daily tools">
+        <article class="today-tool-card today-tool-fit today-motion-item">
+          <span class="today-tool-icon" aria-hidden="true">✦</span>
+          <p class="today-section-kicker">YOUR PERSONAL SPLIT</p>
+          ${fit?.generatedPlan ? `<h2>${escapeHtml(fit.generatedPlan.programName)}</h2><p>${escapeHtml(fit.generatedPlan.days[fit.selectedDayIndex || 0]?.dayTitle || 'Custom Split')} · ${fit.generatedPlan.days.length} training days</p><button type="button" onclick="loadFitWithAIDayIntoToday()" class="today-tool-link">Load into Today <span aria-hidden="true">→</span></button>` : '<h2>FitWithAI split</h2><p>Build a personalized strength split based on your body metrics.</p>'}
+          <button type="button" onclick="switchTab('fitwithai')" class="today-tool-button">${fit?.generatedPlan ? 'Open FitWithAI' : 'Build a split plan'} <span aria-hidden="true">→</span></button>
+        </article>
+
+        <article class="today-tool-card today-tool-prescription today-motion-item">
+          <span class="today-tool-icon" aria-hidden="true">+</span>
+          <p class="today-section-kicker">PRESCRIPTION GUIDANCE</p>
+          ${latestRx ? `<h2>Latest clinical match</h2><p>${escapeHtml(latestRx.summaryNote || 'Prescription exercises analyzed.')}</p>` : '<h2>Have a doctor’s note?</h2><p>Analyze a prescription for safe exercise matches and demo videos.</p>'}
+          <button type="button" onclick="switchTab('prescription')" class="today-tool-button">${latestRx ? 'View prescription details' : 'Analyze prescription'} <span aria-hidden="true">→</span></button>
+        </article>
+
+        <article class="today-tool-card today-habits-card today-motion-item">
+          <div class="today-water-heading"><div><p class="today-section-kicker">SMALL STEPS COUNT</p><h2>Daily readiness</h2></div><span class="today-water-value">${habits.waterMl} <small>/ ${habits.waterGoal} ml</small></span></div>
+          <div class="today-water-track" role="progressbar" aria-label="Water intake" aria-valuemin="0" aria-valuemax="${habits.waterGoal}" aria-valuenow="${Math.min(habits.waterMl, habits.waterGoal)}"><div style="width:${waterPct}%"></div></div>
+          <div class="today-water-actions"><button type="button" onclick="addTodayWater(250)">+250 ml</button><button type="button" onclick="addTodayWater(500)">+500 ml</button></div>
+          <label class="today-habit-option"><input type="checkbox" ${habits.warmup ? 'checked' : ''} onchange="toggleDailyHabit('warmup')"><span>5-minute mobility warmup</span></label>
+          <label class="today-habit-option"><input type="checkbox" ${habits.stretch ? 'checked' : ''} onchange="toggleDailyHabit('stretch')"><span>Cooldown stretch</span></label>
+          <button type="button" onclick="launchQuickCameraTest()" class="today-camera-button">Quick camera form check</button>
+        </article>
+      </section>
+      <p class="today-disclaimer">Your body metrics and energy figures are estimates for general fitness planning, not medical advice.</p>
     </div>
   `;
 }
@@ -1015,6 +1121,14 @@ function initCoach() {
   if (!$('coach-video') || typeof LiveCameraCoach !== 'function') return;
 
   const selectEl = $('coach-exercise-select');
+  const setCoachModeSelection = (mode) => {
+    const liveSelected = mode === 'live';
+    $('btn-mode-live')?.classList.toggle('is-selected', liveSelected);
+    $('btn-mode-live')?.setAttribute('aria-pressed', String(liveSelected));
+    $('btn-mode-upload')?.classList.toggle('is-selected', !liveSelected);
+    $('btn-mode-upload')?.setAttribute('aria-pressed', String(!liveSelected));
+  };
+
   if (selectEl && selectEl.options.length === 0) {
     Object.values(EXERCISE_RULES).forEach((rule) => {
       const opt = document.createElement('option');
@@ -1090,16 +1204,14 @@ function initCoach() {
     if (coach?.running) coach.stopCamera(false);
     $('panel-coach-live')?.classList.remove('hidden');
     $('panel-coach-upload')?.classList.add('hidden');
-    if ($('btn-mode-live')) $('btn-mode-live').className = 'min-h-[60px] p-3.5 rounded-xl bg-emerald-600/15 border-2 border-emerald-500 text-left';
-    if ($('btn-mode-upload')) $('btn-mode-upload').className = 'min-h-[60px] p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-left';
+    setCoachModeSelection('live');
   });
 
   $('btn-mode-upload')?.addEventListener('click', () => {
     if (coach?.running) coach.stopCamera(false);
     $('panel-coach-live')?.classList.add('hidden');
     $('panel-coach-upload')?.classList.remove('hidden');
-    if ($('btn-mode-upload')) $('btn-mode-upload').className = 'min-h-[60px] p-3.5 rounded-xl bg-sky-600/15 border-2 border-sky-500 text-left';
-    if ($('btn-mode-live')) $('btn-mode-live').className = 'min-h-[60px] p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-left';
+    setCoachModeSelection('upload');
   });
 
   $('btn-coach-check')?.addEventListener('click', async () => {
@@ -1231,7 +1343,7 @@ function renderLibrary() {
       const ytUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ex.youtubeId)}`;
 
       return `
-      <div class="p-4 rounded-2xl bg-slate-900 border ${flagged ? 'border-amber-500/60' : 'border-slate-800'} flex flex-col justify-between space-y-3">
+      <div class="library-motion-card p-4 rounded-2xl bg-slate-900 border ${flagged ? 'border-amber-500/60' : 'border-slate-800'} flex flex-col justify-between space-y-3">
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="text-xs px-2.5 py-0.5 rounded-lg bg-slate-800 text-emerald-400 uppercase">${escapeHtml((ex.equipment || 'none').replace('_', ' '))}</span>
@@ -1264,36 +1376,122 @@ function renderPlan() {
   if (!el) return;
   if (!store.state.monthlyPlan) generateMonthlyPlan();
 
+  const weeks = store.state.monthlyPlan.weeks;
+  const totalDays = weeks.reduce((total, week) => total + week.days.length, 0);
+  const totalSessions = weeks.reduce(
+    (total, week) => total + week.days.filter((day) => !day.isRest).length,
+    0
+  );
+  const sessionsPerWeek = weeks[0]?.days.filter((day) => !day.isRest).length || 0;
+  const phaseLabels = ['Find your rhythm', 'Build consistency', 'Progress steadily', 'Lighter recovery'];
+
   el.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-      <div>
-        <h2 class="text-xl font-bold text-white">4-Week Adaptive Plan</h2>
-        <p class="text-xs text-slate-400">Built exclusively from safe library exercises. Guidance only—does not replace your doctor.</p>
+    <div class="monthly-plan">
+      <header class="monthly-plan-hero">
+        <div class="monthly-plan-hero-copy">
+          <span class="monthly-plan-eyebrow"><span aria-hidden="true"></span> YOUR NEXT FOUR WEEKS</span>
+          <h2>Your training plan, week by week</h2>
+          <p>A practical rhythm of strength sessions and recovery days, built from your available exercise library.</p>
+          <p class="monthly-plan-disclaimer">General fitness guidance only. Adjust or skip any movement that does not feel right for you.</p>
+        </div>
+        <button id="btn-rebuild-plan" type="button" class="monthly-plan-rebuild" aria-label="Rebuild your 4-week training plan">
+          <span aria-hidden="true">↻</span> Rebuild plan
+        </button>
+      </header>
+
+      <section class="monthly-plan-overview" aria-label="Plan at a glance">
+        <article class="monthly-plan-stat">
+          <span class="monthly-plan-stat-icon" aria-hidden="true">▦</span>
+          <div><small>PLAN LENGTH</small><strong>${totalDays} days</strong><span>4 weeks</span></div>
+        </article>
+        <article class="monthly-plan-stat">
+          <span class="monthly-plan-stat-icon" aria-hidden="true">↗</span>
+          <div><small>TRAINING SESSIONS</small><strong>${totalSessions}</strong><span>${sessionsPerWeek} per week</span></div>
+        </article>
+        <article class="monthly-plan-stat monthly-plan-stat-recovery">
+          <span class="monthly-plan-stat-icon" aria-hidden="true">☼</span>
+          <div><small>RECOVERY</small><strong>Week 4</strong><span>A lighter deload week</span></div>
+        </article>
+      </section>
+
+      <div class="monthly-plan-section-heading">
+        <div><span>YOUR PROGRAM</span><h3>One week at a time</h3></div>
+        <p>Open a training day to see its exercises.</p>
       </div>
-      <button id="btn-rebuild-plan" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
-        Rebuild Plan
-      </button>
-    </div>
-    <div class="grid md:grid-cols-2 gap-4">
-      ${store.state.monthlyPlan.weeks
+
+      <div class="monthly-plan-week-grid">
+      ${weeks
         .map(
-          (w) => `
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <h3 class="font-bold text-emerald-400 mb-2">${escapeHtml(w.label)}</h3>
-          <div class="space-y-2 text-sm">
-            ${w.days
+          (week, index) => {
+            const weekNumber = week.week || index + 1;
+            const workouts = week.days.filter((day) => !day.isRest).length;
+            const recoveryDays = week.days.length - workouts;
+            const phase = phaseLabels[index] || 'Keep showing up';
+
+            return `
+        <article class="monthly-plan-week" style="--week-delay: ${index * 70}ms">
+          <header class="monthly-plan-week-heading">
+            <span class="monthly-plan-week-number" aria-hidden="true">${String(weekNumber).padStart(2, '0')}</span>
+            <div class="monthly-plan-week-copy">
+              <span>WEEK ${String(weekNumber).padStart(2, '0')}</span>
+              <h3>${escapeHtml(week.label)}</h3>
+              <p>${workouts} sessions <span aria-hidden="true">·</span> ${recoveryDays} recovery days</p>
+            </div>
+            <span class="monthly-plan-phase">${phase}</span>
+          </header>
+          <div class="monthly-plan-days">
+            ${week.days
               .map(
-                (d) => `
-              <div class="p-2.5 rounded-xl bg-slate-800/60 border border-slate-800 flex justify-between">
-                <span class="font-medium text-slate-200">Day ${d.day}: ${escapeHtml(d.title)}</span>
-                <span class="text-xs text-slate-400">${d.isRest ? 'Rest' : `${d.items.length} exercises`}</span>
-              </div>`
+                (day) => {
+                  if (day.isRest) {
+                    return `
+              <article class="monthly-plan-day monthly-plan-rest">
+                <span class="monthly-plan-day-icon" aria-hidden="true">☼</span>
+                <div class="monthly-plan-day-copy">
+                  <span>DAY ${day.day} <i aria-hidden="true">·</i> RECOVERY</span>
+                  <strong>Active recovery or rest</strong>
+                  <p>${escapeHtml(day.suggestion || 'Take an easy walk or enjoy a full rest day.')}</p>
+                </div>
+                <span class="monthly-plan-day-tag">EASY</span>
+              </article>`;
+                  }
+
+                  const items = Array.isArray(day.items) ? day.items : [];
+                  const sessionTitle = String(day.title || 'Full-body session').replace(/^Day\s+\d+\s*/i, '');
+                  const prescription = items.length
+                    ? `${items.length} exercises · ${items[0].sets} sets each`
+                    : 'Exercise details unavailable';
+
+                  return `
+              <details class="monthly-plan-day monthly-plan-workout">
+                <summary class="monthly-plan-day-summary" aria-label="View exercises for Day ${day.day}">
+                  <span class="monthly-plan-day-icon" aria-hidden="true">↗</span>
+                  <span class="monthly-plan-day-copy">
+                    <span>DAY ${day.day} <i aria-hidden="true">·</i> STRENGTH</span>
+                    <strong>${escapeHtml(sessionTitle)}</strong>
+                    <p>${prescription}</p>
+                  </span>
+                  <span class="monthly-plan-day-tag">${items.length} MOVES</span>
+                  <span class="monthly-plan-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <ul class="monthly-plan-exercise-list">
+                  ${items.length
+                    ? items.map((item) => {
+                        const reps = item.reps === '30s' ? '30 sec' : `${escapeHtml(item.reps)} reps`;
+                        return `<li><span>${escapeHtml(item.name)}</span><strong>${escapeHtml(item.sets)} sets × ${reps}</strong></li>`;
+                      }).join('')
+                    : '<li><span>Exercise details are not available for this session.</span></li>'}
+                </ul>
+              </details>`;
+                }
               )
               .join('')}
           </div>
-        </div>`
+        </article>`;
+          }
         )
         .join('')}
+      </div>
     </div>
   `;
 
@@ -1304,37 +1502,225 @@ function renderPlan() {
   });
 }
 
+function getProgressDateKey(value) {
+  if (value instanceof Date && Number.isFinite(value.getTime())) {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+  if (value === null || value === undefined || value === '') return null;
+
+  const raw = String(value).trim();
+  const datePrefix = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?=$|[T\s])/);
+  if (datePrefix) {
+    const [, yearText, monthText, dayText] = datePrefix;
+    const year = Number(yearText);
+    const month = Number(monthText);
+    const day = Number(dayText);
+    const parsedDate = new Date(year, month - 1, day);
+    if (
+      parsedDate.getFullYear() === year &&
+      parsedDate.getMonth() === month - 1 &&
+      parsedDate.getDate() === day
+    ) {
+      return `${yearText}-${monthText}-${dayText}`;
+    }
+    return null;
+  }
+
+  const parsed = new Date(raw);
+  if (!Number.isFinite(parsed.getTime())) return null;
+  const year = parsed.getFullYear();
+  const month = String(parsed.getMonth() + 1).padStart(2, '0');
+  const day = String(parsed.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getDateFromProgressKey(key) {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function getRecentWorkoutStreak(logs) {
+  const workoutDays = new Set(
+    logs.map((log) => getProgressDateKey(log.date ?? log.createdAt ?? log.created_at)).filter(Boolean)
+  );
+  if (workoutDays.size === 0) return 0;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayKey = getProgressDateKey(today);
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayKey = getProgressDateKey(yesterday);
+  const latestKey = [...workoutDays].sort().pop();
+
+  if (latestKey !== todayKey && latestKey !== yesterdayKey) return 0;
+
+  let streak = 0;
+  const cursor = getDateFromProgressKey(latestKey);
+  while (workoutDays.has(getProgressDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+function buildWorkoutActivityChart(days) {
+  const width = 640;
+  const height = 236;
+  const left = 38;
+  const right = 18;
+  const top = 18;
+  const baseline = 188;
+  const plotHeight = baseline - top;
+  const plotWidth = width - left - right;
+  const maxCount = Math.max(1, ...days.map((day) => day.workouts));
+  const axisMax = Math.max(3, Math.ceil(maxCount / 3) * 3);
+  const slot = plotWidth / days.length;
+  const barWidth = Math.min(42, slot * 0.52);
+  const ticks = [axisMax, axisMax * (2 / 3), axisMax / 3, 0];
+  const grid = ticks.map((tick) => {
+    const y = baseline - (tick / axisMax) * plotHeight;
+    return `<line class="progress-grid-line" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" />
+      <text class="progress-axis-label" x="${left - 10}" y="${y + 4}" text-anchor="end">${tick}</text>`;
+  }).join('');
+  const bars = days.map((day, index) => {
+    const x = left + slot * index + (slot - barWidth) / 2;
+    const barHeight = day.workouts ? Math.max(4, (day.workouts / axisMax) * plotHeight) : 2;
+    const y = baseline - barHeight;
+    const fill = day.workouts ? '#4A9DAE' : '#D5CDB6';
+    const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(day.date);
+    return `<g>
+      <title>${dateLabel}: ${day.workouts} ${day.workouts === 1 ? 'workout' : 'workouts'}</title>
+      <rect class="progress-bar" style="--bar-delay:${index * 55}ms" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="7" fill="${fill}" />
+      <text class="progress-axis-label" x="${x + barWidth / 2}" y="216" text-anchor="middle">${day.label}</text>
+    </g>`;
+  }).join('');
+  const total = days.reduce((sum, day) => sum + day.workouts, 0);
+
+  return `<figure class="progress-chart-figure" role="img" aria-label="Workout activity for the last seven days: ${total} saved sessions.">
+    <svg class="progress-chart-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+      <title>Workouts logged by day for the last seven days</title>${grid}${bars}
+    </svg>
+    <figcaption class="progress-chart-note">${total ? 'Counts include saved workouts only.' : 'Log a workout to start building your activity graph.'}</figcaption>
+  </figure>`;
+}
+
+function buildFormScoreChart(scores) {
+  const width = 640;
+  const height = 236;
+  const left = 38;
+  const right = 18;
+  const top = 18;
+  const baseline = 188;
+  const plotHeight = baseline - top;
+  const plotWidth = width - left - right;
+  const ticks = [100, 50, 0];
+  const grid = ticks.map((tick) => {
+    const y = top + ((100 - tick) / 100) * plotHeight;
+    return `<line class="progress-grid-line" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" />
+      <text class="progress-axis-label" x="${left - 10}" y="${y + 4}" text-anchor="end">${tick}</text>`;
+  }).join('');
+  const points = scores.slice(-8).map((session, index, list) => {
+    const x = list.length === 1 ? left + plotWidth / 2 : left + (plotWidth * index) / (list.length - 1);
+    const y = top + ((100 - session.score) / 100) * plotHeight;
+    const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(getDateFromProgressKey(session.dateKey));
+    return { x, y, session, dateLabel };
+  });
+  const path = points.length > 1
+    ? `<path class="progress-score-line" pathLength="1000" d="${points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ')}" />`
+    : '';
+  const markers = points.map((point) => `<g>
+    <title>${point.session.score}% form score on ${point.dateLabel}</title>
+    <circle class="progress-score-point" cx="${point.x}" cy="${point.y}" r="5" />
+    <text class="progress-axis-label" x="${point.x}" y="216" text-anchor="middle">${point.dateLabel}</text>
+  </g>`).join('');
+  const empty = points.length === 0
+    ? '<text class="progress-empty-label" x="330" y="106" text-anchor="middle">No form checks recorded yet</text>'
+    : '';
+
+  return `<figure class="progress-chart-figure" role="img" aria-label="${points.length ? `Form score trend from ${points.length} recent saved coaching checks.` : 'No form scores have been saved yet.'}">
+    <svg class="progress-chart-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+      <title>Recent saved coaching form scores</title>${grid}${path}${markers}${empty}
+    </svg>
+    <figcaption class="progress-chart-note">${points.length ? 'Scores are shown oldest to newest, up to the latest eight checks.' : 'Complete a camera or video form check to see your trend.'}</figcaption>
+  </figure>`;
+}
+
 function renderProgress() {
-  const logs = store.state.workoutLogs || [];
-  const live = store.state.liveSessions || [];
+  const logs = Array.isArray(store.state.workoutLogs)
+    ? store.state.workoutLogs.filter((log) => log && typeof log === 'object' && !Array.isArray(log))
+    : [];
+  const live = Array.isArray(store.state.liveSessions)
+    ? store.state.liveSessions.filter((session) => session && typeof session === 'object' && !Array.isArray(session))
+    : [];
 
-  if ($('stat-workouts')) $('stat-workouts').textContent = logs.length;
-  if ($('stat-streak')) $('stat-streak').textContent = `${Math.min(logs.length, 7)} days`;
+  if ($('stat-workouts')) $('stat-workouts').textContent = String(logs.length);
+  const streak = getRecentWorkoutStreak(logs);
+  if ($('stat-streak')) $('stat-streak').textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
 
-  const validScores = live.filter((s) => s.score !== null && s.score !== undefined);
+  const validScores = live.map((session) => {
+    if (session.score === null || session.score === undefined || session.score === '') return null;
+    const score = Number(session.score);
+    if (!Number.isFinite(score) || score < 0 || score > 100) return null;
+    return { score, dateKey: getProgressDateKey(session.date ?? session.createdAt ?? session.created_at) };
+  }).filter(Boolean);
   const avgForm = validScores.length
-    ? `${Math.round(validScores.reduce((a, b) => a + b.score, 0) / validScores.length)}%`
+    ? `${Math.round(validScores.reduce((sum, session) => sum + session.score, 0) / validScores.length)}%`
     : '—';
   if ($('stat-form-score')) $('stat-form-score').textContent = avgForm;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const activityDays = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(date.getDate() - (6 - index));
+    return {
+      date,
+      key: getProgressDateKey(date),
+      label: new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(date),
+      workouts: 0
+    };
+  });
+  const activityByDate = new Map(activityDays.map((day) => [day.key, day]));
+  logs.forEach((log) => {
+    const key = getProgressDateKey(log.date ?? log.createdAt ?? log.created_at);
+    const day = activityByDate.get(key);
+    if (day) day.workouts += 1;
+  });
+
+  const workoutChart = $('progress-workout-chart');
+  if (workoutChart) workoutChart.innerHTML = buildWorkoutActivityChart(activityDays);
+  const weekTotal = activityDays.reduce((sum, day) => sum + day.workouts, 0);
+  if ($('progress-week-total')) $('progress-week-total').textContent = `${weekTotal} ${weekTotal === 1 ? 'workout' : 'workouts'} this week`;
+
+  const formChart = $('progress-form-chart');
+  if (formChart) {
+    const datedScores = validScores
+      .filter((session) => session.dateKey)
+      .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    formChart.innerHTML = buildFormScoreChart(datedScores);
+  }
+
   const historyEl = $('progress-history');
   if (!historyEl) return;
-
-  historyEl.innerHTML =
-    logs.length === 0
-      ? '<p class="text-sm text-slate-400">Complete a workout on the Today tab to see your history here.</p>'
-      : logs
-          .map(
-            (l) => `
-          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 flex justify-between items-center text-sm">
-            <div>
-              <p class="font-semibold text-white">${escapeHtml(l.title)}</p>
-              <p class="text-xs text-slate-400">${escapeHtml(l.date)} • ${l.sets?.length || 0} sets logged</p>
-            </div>
-            <span class="text-emerald-400 font-medium">${l.durationMin} min</span>
-          </div>`
-          )
-          .join('');
+  historyEl.innerHTML = logs.length === 0
+    ? '<p class="text-sm text-[#4F5C5E] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-4 py-3">Complete a workout on the Today tab to see your history here.</p>'
+    : logs.map((log) => {
+      const date = getProgressDateKey(log.date ?? log.createdAt ?? log.created_at) || 'Date not recorded';
+      const setCount = Array.isArray(log.sets) ? log.sets.length : 0;
+      const duration = Number(log.durationMin ?? log.duration_min);
+      const durationLabel = Number.isFinite(duration) && duration > 0 ? `${duration} min` : '—';
+      return `<div class="progress-history-row flex flex-wrap justify-between items-center gap-3 p-3.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-sm">
+        <div>
+          <p class="font-semibold text-[#091315]">${escapeHtml(log.title || 'Workout session')}</p>
+          <p class="text-xs text-[#4F5C5E]">${escapeHtml(date)} • ${setCount} sets logged</p>
+        </div>
+        <span class="text-[#2A6B7A] font-semibold">${durationLabel}</span>
+      </div>`;
+    }).join('');
 }
 
 // ============================================================================
@@ -1391,26 +1777,142 @@ function analyzePrescriptionLocally(text) {
   };
 }
 
+const PRESCRIPTION_PDFJS_VERSION = '6.5.438';
+let prescriptionPdfJsPromise;
+
+async function extractPrescriptionPdfText(file) {
+  const cdnBase = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PRESCRIPTION_PDFJS_VERSION}/build`;
+  if (!prescriptionPdfJsPromise) {
+    prescriptionPdfJsPromise = import(`${cdnBase}/pdf.min.mjs`)
+      .then((pdfjs) => {
+        pdfjs.GlobalWorkerOptions.workerSrc = `${cdnBase}/pdf.worker.min.mjs`;
+        return pdfjs;
+      })
+      .catch((error) => {
+        prescriptionPdfJsPromise = null;
+        throw error;
+      });
+  }
+
+  const pdfjs = await prescriptionPdfJsPromise;
+  const loadingTask = pdfjs.getDocument({
+    data: await file.arrayBuffer(),
+    isEvalSupported: false,
+    useSystemFonts: true
+  });
+  const pdf = await loadingTask.promise;
+
+  try {
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      const { items } = await page.getTextContent();
+      let pageText = '';
+      items.forEach((item) => {
+        if (typeof item.str !== 'string') return;
+        pageText += `${item.str}${item.hasEOL ? '\n' : ' '}`;
+      });
+      pages.push(pageText.trim());
+    }
+    return pages.join('\n').trim();
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
+function isPrescriptionPdf(file) {
+  return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+}
+
+function isPrescriptionTextFile(file) {
+  return file.type === 'text/plain' || /\.txt$/i.test(file.name);
+}
+
+async function readPrescriptionUploadText(file) {
+  if (isPrescriptionPdf(file)) return extractPrescriptionPdfText(file);
+  if (isPrescriptionTextFile(file)) return (await file.text()).trim();
+  return '';
+}
+
 function bindPrescriptionPage() {
+  const fileTextPromises = new WeakMap();
+  const getFileText = (file) => {
+    if (!fileTextPromises.has(file)) {
+      fileTextPromises.set(file, readPrescriptionUploadText(file));
+    }
+    return fileTextPromises.get(file);
+  };
+  const hidePreviousResults = () => $('rx-results-container')?.classList.add('hidden');
+  const fileStatus = $('rx-file-status');
+  const defaultFileStatus = 'PDF text extraction runs in your browser. Scanned PDFs and images need notes pasted.';
+
   document.querySelectorAll('[data-rx-sample]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if ($('rx-text-input')) $('rx-text-input').value = btn.dataset.rxSample;
       if ($('rx-consent-check')) $('rx-consent-check').checked = true;
+      hidePreviousResults();
     });
   });
 
-  $('rx-file-input')?.addEventListener('change', () => {
+  $('rx-text-input')?.addEventListener('input', hidePreviousResults);
+
+  $('rx-file-input')?.addEventListener('change', async () => {
     const file = $('rx-file-input').files?.[0];
+    hidePreviousResults();
     if (file && file.type.startsWith('image/') && $('rx-image-preview')) {
       $('rx-image-preview').src = URL.createObjectURL(file);
       $('rx-image-preview-wrap')?.classList.remove('hidden');
     } else {
       $('rx-image-preview-wrap')?.classList.add('hidden');
     }
-    if (file && (file.type === 'text/plain' || /\.txt$/i.test(file.name)) && $('rx-text-input')) {
-      file.text().then((txt) => {
-        $('rx-text-input').value = txt;
-      });
+
+    if (!file) {
+      if (fileStatus) fileStatus.textContent = defaultFileStatus;
+      return;
+    }
+
+    const isPdf = isPrescriptionPdf(file);
+    const isText = isPrescriptionTextFile(file);
+    if (!isPdf && !isText) {
+      if (fileStatus) {
+        fileStatus.textContent = file.type.startsWith('image/')
+          ? 'Image text is not extracted yet. Paste the prescription text into the notes field.'
+          : 'Choose a TXT or PDF file, or paste the prescription text into the notes field.';
+      }
+      return;
+    }
+
+    if (fileStatus) fileStatus.textContent = isPdf ? 'Extracting selectable PDF text in your browser…' : 'Reading TXT file…';
+    try {
+      const text = await getFileText(file);
+      if (file !== $('rx-file-input')?.files?.[0]) return;
+      if (text) {
+        const notesInput = $('rx-text-input');
+        if (notesInput) {
+          if (isText) {
+            notesInput.value = text;
+          } else {
+            const existingNotes = notesInput.value.trim();
+            notesInput.value = existingNotes && !existingNotes.includes(text)
+              ? `${existingNotes}\n\n${text}`
+              : existingNotes || text;
+          }
+        }
+        if (fileStatus) fileStatus.textContent = isPdf
+          ? 'PDF text extracted. Review or edit it before analysis.'
+          : 'TXT text loaded. Review or edit it before analysis.';
+      } else if (fileStatus) {
+        fileStatus.textContent = isPdf
+          ? 'No selectable text found. This may be a scanned PDF; paste its text into the notes field.'
+          : 'The TXT file is empty. Add prescription text to the notes field.';
+      }
+    } catch (error) {
+      if (file !== $('rx-file-input')?.files?.[0]) return;
+      fileTextPromises.delete(file);
+      console.error('Unable to read the prescription file:', error);
+      if (fileStatus) fileStatus.textContent = isPdf
+        ? 'Unable to read this PDF. Check that it opens correctly, or paste its text into the notes field.'
+        : 'Unable to read this TXT file. Paste its text into the notes field.';
     }
   });
 
@@ -1419,6 +1921,7 @@ function bindPrescriptionPage() {
     if ($('rx-text-input')) $('rx-text-input').value = '';
     $('rx-image-preview-wrap')?.classList.add('hidden');
     $('rx-results-container')?.classList.add('hidden');
+    if (fileStatus) fileStatus.textContent = defaultFileStatus;
   });
 
   $('form-prescription-analyze')?.addEventListener('submit', async (e) => {
@@ -1427,17 +1930,28 @@ function bindPrescriptionPage() {
     const file = $('rx-file-input')?.files?.[0];
     const notesText = ($('rx-text-input')?.value || '').trim();
     let prescriptionText = notesText;
-    if (file && (file.type === 'text/plain' || /\.txt$/i.test(file.name))) {
-      const fileText = (await file.text()).trim();
-      if (!prescriptionText.includes(fileText)) {
-        prescriptionText = [prescriptionText, fileText].filter(Boolean).join('\n').trim();
+    hidePreviousResults();
+    if (file && (isPrescriptionTextFile(file) || isPrescriptionPdf(file))) {
+      try {
+        const fileText = (await getFileText(file)).trim();
+        if (!prescriptionText.includes(fileText)) {
+          prescriptionText = [prescriptionText, fileText].filter(Boolean).join('\n').trim();
+        }
+      } catch (error) {
+        console.error('Unable to read the prescription file:', error);
+        if (fileStatus) fileStatus.textContent = isPrescriptionPdf(file)
+          ? 'Unable to read this PDF. Check that it opens correctly, or paste its text into the notes field.'
+          : 'Unable to read this TXT file. Paste its text into the notes field.';
+        return alert('We could not read this file. Paste the prescription text into the notes field, then try again.');
       }
     }
     if (!file && !prescriptionText) return alert('Please upload a prescription file or enter prescription notes.');
     if (file && !prescriptionText) {
-      return alert(/\.txt$/i.test(file.name)
+      return alert(isPrescriptionTextFile(file)
         ? 'The TXT file is empty. Add prescription text to the notes field.'
-        : 'We cannot read text from image or PDF uploads yet. Paste the prescription text into the notes field for tailored guidance.');
+        : isPrescriptionPdf(file)
+          ? 'No selectable text could be read from this PDF. It may be scanned; paste its text into the notes field for tailored guidance.'
+          : 'Text cannot be extracted from this image yet. Paste the prescription text into the notes field for tailored guidance.');
     }
 
     const submitBtn = $('btn-rx-submit');
@@ -1753,10 +2267,13 @@ function renderProfile() {
   const screenBanner = $('prof-screening-banner');
   if (screenBanner) {
     if (!store.state.screening.completed) {
+      screenBanner.dataset.screeningState = 'pending';
       screenBanner.innerHTML = '<strong>Screening Pending:</strong> Complete the PAR-Q+ check so we can tailor safe movement limits.';
     } else if (store.state.screening.riskFlagged) {
+      screenBanner.dataset.screeningState = 'caution';
       screenBanner.innerHTML = '<strong>Doctor Check Advised:</strong> Gentle movement mode active.';
     } else {
+      screenBanner.dataset.screeningState = 'cleared';
       screenBanner.innerHTML = '<strong>Screening Cleared:</strong> Standard training intensity active.';
     }
   }

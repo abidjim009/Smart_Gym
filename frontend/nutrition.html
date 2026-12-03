@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Gym — Diet Plan</title>
+  <title>Smart Gym — Diet Planner</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./tailwind.generated.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -33,7 +33,7 @@
     #diet-plan-page h3,
     #diet-plan-page button,
     #diet-plan-page .font-display {
-      font-family: "Oswald", "Plus Jakarta Sans", sans-serif;
+      font-family: "Plus Jakarta Sans", sans-serif;
     }
 
     #diet-plan-page header {
@@ -130,6 +130,134 @@
       accent-color: var(--teal) !important;
     }
 
+    #diet-plan-page {
+      background-image:
+        radial-gradient(circle at 90% 4%, rgba(74, 157, 174, 0.14), transparent 25rem),
+        linear-gradient(180deg, #F6F2E8 0%, #EAE4D4 100%) !important;
+    }
+
+    #diet-plan-page header {
+      box-shadow: 0 1px 0 rgba(9, 19, 21, 0.06);
+    }
+
+    #diet-plan-page .diet-hero {
+      position: relative;
+      overflow: hidden;
+      background: #091315;
+      color: #F6F2E8;
+      border: 1px solid rgba(9, 19, 21, 0.12);
+      box-shadow: 0 22px 50px -32px rgba(9, 19, 21, 0.55);
+    }
+
+    #diet-plan-page .diet-hero::after {
+      content: "";
+      position: absolute;
+      width: 21rem;
+      height: 21rem;
+      right: -5rem;
+      top: -12rem;
+      border-radius: 9999px;
+      background: rgba(74, 157, 174, 0.36);
+      filter: blur(2px);
+      pointer-events: none;
+    }
+
+    #diet-plan-page .diet-panel {
+      border-radius: 1.25rem;
+      box-shadow: 0 12px 30px -26px rgba(9, 19, 21, 0.48);
+    }
+
+    #diet-plan-page .diet-stat {
+      min-height: 7rem;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    #diet-plan-page .diet-stat:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 28px -24px rgba(9, 19, 21, 0.65);
+    }
+
+    #diet-plan-page .nutrition-food + span {
+      color: var(--ink);
+    }
+
+    #diet-plan-page .food-choice {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .5rem .6rem;
+      border: 1px solid transparent;
+      border-radius: .7rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    #diet-plan-page .food-choice:hover {
+      background: var(--teal-tint);
+      border-color: #B7D8DF;
+    }
+
+    #diet-plan-page .food-choice:active {
+      transform: scale(0.99);
+    }
+
+    @keyframes diet-page-enter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      #diet-plan-page > header {
+        animation: diet-page-enter 260ms ease-out both;
+      }
+
+      #diet-plan-page > main > section {
+        animation: diet-page-enter 340ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+
+      #diet-plan-page > main > section:nth-child(2) { animation-delay: 50ms; }
+      #diet-plan-page > main > section:nth-child(3) { animation-delay: 100ms; }
+
+      :where(#diet-plan-page) :where(button, a, [role="button"]) {
+        transition: filter 140ms ease-out;
+      }
+
+      :where(#diet-plan-page) :where(button, a, [role="button"]):active:not(:disabled) {
+        filter: brightness(0.96);
+      }
+    }
+
+    #diet-plan-page .nutrition-complete {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    #diet-plan-page .diet-notice {
+      background: #E4EFF1;
+      border: 1px solid #B7D8DF;
+      color: #2A6B7A;
+    }
+
+    #diet-plan-page .meal-target {
+      background: #F6F2E8;
+      border: 1px solid #D5CDB6;
+      color: #2B3A3D;
+    }
+
+    #diet-plan-page :focus-visible {
+      outline: 3px solid rgba(74, 157, 174, 0.55);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #diet-plan-page *,
+      #diet-plan-page *::before,
+      #diet-plan-page *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
     @media print {
       @page {
         size: A4;
@@ -147,6 +275,8 @@
       #diet-plan-page #btn-save-plan,
       #diet-plan-page #btn-export-diet,
       #diet-plan-page #btn-print-diet,
+      #diet-plan-page #btn-export-diet-bottom,
+      #diet-plan-page #btn-print-diet-bottom,
       #diet-plan-page .nutrition-complete,
       #diet-plan-page label:has(.nutrition-complete) {
         display: none !important;
@@ -187,11 +317,11 @@
       <div class="flex items-center gap-3">
         <a href="./index.html" class="text-sm text-slate-400 hover:text-white transition">&larr; Dashboard</a>
         <span class="text-slate-700">|</span>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-400">Smart Gym Diet Plan</h1>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-emerald-400">Diet Planner</h1>
       </div>
       <div class="flex items-center gap-3">
         <span id="sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          Offline / Local Mode
+          Demo mode · saved on this device
         </span>
         <button id="btn-export-diet" type="button"
           class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
@@ -205,15 +335,32 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+    <section class="diet-hero lg:col-span-12 rounded-[1.75rem] p-6 sm:p-9">
+      <div class="relative z-10 max-w-3xl">
+        <p class="text-xs font-bold uppercase tracking-[.2em] text-[#8CC7D1]">Smart Gym · Daily nutrition</p>
+        <h2 class="mt-3 text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight text-[#F6F2E8]">
+          Your plan, built around <span class="text-[#75B9C5]">your training.</span>
+        </h2>
+        <p class="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-[#D5CDB6]">
+          Set a realistic target, choose foods you enjoy, and shape a flexible day of meals.
+          Estimates are a starting point—not a medical prescription.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+          <span class="rounded-full bg-white/10 px-3 py-1.5 text-[#F6F2E8]">Evidence-informed estimates</span>
+          <span id="plan-mode-pill" class="rounded-full bg-[#4A9DAE]/20 px-3 py-1.5 text-[#A7D8E0]">Guest · saved on this device</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Left Column: Athlete Profile & Nutrition Inputs -->
     <section class="lg:col-span-4 space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+      <div class="diet-panel bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-white">Athlete Profile</h2>
+          <h2 class="text-lg font-bold text-white">Your details</h2>
           <button id="btn-load-profile" type="button"
             class="text-xs text-emerald-400 hover:text-emerald-300 underline">
-            Sync Saved Metrics
+            Use saved metrics
           </button>
         </div>
 
@@ -251,10 +398,10 @@
             <label class="block text-xs text-slate-400 mb-1" for="goal">Primary Goal</label>
             <select id="goal" name="goal"
               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-              <option value="muscle_gain">Lean Muscle Gain (+350 kcal)</option>
+              <option value="muscle_gain">Build muscle (small surplus)</option>
               <option value="performance" selected>Athletic Performance (Maintenance)</option>
-              <option value="fat_loss">Fat Loss / Cut (-450 kcal)</option>
-              <option value="recomp">Body Recomposition (-150 kcal, High Protein)</option>
+              <option value="fat_loss">Gradual fat loss (small deficit)</option>
+              <option value="recomp">Body recomposition (near maintenance)</option>
             </select>
           </div>
 
@@ -262,7 +409,7 @@
             <label class="block text-xs text-slate-400 mb-1" for="activity">Training Load</label>
             <select id="activity" name="activity"
               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
-              <option value="1.375">Light (1–3 sessions/week)</option>
+              <option value="1.375">Light (1–3 active days/week)</option>
               <option value="1.55" selected>Moderate (4–5 sessions/week)</option>
               <option value="1.725">High (6–7 intense sessions/week)</option>
               <option value="1.9">Two-a-Day / Competitive Athlete</option>
@@ -275,10 +422,10 @@
               <select id="dietType" name="dietType"
                 class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
                 <option value="balanced" selected>Balanced Athlete</option>
-                <option value="halal">Halal High-Protein</option>
+                <option value="halal">Halal-friendly (verify certification)</option>
                 <option value="vegetarian">Vegetarian</option>
                 <option value="vegan">Vegan</option>
-                <option value="keto">Low-Carb / Keto</option>
+                <option value="keto">Lower-carb preference</option>
               </select>
             </div>
             <div>
@@ -292,29 +439,29 @@
             </div>
           </div>
 
-          <details class="rounded-xl border border-slate-700 bg-slate-950/70 p-4" open>
-            <summary class="cursor-pointer text-sm font-semibold text-white">Choose Foods</summary>
-            <p class="mt-2 text-xs text-slate-400">Select foods you enjoy. We’ll use them in your meal plan; unselected groups use diet-appropriate defaults.</p>
+          <details class="rounded-xl border border-slate-700 bg-slate-950/70 p-4">
+            <summary class="cursor-pointer text-sm font-semibold text-white">Foods you enjoy</summary>
+            <p class="mt-2 text-xs text-slate-400">Choose foods to include. Food options adjust to your eating style and listed exclusions.</p>
             <div class="mt-4 space-y-4">
               <fieldset>
                 <legend class="mb-2 text-xs font-semibold text-slate-300">Protein</legend>
                 <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="chicken" checked /> Chicken</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="salmon" /> Salmon</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="eggs" /> Eggs</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="greek_yogurt" /> Greek yogurt</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="tofu" /> Tofu</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="lentils" /> Lentils</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="chickpeas" /> Chickpeas</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="turkey" /> Turkey</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="lean_beef" /> Lean beef</label>
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="black_beans" /> Black beans</label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="chicken" checked /> <span>Chicken</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="salmon" /> <span>Salmon</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="eggs" /> <span>Eggs</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="greek_yogurt" /> <span>Greek yogurt</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="tofu" /> <span>Tofu</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="lentils" /> <span>Lentils</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="chickpeas" /> <span>Chickpeas</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="turkey" /> <span>Turkey</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="lean_beef" /> <span>Lean beef</span></label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="black_beans" /> <span>Black beans</span></label>
                 </div>
               </fieldset>
               <fieldset>
                 <legend class="mb-2 text-xs font-semibold text-slate-300">Carbohydrates</legend>
                 <div class="grid grid-cols-2 gap-2 text-sm text-slate-300">
-                  <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="brown_rice" checked /> Brown rice</label>
+                  <label class="food-choice"><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="brown_rice" checked /> <span>Brown rice</span></label>
                   <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="white_rice" /> White rice</label>
                   <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="oats" /> Oats</label>
                   <label><input class="nutrition-food accent-emerald-500" type="checkbox" name="selectedFoods" value="quinoa" /> Quinoa</label>
@@ -362,13 +509,20 @@
             <label class="block text-xs text-slate-400 mb-1" for="allergies">Allergies / Excluded Foods</label>
             <input id="allergies" name="allergies" type="text" placeholder="e.g., peanuts, dairy, shellfish"
               class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">Comma-separate foods to avoid. This planner is not an allergy-safety system; always check product labels.</p>
           </div>
 
           <button type="submit" id="btn-generate"
             class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shadow-md">
-            Generate Complete Diet Plan
+            Build my day
           </button>
+          <p id="nutrition-feedback" class="min-h-5 text-xs text-slate-500" role="status" aria-live="polite"></p>
         </form>
+      </div>
+      <div class="diet-notice rounded-2xl p-4 text-xs leading-relaxed">
+        <strong>How targets are estimated</strong>
+        <p class="mt-1">Calories start with the Mifflin–St Jeor resting-energy estimate and an activity multiplier. Protein uses a reference-weight estimate; fat is kept within a general range and carbohydrates fill the remaining energy. Lower-carb mode is not a therapeutic keto plan.</p>
+        <p class="mt-2">This adult planner will not generate plans for anyone under 18. If pregnant, managing a medical condition, or recovering from disordered eating, use a qualified dietitian or clinician.</p>
       </div>
     </section>
 
@@ -376,38 +530,38 @@
     <section class="lg:col-span-8 space-y-6">
       <!-- Daily Targets Summary -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="diet-panel diet-stat bg-slate-900 border border-slate-800 rounded-xl p-4">
           <p class="text-xs text-slate-400">Daily Calories</p>
           <p id="target-calories" class="text-2xl font-bold text-white mt-1">—</p>
           <p id="target-tdee" class="text-[11px] text-slate-500 mt-0.5">TDEE: —</p>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="diet-panel diet-stat bg-slate-900 border border-slate-800 rounded-xl p-4">
           <p class="text-xs text-slate-400">Protein</p>
           <p id="target-protein" class="text-2xl font-bold text-emerald-400 mt-1">—</p>
           <p id="target-protein-pct" class="text-[11px] text-slate-500 mt-0.5">—</p>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="diet-panel diet-stat bg-slate-900 border border-slate-800 rounded-xl p-4">
           <p class="text-xs text-slate-400">Carbohydrates</p>
           <p id="target-carbs" class="text-2xl font-bold text-sky-400 mt-1">—</p>
           <p id="target-carbs-pct" class="text-[11px] text-slate-500 mt-0.5">—</p>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="diet-panel diet-stat bg-slate-900 border border-slate-800 rounded-xl p-4">
           <p class="text-xs text-slate-400">Healthy Fats</p>
           <p id="target-fats" class="text-2xl font-bold text-amber-400 mt-1">—</p>
           <p id="target-fats-pct" class="text-[11px] text-slate-500 mt-0.5">—</p>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1">
+        <div class="diet-panel diet-stat bg-slate-900 border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1">
           <p class="text-xs text-slate-400">Hydration</p>
           <p id="target-water" class="text-2xl font-bold text-cyan-400 mt-1">—</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">+ Electrolytes</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Starting estimate</p>
         </div>
       </div>
 
       <!-- Daily Adherence Progress Bar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <div class="diet-panel bg-slate-900 border border-slate-800 rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
-            <h3 class="text-sm font-semibold text-white">Today's Meal Adherence</h3>
+            <h3 class="text-sm font-bold text-white">Today's meal progress</h3>
             <p id="adherence-subtitle" class="text-xs text-slate-400">Check off meals as you complete them</p>
           </div>
           <button id="btn-save-plan" type="button"
@@ -421,7 +575,26 @@
       </div>
 
       <!-- Generated Meal Cards Container -->
-      <div id="meals-container" class="space-y-4"></div>
+      <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[.16em] text-[#2A6B7A]">Your flexible day</p>
+          <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-[#091315]">Meal outline</h2>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-export-diet-bottom" type="button" class="rounded-xl border border-[#D5CDB6] bg-[#F6F2E8] px-3 py-2 text-xs font-bold text-[#091315] hover:bg-white">Export plan</button>
+          <button id="btn-print-diet-bottom" type="button" class="rounded-xl bg-[#091315] px-3 py-2 text-xs font-bold text-white hover:bg-[#2B3A3D]">Print</button>
+        </div>
+      </div>
+      <p class="rounded-xl border border-[#D5CDB6] bg-[#F6F2E8] px-4 py-3 text-xs leading-relaxed text-[#4F5C5E]">
+        Meal calories and macros are split from your daily estimate. Food choices are flexible examples, not weighed recipes or verified allergen-safe meals.
+      </p>
+      <div id="meals-container" class="space-y-4">
+        <div class="diet-panel rounded-2xl border border-[#D5CDB6] bg-[#F6F2E8] p-8 text-center">
+          <p class="text-3xl" aria-hidden="true">✦</p>
+          <h3 class="mt-3 text-lg font-bold text-[#091315]">Your plan starts here</h3>
+          <p class="mt-1 text-sm text-[#4F5C5E]">Add your details and choose <strong>Build my day</strong> to see estimated targets and a meal outline.</p>
+        </div>
+      </div>
     </section>
   </main>
 

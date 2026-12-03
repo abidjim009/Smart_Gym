@@ -4,7 +4,6 @@ import { pool } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
-const ML_URL = () => process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000';
 
 const nutritionInputSchema = z.object({
   age: z.number().int().min(14).max(90),
@@ -12,7 +11,7 @@ const nutritionInputSchema = z.object({
   weight: z.number().min(35).max(250),
   height: z.number().min(120).max(230),
   goal: z.enum(['muscle_gain', 'performance', 'fat_loss', 'recomp']),
-  activity: z.string(),
+  activity: z.enum(['1.375', '1.55', '1.725', '1.9']),
   dietType: z.enum(['balanced', 'halal', 'vegetarian', 'vegan', 'keto']),
   mealsPerDay: z.number().int().min(3).max(5),
   allergies: z.string().max(250).optional().default(''),
@@ -29,61 +28,79 @@ function computeTargets(inputs) {
     ? 10 * inputs.weight + 6.25 * inputs.height - 5 * inputs.age + 5
     : 10 * inputs.weight + 6.25 * inputs.height - 5 * inputs.age - 161;
 
-  const tdee = Math.round(bmr * Number(inputs.activity || 1.55));
-  const delta = { muscle_gain: 350, performance: 0, fat_loss: -450, recomp: -150 }[inputs.goal] ?? 0;
-  const calories = Math.max(1300, tdee + delta);
-  const proteinG = Math.round(inputs.weight * (inputs.goal === 'fat_loss' || inputs.goal === 'recomp' ? 2.2 : 1.9));
-  const fatG = inputs.dietType === 'keto'
-    ? Math.round((calories - proteinG * 4 - 140) / 9)
-    : Math.round((calories * 0.26) / 9);
+  const activityFactor = Math.min(1.9, Math.max(1.2, Number(inputs.activity || 1.55)));
+  const tdee = Math.round(bmr * activityFactor);
+  const isMinor = inputs.age < 18;
+  const delta = isMinor
+    ? 0
+    : {
+      muscle_gain: Math.min(300, Math.round(tdee * 0.05)),
+      performance: 0,
+      fat_loss: -Math.min(500, Math.round(tdee * 0.1)),
+      recomp: 0
+    }[inputs.goal] ?? 0;
+  const calories = Math.max(0, tdee + delta);
+  const referenceWeight = Math.min(inputs.weight, 25 * (inputs.height / 100) ** 2);
+  const proteinG = Math.round(referenceWeight * (inputs.goal === 'fat_loss' && !isMinor ? 1.8 : 1.6));
   const carbsG = inputs.dietType === 'keto'
-    ? 35
-    : Math.max(50, Math.round((calories - proteinG * 4 - fatG * 9) / 4));
+    ? Math.round(calories * 0.15 / 4)
+    : 0;
+  const fatG = inputs.dietType === 'keto'
+    ? Math.max(0, Math.round((calories - proteinG * 4 - carbsG * 4) / 9))
+    : Math.round(Math.min(calories * 0.35 / 9, Math.max(calories * 0.2 / 9, referenceWeight * 0.6)));
+  const finalCarbsG = inputs.dietType === 'keto'
+    ? carbsG
+    : Math.max(0, Math.round((calories - proteinG * 4 - fatG * 9) / 4));
 
   return {
     bmr: Math.round(bmr),
     tdee,
     calories,
+    goalAdjustment: delta,
     proteinG,
-    carbsG,
+    carbsG: finalCarbsG,
     fatG,
-    waterLiters: Number(((inputs.weight * 0.035) + 0.6).toFixed(1)),
+    waterLiters: Number((inputs.weight * 0.03).toFixed(1)),
     proteinPct: Math.round((proteinG * 4 * 100) / calories),
-    carbsPct: Math.round((carbsG * 4 * 100) / calories),
-    fatPct: Math.round((fatG * 9 * 100) / calories)
+    carbsPct: Math.round((finalCarbsG * 4 * 100) / calories),
+    fatPct: Math.round((fatG * 9 * 100) / calories),
+    method: 'Mifflin–St Jeor estimate'
   };
 }
 
-function createMeals(inputs, targets) {
-  const slots = inputs.mealsPerDay === 3
-    ? ['breakfast', 'lunch', 'dinner']
-    : inputs.mealsPerDay === 4
-      ? ['breakfast', 'pre-workout', 'post-workout', 'dinner']
-      : ['breakfast', 'snack', 'lunch', 'post-workout', 'dinner'];
-  const labels = ['Meal 1', 'Meal 2', 'Meal 3', 'Meal 4', 'Meal 5'];
-  const proteins = {
-    vegan: 'Tofu or lentil protein bowl',
-    vegetarian: 'Egg and Greek yogurt protein bowl',
-    halal: 'Halal chicken and chickpea plate',
-    keto: 'Eggs, chicken, avocado, and olive oil',
-    balanced: 'Chicken, rice, vegetables, and olive oil'
-  };
+function splitTarget(total, shares) {
+  let remaining = total;
+  return shares.map((share, index) => {
+    const amount = index === shares.length - 1 ? remaining : Math.round(total * share);
+    remaining -= amount;
+    return amount;
+  });
+}
 
-  return slots.map((slot, index) => ({
+function createMeals(inputs, targets) {
+  const schedule = inputs.mealsPerDay === 3
+    ? [['breakfast', 0.3], ['lunch', 0.35], ['dinner', 0.35]]
+    : inputs.mealsPerDay === 4
+      ? [['breakfast', 0.25], ['lunch', 0.3], ['snack', 0.15], ['dinner', 0.3]]
+      : [['breakfast', 0.2], ['snack', 0.1], ['lunch', 0.25], ['snack', 0.15], ['dinner', 0.3]];
+  const labels = ['Meal 1', 'Meal 2', 'Meal 3', 'Meal 4', 'Meal 5'];
+  const shares = schedule.map(([, share]) => share);
+  const calories = splitTarget(targets.calories, shares);
+  const protein = splitTarget(targets.proteinG, shares);
+  const carbs = splitTarget(targets.carbsG, shares);
+  const fat = splitTarget(targets.fatG, shares);
+
+  return schedule.map(([slot], index) => ({
     uid: `m${index + 1}`,
     slot,
     label: labels[index],
-    title: proteins[inputs.dietType] || proteins.balanced,
-    timingNote: slot.includes('workout') ? 'Position around your training session' : 'Eat consistently at a comfortable time',
-    calories: Math.round(targets.calories / slots.length),
-    proteinG: Math.round(targets.proteinG / slots.length),
-    carbsG: Math.round(targets.carbsG / slots.length),
-    fatG: Math.round(targets.fatG / slots.length),
-    items: [
-      proteins[inputs.dietType] || proteins.balanced,
-      'Fruit or vegetables',
-      'Water and electrolytes as needed'
-    ]
+    title: 'Meal outline',
+    timingNote: 'Adjust timing to your routine and training schedule',
+    calories: calories[index],
+    proteinG: protein[index],
+    carbsG: carbs[index],
+    fatG: fat[index],
+    items: []
   }));
 }
 
@@ -113,6 +130,16 @@ router.get('/current', requireAuth, async (req, res) => {
 router.post('/save', requireAuth, async (req, res) => {
   try {
     const parsed = nutritionInputSchema.parse(req.body.inputs);
+    if (parsed.age < 18) {
+      return res.status(422).json({ error: 'Plans based on adult estimates cannot be saved for users under 18.' });
+    }
+    const bmi = parsed.weight / ((parsed.height / 100) ** 2);
+    if (parsed.goal === 'fat_loss' && bmi < 18.5) {
+      return res.status(422).json({ error: 'A weight-loss plan is not saved for a low BMI.' });
+    }
+    if (computeTargets(parsed).calories < 1200) {
+      return res.status(422).json({ error: 'A very low energy estimate cannot be saved as an automated plan.' });
+    }
     const { targets, meals } = req.body;
 
     await pool.query(
@@ -129,46 +156,24 @@ router.post('/save', requireAuth, async (req, res) => {
 router.post('/generate', requireAuth, async (req, res) => {
   try {
     const inputs = nutritionInputSchema.parse(req.body);
-    const fallbackTargets = computeTargets(inputs);
-
-    try {
-      const mlResponse = await fetch(`${ML_URL()}/predict/nutrition`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(inputs)
-      });
-      const prediction = await mlResponse.json();
-      if (!mlResponse.ok) throw new Error(prediction.detail || 'Diet ML service request failed');
-
-      const targets = {
-        bmr: prediction.bmr,
-        tdee: prediction.tdee,
-        calories: prediction.calories,
-        proteinG: prediction.proteinG,
-        carbsG: prediction.carbsG,
-        fatG: prediction.fatG,
-        waterLiters: prediction.waterLiters,
-        proteinPct: prediction.proteinPct,
-        carbsPct: prediction.carbsPct,
-        fatPct: prediction.fatPct,
-        bmi: prediction.bmi,
-        bmiCategory: prediction.bmiCategory,
-        recommendedDietStrategy: prediction.recommendedDietStrategy,
-        strategyProbabilities: prediction.strategyProbabilities,
-        source: prediction.source,
-        modelVersion: prediction.modelVersion
-      };
-
-      res.json({ inputs, targets, meals: createMeals(inputs, targets) });
-    } catch (mlError) {
-      res.json({
-        inputs,
-        targets: fallbackTargets,
-        meals: createMeals(inputs, fallbackTargets),
-        source: 'local_fallback',
-        warning: 'Diet ML service offline; deterministic local targets generated.'
-      });
+    if (inputs.age < 18) {
+      return res.status(422).json({ error: 'This planner uses adult estimates. Consult a qualified dietitian or clinician for users under 18.' });
     }
+    const bmi = inputs.weight / ((inputs.height / 100) ** 2);
+    if (inputs.goal === 'fat_loss' && bmi < 18.5) {
+      return res.status(422).json({ error: 'A weight-loss target is not generated for a low BMI. Consult a qualified professional.' });
+    }
+    const targets = computeTargets(inputs);
+    if (targets.calories < 1200) {
+      return res.status(422).json({ error: 'This profile produces a very low energy estimate. Consult a qualified dietitian.' });
+    }
+    res.json({
+      inputs,
+      targets,
+      meals: createMeals(inputs, targets),
+      source: 'formula_estimate',
+      warning: 'Targets are estimates based on a general formula and are not medical advice.'
+    });
   } catch (err) {
     res.status(400).json({ error: err.message || 'Failed to generate nutrition plan' });
   }

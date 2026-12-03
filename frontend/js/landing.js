@@ -142,7 +142,7 @@ const MANUAL_STEPS = [
     tag: 'Step 05 of 06 • Nutrition',
     title: 'Create a Food Plan That Fits Your Preferences',
     summary:
-      'Open Diet Plan to set your body metrics, goal, training load, diet preference, and meals per day. Select foods from the protein, carbohydrate, vegetable, fruit, and healthy-fat groups, then generate your targets and meal ideas.',
+      'Open Diet Planner to set your body metrics, goal, training load, diet preference, and meals per day. Select foods from the protein, carbohydrate, vegetable, fruit, and healthy-fat groups, then generate estimated targets and a flexible meal outline.',
     checklist: [
       'Choose the foods you enjoy; the available choices adjust to your diet preference.',
       'Review calories, macros, hydration, and meal adherence as estimates.',
@@ -290,36 +290,51 @@ function bindLandingInteractivity() {
   document.getElementById('btn-manual-next')?.addEventListener('click', () => renderManualStep(currentManualIdx + 1));
 }
 
+function initLandingMotion() {
+  const landing = document.getElementById('landing-page');
+  if (
+    !landing ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    !('IntersectionObserver' in window)
+  ) return;
+
+  const targets = landing.querySelectorAll(
+    'main > section > div > :first-child, main > section .lp-card, #strength-pillar-tabs > *, #manual-step-buttons > *'
+  );
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      currentObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+
+  targets.forEach((target, index) => {
+    target.classList.add('lp-reveal');
+    target.style.setProperty('--lp-reveal-delay', `${Math.min(index % 6, 5) * 65}ms`);
+    observer.observe(target);
+  });
+}
+
 export function initLandingAndAuth(onEnterMainApp) {
   const landing = document.getElementById('landing-page');
   const auth = document.getElementById('auth-page');
   const app = document.getElementById('main-app-shell');
 
   bindLandingInteractivity();
+  initLandingMotion();
 
   function showView(view) {
     landing?.classList.toggle('hidden', view !== 'landing');
     auth?.classList.toggle('hidden', view !== 'auth');
     app?.classList.toggle('hidden', view !== 'app');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, behavior });
   }
 
   function switchTab(tab) {
-    const isRegister = tab === 'register';
-    const btnReg = document.getElementById('tab-btn-register');
-    const btnLogin = document.getElementById('tab-btn-login');
-
-    document.getElementById('auth-panel-register')?.classList.toggle('hidden', !isRegister);
-    document.getElementById('auth-panel-login')?.classList.toggle('hidden', isRegister);
-
-    if (btnReg && btnLogin) {
-      btnReg.className = isRegister
-        ? 'flex-1 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold'
-        : 'flex-1 py-2.5 rounded-lg text-slate-400 text-sm';
-      btnLogin.className = !isRegister
-        ? 'flex-1 py-2.5 rounded-lg bg-sky-500 text-white text-sm font-bold'
-        : 'flex-1 py-2.5 rounded-lg text-slate-400 text-sm';
-    }
+    const targetTab = document.getElementById(tab === 'register' ? 'tab-btn-register' : 'tab-btn-login');
+    targetTab?.click();
   }
 
   window.openLandingPage = () => showView('landing');
@@ -407,6 +422,7 @@ export function initLandingAndAuth(onEnterMainApp) {
     const wUnit = document.getElementById('reg-weight-unit').value;
     const payload = {
       displayName: document.getElementById('reg-name').value.trim(),
+      username: document.getElementById('reg-username').value.trim(),
       email: document.getElementById('reg-email').value.trim(),
       password: document.getElementById('reg-password').value,
       age,
@@ -451,18 +467,18 @@ export function initLandingAndAuth(onEnterMainApp) {
     const err = document.getElementById('login-error');
     err?.classList.add('hidden');
 
-    const email = document.getElementById('login-email').value.trim();
+    const identifier = document.getElementById('login-identifier').value.trim();
     const password = document.getElementById('login-password').value;
 
     try {
-      await store.loginOrRegister('login', { email, password });
+      await store.loginOrRegister('login', { identifier, password });
       showView('app');
       onEnterMainApp();
     } catch (caught) {
       if (String(caught.message).includes('Failed to fetch')) {
         store.enterOfflineDemo({
-          displayName: email.split('@')[0] || 'Athlete',
-          email,
+          displayName: identifier.includes('@') ? identifier.split('@')[0] : identifier,
+          email: identifier.includes('@') ? identifier : 'guest@smartgym.local',
           age: 23,
           gender: 'male',
           heightCm: 178,
