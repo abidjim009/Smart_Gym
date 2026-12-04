@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-gym-v27';
+const CACHE_NAME = 'smart-gym-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,12 @@ const ASSETS = [
   './fitwithai.css',
   './manifest.json',
   './icon.svg',
+  './assets/hero-build-strength.jpg',
+  './assets/hero-move-with-purpose.jpg',
+  './assets/hero-train-your-way.jpg',
+  './assets/hero-find-your-balance.jpg',
+  './assets/hero-keep-progressing.jpg',
+  './assets/hero-show-up-stronger.jpg',
   './js/exercises.js',
   './js/store.js',
   './js/nutrition.js',

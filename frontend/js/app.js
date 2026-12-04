@@ -194,6 +194,21 @@ function skipWelcomeSetup() {
   renderAll();
 }
 
+function defaultTrainingDays(daysPerWeek) {
+  const count = Math.min(5, Math.max(2, Number(daysPerWeek) || 3));
+  return Array.from({ length: count }, (_, index) => index + 1);
+}
+
+function getTrainingDays() {
+  const configuredDays = Array.isArray(store.state.profile.trainingDays)
+    ? [...new Set(store.state.profile.trainingDays.map(Number).filter((day) => Number.isInteger(day) && day >= 1 && day <= 7))]
+      .sort((a, b) => a - b)
+    : [];
+  if (configuredDays.length >= 2 && configuredDays.length <= 5) return configuredDays;
+
+  return defaultTrainingDays(store.state.profile.daysPerWeek);
+}
+
 function bindWelcomeWizard() {
   bindWelcomeCards('wiz-goal-cards', 'goal');
   bindWelcomeCards('wiz-exp-cards', 'experience');
@@ -237,6 +252,7 @@ function bindWelcomeWizard() {
       daysPerWeek: Number($('wiz-days')?.value || 3),
       minutesPerSession: Number($('wiz-minutes')?.value || 25)
     };
+    store.state.profile.trainingDays = defaultTrainingDays(store.state.profile.daysPerWeek);
     store.state.screening = {
       completed: true,
       riskFlagged,
@@ -300,6 +316,7 @@ function bindOnboarding() {
       daysPerWeek: Number(form.get('daysPerWeek')),
       minutesPerSession: Number(form.get('minutesPerSession'))
     };
+    store.state.profile.trainingDays = defaultTrainingDays(store.state.profile.daysPerWeek);
     store.save();
     await store.api('/me/profile', {
       method: 'PUT',
@@ -442,7 +459,7 @@ function generateMonthlyPlan(reduceLoad = false) {
     ? safePool
     : EXERCISES.filter((exercise) => exercise.equipment === 'none');
 
-  const daysPerWeek = store.state.profile.daysPerWeek || 3;
+  const trainingDays = new Set(getTrainingDays());
   const riskAdjusted = store.state.screening.riskFlagged || reduceLoad;
   const baseSets = riskAdjusted ? 2 : 3;
   const baseReps = store.state.profile.goal === 'build_strength' ? 8 : 12;
@@ -454,7 +471,7 @@ function generateMonthlyPlan(reduceLoad = false) {
 
     const days = [];
     for (let day = 1; day <= 7; day += 1) {
-      if (day <= daysPerWeek) {
+      if (trainingDays.has(day)) {
         const items = [];
         for (let i = 0; i < Math.min(4, pool.length); i += 1) {
           const exercise = pool[(day + weekNumber + i) % pool.length];
@@ -949,6 +966,7 @@ function renderToday() {
   const selectedDay = getTodaysPlanDay(selectedPlanDay);
   const todayNum = ((new Date().getDay() + 6) % 7) + 1;
   const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const trainingDays = new Set(getTrainingDays());
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const sessionItems = Array.isArray(selectedDay.items) ? selectedDay.items : [];
   const currentUtc = new Date();
@@ -1025,7 +1043,7 @@ function renderToday() {
             ${dayNames.map((label, i) => {
               const d = i + 1;
               const selected = d === selectedPlanDay;
-              const workout = d <= stats.daysPerWeek;
+              const workout = trainingDays.has(d);
               const status = d === todayNum ? 'Today' : workout ? 'Train' : 'Rest';
               return `<button type="button" onclick="selectTodayDay(${d})" aria-label="${label}, ${status}" aria-pressed="${selected}" class="today-day-button${selected ? ' is-selected' : ''}${d === todayNum ? ' is-today' : ''}${workout ? ' is-training' : ' is-rest'}"><span class="today-day-name">${label}</span><span class="today-day-dot"></span><span class="today-day-status">${status}</span></button>`;
             }).join('')}
@@ -2164,13 +2182,30 @@ function bindProfilePage() {
     }
   });
 
+  document.querySelectorAll('.prof-training-day').forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      const selectedCount = document.querySelectorAll('.prof-training-day:checked').length;
+      const summary = $('prof-training-days-count');
+      if (summary) summary.textContent = `${selectedCount} selected · choose 2–5 days`;
+    });
+  });
+
   $('form-profile-prefs')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const trainingDays = Array.from(document.querySelectorAll('.prof-training-day:checked'))
+      .map((checkbox) => Number(checkbox.value))
+      .sort((a, b) => a - b);
+    if (trainingDays.length < 2 || trainingDays.length > 5) {
+      showToast('Choose between 2 and 5 workout days.');
+      return;
+    }
+
     if ($('prof-name')) store.state.user.displayName = $('prof-name').value.trim() || 'Athlete';
     if ($('prof-goal')) store.state.profile.goal = $('prof-goal').value;
     if ($('prof-exp')) store.state.profile.experience = $('prof-exp').value;
     if ($('prof-equip')) store.state.profile.equipment = $('prof-equip').value;
-    if ($('prof-days')) store.state.profile.daysPerWeek = Number($('prof-days').value || 3);
+    store.state.profile.trainingDays = trainingDays;
+    store.state.profile.daysPerWeek = trainingDays.length;
     if ($('prof-mins')) store.state.profile.minutesPerSession = Number($('prof-mins').value || 25);
     if ($('prof-units')) store.state.user.units = $('prof-units').value;
     if ($('prof-lang')) store.state.user.language = $('prof-lang').value;
@@ -2193,7 +2228,7 @@ function bindProfilePage() {
     });
     generateMonthlyPlan();
     renderAll();
-    showToast('Athlete preferences saved & plan updated!');
+    showToast('Workout days successfully added!');
   });
 
   document.querySelectorAll('.prof-lim-check').forEach((chk) => {
@@ -2256,7 +2291,12 @@ function renderProfile() {
   if ($('prof-goal')) $('prof-goal').value = store.state.profile.goal || 'build_strength';
   if ($('prof-exp')) $('prof-exp').value = store.state.profile.experience || 'new';
   if ($('prof-equip')) $('prof-equip').value = store.state.profile.equipment || 'none';
-  if ($('prof-days')) $('prof-days').value = String(store.state.profile.daysPerWeek || 3);
+  const trainingDays = getTrainingDays();
+  document.querySelectorAll('.prof-training-day').forEach((checkbox) => {
+    checkbox.checked = trainingDays.includes(Number(checkbox.value));
+  });
+  const trainingDayCount = $('prof-training-days-count');
+  if (trainingDayCount) trainingDayCount.textContent = `${trainingDays.length} selected · choose 2–5 days`;
   if ($('prof-mins')) $('prof-mins').value = String(store.state.profile.minutesPerSession || 25);
   if ($('prof-units')) $('prof-units').value = store.state.user.units || 'kg';
   if ($('prof-lang')) $('prof-lang').value = store.state.user.language || 'en';

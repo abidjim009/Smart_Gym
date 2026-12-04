@@ -23,6 +23,7 @@ describe('runMigrations', () => {
     const statements = query.mock.calls.map(([sql]) => sql);
     expect(statements).toContain('ALTER TABLE users ADD COLUMN username VARCHAR(30) NULL AFTER email');
     expect(statements).toContain('ALTER TABLE users ADD UNIQUE KEY uq_users_username (username)');
+    expect(statements.some((sql) => sql.includes('ADD COLUMN IF NOT EXISTS training_days JSON NULL'))).toBe(true);
   });
 
   it('does not re-add username or its unique index when they already exist', async () => {

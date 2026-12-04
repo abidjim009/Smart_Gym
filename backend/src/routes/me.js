@@ -11,9 +11,10 @@ router.get('/', async (req, res) => {
     [req.user.id]
   );
   const [[profile]] = await pool.query(
-    'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg, goal, experience, equipment, days_per_week AS daysPerWeek, minutes_per_session AS minutesPerSession FROM profiles WHERE user_id = ?',
+    'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg, goal, experience, equipment, days_per_week AS daysPerWeek, training_days AS trainingDays, minutes_per_session AS minutesPerSession FROM profiles WHERE user_id = ?',
     [req.user.id]
   );
+  if (profile) profile.trainingDays = parseJson(profile.trainingDays, []);
   const [lims] = await pool.query('SELECT body_part FROM limitations WHERE user_id = ?', [req.user.id]);
   const [[screening]] = await pool.query(
     'SELECT risk_flagged AS riskFlagged, answers, completed_at AS completedAt FROM health_screenings WHERE user_id = ? ORDER BY id DESC LIMIT 1',
@@ -48,7 +49,7 @@ router.put('/', async (req, res) => {
 });
 
 router.put('/profile', async (req, res) => {
-  const { gender, heightCm, weightKg, goal, experience, equipment, daysPerWeek, minutesPerSession, displayName, units, locale, timeZone } = req.body;
+  const { gender, heightCm, weightKg, goal, experience, equipment, daysPerWeek, trainingDays, minutesPerSession, displayName, units, locale, timeZone } = req.body;
   if (displayName || units || locale || timeZone) {
     await pool.query(
       `UPDATE users SET display_name = COALESCE(?, display_name), units = COALESCE(?, units),
@@ -57,15 +58,15 @@ router.put('/profile', async (req, res) => {
     );
   }
   const [[currentProfile]] = await pool.query(
-    'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg FROM profiles WHERE user_id = ?',
+    'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg, training_days AS trainingDays FROM profiles WHERE user_id = ?',
     [req.user.id]
   );
   await pool.query(
-    `INSERT INTO profiles (user_id, gender, height_cm, weight_kg, goal, experience, equipment, days_per_week, minutes_per_session)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE
+    `INSERT INTO profiles (user_id, gender, height_cm, weight_kg, goal, experience, equipment, days_per_week, training_days, minutes_per_session)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE
        gender=VALUES(gender), height_cm=VALUES(height_cm), weight_kg=VALUES(weight_kg),
        goal=VALUES(goal), experience=VALUES(experience), equipment=VALUES(equipment),
-       days_per_week=VALUES(days_per_week), minutes_per_session=VALUES(minutes_per_session)`,
+       days_per_week=VALUES(days_per_week), training_days=VALUES(training_days), minutes_per_session=VALUES(minutes_per_session)`,
     [
       req.user.id,
       gender ?? currentProfile?.gender ?? 'male',
@@ -75,13 +76,12 @@ router.put('/profile', async (req, res) => {
       experience || 'new',
       equipment || 'none',
       daysPerWeek || 3,
+      trainingDays === undefined
+        ? (currentProfile?.trainingDays ?? null)
+        : JSON.stringify(trainingDays),
       minutesPerSession || 25
     ]
   );
-  await pool.query(
-    'INSERT INTO health_screenings (user_id, answers, risk_flagged, completed_at) VALUES (?, ?, ?, NOW())',
-    [req.user.id, JSON.stringify(req.body.answers || {}), req.body.riskFlagged ? 1 : 0]
-  ).catch(() => {});
   res.json({ ok: true });
 });
 

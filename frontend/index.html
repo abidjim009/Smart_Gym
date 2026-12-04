@@ -68,6 +68,79 @@
         linear-gradient(180deg, rgba(234, 228, 212, 0.45) 0%, rgba(234, 228, 212, 0.08) 45%, rgba(234, 228, 212, 0.86) 100%);
     }
 
+    #landing-hero .landing-hero-copy {
+      max-width: 42rem;
+    }
+
+    #landing-hero .hero-description {
+      max-width: 42rem;
+      line-height: 1.7;
+    }
+
+    #landing-hero h1 {
+      font-size: clamp(2.7rem, 5.9vw, 4.5rem);
+      line-height: 1.04;
+      text-wrap: balance;
+    }
+
+    #landing-hero .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    #landing-hero .hero-metrics strong,
+    #landing-hero .hero-metrics span {
+      display: block;
+    }
+
+    #landing-hero .hero-metrics strong {
+      font-size: 1.15rem;
+    }
+
+    #landing-hero .hero-metrics span {
+      line-height: 1.4;
+    }
+
+    @media (max-width: 640px) {
+      #landing-hero {
+        min-height: 0;
+        align-items: flex-start;
+        padding-top: 7.5rem;
+        padding-bottom: 3.5rem;
+      }
+
+      #landing-hero .hero-photo-overlay {
+        background:
+          linear-gradient(90deg, rgba(234, 228, 212, 0.93), rgba(234, 228, 212, 0.76)),
+          linear-gradient(180deg, rgba(234, 228, 212, 0.18), rgba(234, 228, 212, 0.8));
+      }
+
+      #landing-hero h1 {
+        font-size: clamp(2.35rem, 10.5vw, 3.6rem);
+      }
+
+      #landing-hero .hero-actions > * {
+        display: flex;
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+      }
+
+      #landing-hero .hero-metrics {
+        gap: 0.75rem;
+      }
+
+      #landing-hero .hero-metrics strong {
+        font-size: 1rem;
+      }
+
+      #landing-hero .hero-metrics span {
+        font-size: 0.58rem;
+        letter-spacing: 0.04em;
+      }
+    }
+
     .btn-red-solid {
       background-color: #4A9DAE;
       color: #F6F2E8;
@@ -128,14 +201,14 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      #landing-hero .max-w-2xl > * {
+      #landing-hero .landing-hero-copy > * {
         animation: lpHeroEnter 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
       }
-      #landing-hero .max-w-2xl > *:nth-child(1) { animation-delay: 80ms; }
-      #landing-hero .max-w-2xl > *:nth-child(2) { animation-delay: 150ms; }
-      #landing-hero .max-w-2xl > *:nth-child(3) { animation-delay: 220ms; }
-      #landing-hero .max-w-2xl > *:nth-child(4) { animation-delay: 290ms; }
-      #landing-hero .max-w-2xl > *:nth-child(5) { animation-delay: 360ms; }
+      #landing-hero .landing-hero-copy > *:nth-child(1) { animation-delay: 80ms; }
+      #landing-hero .landing-hero-copy > *:nth-child(2) { animation-delay: 150ms; }
+      #landing-hero .landing-hero-copy > *:nth-child(3) { animation-delay: 220ms; }
+      #landing-hero .landing-hero-copy > *:nth-child(4) { animation-delay: 290ms; }
+      #landing-hero .landing-hero-copy > *:nth-child(5) { animation-delay: 360ms; }
     }
 
     .landing-theme .choice-card {
@@ -714,9 +787,12 @@
         opacity: 1 !important;
         transform: none !important;
       }
+
       .auth-progress-path { animation: none !important; stroke-dashoffset: 0; }
       .auth-story-visual::after { display: none !important; }
-      #landing-hero .max-w-2xl > *,
+      .hero-photo-slide { transition: none !important; }
+      .hero-photo-slide:not(.active) { opacity: 0 !important; }
+      #landing-hero .landing-hero-copy > *,
       .landing-theme .lp-reveal,
       .landing-theme .lp-reveal.is-visible,
       .landing-theme .lp-card {
@@ -1944,6 +2020,17 @@
 
     #tab-profile .profile-field { min-width: 0; }
     #tab-profile .profile-field-wide { grid-column: 1 / -1; }
+    #tab-profile .profile-day-legend {
+      margin-bottom: 0.35rem;
+      color: #465456;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    #tab-profile .profile-day-help {
+      margin: 0 0 0.55rem;
+      color: var(--profile-muted);
+      font-size: 0.65rem;
+    }
 
     #tab-profile .profile-field label {
       display: block;
@@ -4199,18 +4286,33 @@
       <!-- Moving Photo Stage -->
       <div id="hero-parallax-stage" class="hero-photo-stage">
         <img
-          src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=2000&q=85"
-          alt="Athlete preparing to lift a barbell in a gym"
+          src="assets/hero-build-strength.jpg"
+          alt=""
           class="hero-photo-slide active"
         >
         <img
-          src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=2000&q=85"
-          alt="Athlete working out in a gym"
+          src="assets/hero-move-with-purpose.jpg"
+          alt=""
           class="hero-photo-slide"
         >
         <img
-          src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=2000&q=85"
-          alt="Athlete lifting a barbell in a gym"
+          src="assets/hero-train-your-way.jpg"
+          alt=""
+          class="hero-photo-slide"
+        >
+        <img
+          src="assets/hero-find-your-balance.jpg"
+          alt=""
+          class="hero-photo-slide"
+        >
+        <img
+          src="assets/hero-keep-progressing.jpg"
+          alt=""
+          class="hero-photo-slide"
+        >
+        <img
+          src="assets/hero-show-up-stronger.jpg"
+          alt=""
           class="hero-photo-slide"
         >
       </div>
@@ -4220,7 +4322,7 @@
 
       <!-- Hero Content -->
       <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full">
-        <div class="max-w-2xl space-y-6">
+        <div class="landing-hero-copy space-y-6">
           <p class="font-display text-base sm:text-lg font-bold tracking-[0.22em] uppercase text-[#4A9DAE]">
             Adaptive Strength &amp; AI Form Coaching
           </p>
@@ -4231,11 +4333,11 @@
             TRAIN SMARTER
           </h1>
 
-          <p class="text-sm sm:text-base text-[#2B3A3D] max-w-lg leading-relaxed">
-            Personalized workout planning, joint-aware movement options, nutrition tools, and privacy-first on-device form coaching for home and gym athletes. General fitness guidance, not medical assessment.
+          <p class="hero-description text-sm sm:text-base text-[#2B3A3D] leading-relaxed">
+            Plan workouts around your goals and joint needs, explore nutrition tools, and get private, on-device form coaching as you move. Adaptive four-week cycles and progress insights help you build consistency at home or in the gym. General fitness guidance, not medical assessment.
           </p>
 
-          <div class="flex flex-wrap items-center gap-4 pt-2">
+          <div class="hero-actions flex flex-wrap items-center gap-4 pt-2">
             <button type="button" id="btn-enter-demo-mode" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
               Demo of my website <span class="auth-arrow">→</span>
             </button>
@@ -4245,19 +4347,12 @@
           </div>
 
           <!-- Quick Metrics -->
-          <div class="pt-6 flex flex-wrap items-center justify-between gap-6 border-t border-[#091315]/15">
-            <div class="flex items-center gap-6 text-xs uppercase tracking-wider text-[#2B3A3D]">
-              <div><strong class="block font-display text-xl text-[#091315]">33-Point</strong>On-Device Pose AI</div>
-              <div><strong class="block font-display text-xl text-[#091315]">4-Week</strong>Adaptive Cycles</div>
-              <div><strong class="block font-display text-xl text-[#091315]">PAR-Q+</strong>Joint Protection</div>
+          <div class="pt-6 border-t border-[#091315]/15">
+            <div class="hero-metrics text-xs uppercase tracking-wider text-[#2B3A3D]">
+              <div><strong class="font-display text-[#091315]">33-Point</strong><span>On-Device Pose AI</span></div>
+              <div><strong class="font-display text-[#091315]">4-Week</strong><span>Adaptive Cycles</span></div>
+              <div><strong class="font-display text-[#091315]">PAR-Q+</strong><span>Joint Protection</span></div>
             </div>
-            <p class="w-full text-[10px] text-[#4F5C5E]">
-              Photos by
-              <a href="https://unsplash.com/@victorpfreitas" target="_blank" rel="noopener noreferrer" class="underline">Victor Freitas</a>,
-              <a href="https://unsplash.com/@echaparro" target="_blank" rel="noopener noreferrer" class="underline">Edgar Chaparro</a>, and
-              <a href="https://unsplash.com/@visualsbyroyalz" target="_blank" rel="noopener noreferrer" class="underline">Anastase Maragos</a>
-              on Unsplash.
-            </p>
           </div>
         </div>
       </div>
@@ -5148,7 +5243,19 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
               <div class="profile-field"><label for="prof-weight">Weight (kg)</label><input id="prof-weight" type="number" step="0.1" min="30" max="300" title="Weight in kilograms" class="profile-control"></div>
               <div class="profile-field"><label for="prof-exp">Experience</label><select id="prof-exp" title="Experience" class="profile-control"><option value="new">New</option><option value="some">Some Experience</option><option value="experienced">Experienced</option></select></div>
               <div class="profile-field"><label for="prof-equip">Equipment</label><select id="prof-equip" title="Equipment" class="profile-control"><option value="none">None</option><option value="home_basics">Home Basics</option><option value="full_gym">Full Gym</option></select></div>
-              <div class="profile-field"><label for="prof-days">Days per week</label><select id="prof-days" title="Days per week" class="profile-control"><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option></select></div>
+              <fieldset class="profile-field profile-field-wide">
+                <legend class="profile-day-legend">Workout days</legend>
+                <p id="prof-training-days-count" class="profile-day-help" aria-live="polite">4 selected · choose 2–5 days</p>
+                <div class="profile-limitations-grid" role="group" aria-label="Choose workout days">
+                  <label class="profile-limitation-option"><input type="checkbox" value="1" class="prof-training-day"><span>Monday</span></label>
+                  <label class="profile-limitation-option"><input type="checkbox" value="2" class="prof-training-day"><span>Tuesday</span></label>
+                  <label class="profile-limitation-option"><input type="checkbox" value="3" class="prof-training-day"><span>Wednesday</span></label>
+                  <label class="profile-limitation-option"><input type="checkbox" value="4" class="prof-training-day"><span>Thursday</span></label>
+                  <label class="profile-limitation-option"><input type="checkbox" value="5" class="prof-training-day"><span>Friday</span></label>
+                  <label class="profile-limitation-option"><input type="checkbox" value="6" class="prof-training-day"><span>Saturday</span></label>
+                  <label class="profile-limitation-option"><input type="checkbox" value="7" class="prof-training-day"><span>Sunday</span></label>
+                </div>
+              </fieldset>
               <div class="profile-field"><label for="prof-mins">Minutes per session</label><select id="prof-mins" title="Minutes per session" class="profile-control"><option value="15">15 min</option><option value="25">25 min</option><option value="40">40 min</option><option value="60">60 min</option></select></div>
               <div class="profile-field"><label for="prof-units">Weight units</label><select id="prof-units" title="Weight units" class="profile-control"><option value="kg">kg</option><option value="lb">lb</option></select></div>
               <div class="profile-field"><label for="prof-lang">Language</label><select id="prof-lang" title="Language" class="profile-control"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
@@ -5400,6 +5507,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
         const stage = document.getElementById('hero-parallax-stage');
         const hero = document.getElementById('landing-hero');
         const header = document.getElementById('lp-header');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let current = 0;
         let timer = null;
 
@@ -5414,7 +5522,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
           timer = setInterval(() => showSlide(current + 1), 6500);
         }
 
-        if (hero && stage && window.matchMedia('(pointer: fine)').matches) {
+        if (!prefersReducedMotion && hero && stage && window.matchMedia('(pointer: fine)').matches) {
           hero.addEventListener('pointermove', (e) => {
             const rect = hero.getBoundingClientRect();
             const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
@@ -5438,7 +5546,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
           }, { passive: true });
         }
 
-        startAutoCycle();
+        if (!prefersReducedMotion) startAutoCycle();
       })();
     </script>
 

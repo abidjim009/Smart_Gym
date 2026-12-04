@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import { pool } from '../db.js';
+import { parseJson, pool } from '../db.js';
 
 const router = Router();
 
@@ -174,9 +174,10 @@ router.post('/login', async (req, res) => {
     await pool.query('INSERT INTO audit (user_id, action) VALUES (?, ?)', [user.id, 'LOGIN_SUCCESS']);
 
     const [[profile]] = await pool.query(
-      'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg, goal, experience, equipment, days_per_week AS daysPerWeek, minutes_per_session AS minutesPerSession FROM profiles WHERE user_id = ?',
+      'SELECT gender, height_cm AS heightCm, weight_kg AS weightKg, goal, experience, equipment, days_per_week AS daysPerWeek, training_days AS trainingDays, minutes_per_session AS minutesPerSession FROM profiles WHERE user_id = ?',
       [user.id]
     );
+    if (profile) profile.trainingDays = parseJson(profile.trainingDays, []);
 
     const currentYear = new Date().getFullYear();
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: '14d' });
