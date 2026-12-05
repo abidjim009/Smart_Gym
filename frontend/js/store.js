@@ -47,9 +47,7 @@ const defaultState = {
   workoutLogs: [],
   liveSessions: [],
   prescriptionHistory: [],
-  bodyMetrics: [
-    { date: new Date().toISOString().slice(0, 10), weight: 70, waist: 82 }
-  ],
+  bodyMetrics: [],
   reminders: {
     enabled: true,
     time: '18:00',
@@ -189,8 +187,17 @@ class Store {
     }
     const plan = await this.api('/plans/current');
     if (plan?.plan) this.state.monthlyPlan = plan.plan;
+    await this.syncProgress();
     this.save();
     this.syncToFitWithAI();
+  }
+
+  async syncProgress() {
+    const progress = await this.api('/workouts/me/progress');
+    if (!Array.isArray(progress?.bodyMetrics)) return false;
+    this.state.bodyMetrics = progress.bodyMetrics;
+    this.save();
+    return true;
   }
 
   exportAllData() {

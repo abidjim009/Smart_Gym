@@ -48,7 +48,7 @@
 ## 7. Secrets Management
 | Secret | Where |
 |---|---|
-| `JWT_SECRET`, DB credentials, `ANTHROPIC_API_KEY` | `backend/.env` (gitignored) or host secret manager |
+| `JWT_SECRET`, DB credentials, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | `backend/.env` (gitignored) or host secret manager |
 
 Rotate immediately if leaked. Use a dedicated MySQL user with minimal rights instead of `root` with an empty password outside local use.
 

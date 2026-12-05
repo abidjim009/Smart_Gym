@@ -2,7 +2,7 @@ import { EXERCISES, EXERCISE_RULES } from './exercises.js';
 import { store } from './store.js';
 import { LiveCameraCoach } from './coach.js';
 import { initFitWithAI, renderFitWithAI } from './fitwithai.js';
-import { initLandingAndAuth } from './landing.js?v=23';
+import { initLandingAndAuth } from './landing.js?v=24';
 
 // Onboarding, PAR-Q+, Today, Coach, Prescription, Library, Plan, Progress & Profile UI.
 
@@ -12,6 +12,7 @@ let restSecondsRemaining = 0;
 let pendingCameraScanTarget = null;
 let coach = null;
 let toastTimeout = null;
+let editingBodyMetricId = null;
 let selectedPlanDay = ((new Date().getDay() + 6) % 7) + 1;
 let todayReadiness = 'normal';
 let expandedDemoIds = new Set();
@@ -90,7 +91,7 @@ function renderVideoPreviewCard(containerId, youtubeId, title, compact = false) 
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=32').catch(() => {});
   }
 
   initLandingAndAuth(() => {
@@ -106,6 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindScreening();
   bindProfilePage();
   bindProfileActions();
+  bindWeightTracking();
   bindAuth();
   bindModalCloseButtons();
   initCoach();
@@ -1131,6 +1133,9 @@ function switchTab(target) {
     item.setAttribute('aria-current', 'page');
   });
   renderAll();
+  if (target === 'progress' && store.state.token) {
+    store.syncProgress().then(() => renderProgress());
+  }
 }
 
 window.switchTab = switchTab;
@@ -1667,6 +1672,251 @@ function buildFormScoreChart(scores) {
   </figure>`;
 }
 
+function getBodyMetricEntries() {
+  const entries = Array.isArray(store.state.bodyMetrics) ? store.state.bodyMetrics : [];
+  return entries.map((metric) => {
+    if (!metric || typeof metric !== 'object') return null;
+    const id = Number(metric.id);
+    const weightKg = Number(metric.weight);
+    const dateKey = getProgressDateKey(metric.recordedAt ?? metric.recorded_at ?? metric.date);
+    if (!Number.isSafeInteger(id) || id < 1 || !Number.isFinite(weightKg) || weightKg <= 0 || !dateKey) return null;
+    return { ...metric, id, weightKg, dateKey };
+  }).filter(Boolean).sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.id - b.id);
+}
+
+function getWeightUnit() {
+  return store.state.user.units === 'lb' ? 'lb' : 'kg';
+}
+
+function toDisplayWeight(weightKg, units) {
+  return units === 'lb' ? weightKg * 2.20462 : weightKg;
+}
+
+function formatDisplayWeight(weightKg, units) {
+  return `${toDisplayWeight(weightKg, units).toFixed(1)} ${units}`;
+}
+
+function buildWeightTrendChart(metrics, units) {
+  const width = 640;
+  const height = 236;
+  const left = 58;
+  const right = 18;
+  const top = 20;
+  const baseline = 188;
+  const plotHeight = baseline - top;
+  const plotWidth = width - left - right;
+  const pointsToShow = metrics.slice(-8);
+  if (!pointsToShow.length) {
+    return `<figure class="progress-chart-figure" role="img" aria-label="No weight check-ins have been saved yet.">
+      <svg class="progress-chart-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+        <text class="progress-empty-label" x="${width / 2}" y="106" text-anchor="middle">No weigh-ins recorded yet</text>
+      </svg>
+      <figcaption class="progress-chart-note">Save a check-in to start your weight trend.</figcaption>
+    </figure>`;
+  }
+
+  const values = pointsToShow.map((metric) => toDisplayWeight(metric.weightKg, units));
+  const step = units === 'kg' ? 0.5 : 1;
+  const domainMin = Math.floor((Math.min(...values) - step) / step) * step;
+  const domainMax = Math.ceil((Math.max(...values) + step) / step) * step;
+  const range = Math.max(step * 2, domainMax - domainMin);
+  const ticks = [domainMax, domainMin + range / 2, domainMin];
+  const grid = ticks.map((tick) => {
+    const y = top + ((domainMax - tick) / range) * plotHeight;
+    return `<line class="progress-grid-line" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}" />
+      <text class="progress-axis-label" x="${left - 10}" y="${y + 4}" text-anchor="end">${tick.toFixed(1)}</text>`;
+  }).join('');
+  const points = pointsToShow.map((metric, index) => {
+    const x = pointsToShow.length === 1
+      ? left + plotWidth / 2
+      : left + (plotWidth * index) / (pointsToShow.length - 1);
+    const value = values[index];
+    const y = top + ((domainMax - value) / range) * plotHeight;
+    const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
+      .format(getDateFromProgressKey(metric.dateKey));
+    return { x, y, value, metric, dateLabel };
+  });
+  const path = points.length > 1
+    ? `<path class="progress-score-line" pathLength="1000" d="${points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ')}" />`
+    : '';
+  const markers = points.map((point) => `<g>
+    <title>${point.dateLabel}: ${point.value.toFixed(1)} ${units}</title>
+    <circle class="progress-score-point" cx="${point.x}" cy="${point.y}" r="5" />
+    <text class="progress-axis-label" x="${point.x}" y="216" text-anchor="middle">${point.dateLabel}</text>
+  </g>`).join('');
+
+  return `<figure class="progress-chart-figure" role="img" aria-label="Weight trend from ${points.length} recent saved check-ins, shown in ${units}.">
+    <svg class="progress-chart-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+      <title>Recent saved weight check-ins in ${units}</title>${grid}${path}${markers}
+    </svg>
+    <figcaption class="progress-chart-note">Shown oldest to newest, up to the latest eight check-ins. Vertical scale is in ${units}.</figcaption>
+  </figure>`;
+}
+
+function renderWeightTracking() {
+  const metrics = getBodyMetricEntries();
+  const units = getWeightUnit();
+  const latest = metrics[metrics.length - 1];
+  const latestEl = $('progress-weight-latest');
+  const changeEl = $('progress-weight-change');
+  const guidanceEl = $('progress-weight-guidance');
+  const chartEl = $('progress-weight-chart');
+  const historyEl = $('progress-weight-history');
+  const weightInput = $('progress-weight-value');
+  const dateInput = $('progress-weight-date');
+
+  if (latestEl) {
+    latestEl.textContent = latest ? `Latest: ${formatDisplayWeight(latest.weightKg, units)}` : 'No weight logged';
+  }
+  if (changeEl) {
+    if (metrics.length < 2) {
+      changeEl.textContent = 'Record two check-ins to see your change.';
+    } else {
+      const change = toDisplayWeight(latest.weightKg - metrics[0].weightKg, units);
+      changeEl.textContent = Math.abs(change) < 0.05
+        ? 'No change since first check-in.'
+        : `${change > 0 ? '+' : ''}${change.toFixed(1)} ${units} since first check-in.`;
+    }
+  }
+  if (guidanceEl) {
+    if (!latest) {
+      guidanceEl.textContent = 'Log your starting weight, then check in again in about 10 days.';
+    } else {
+      const nextDate = getDateFromProgressKey(latest.dateKey);
+      nextDate.setDate(nextDate.getDate() + 10);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const daysUntil = Math.ceil((nextDate.getTime() - today.getTime()) / 86400000);
+      const nextLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(nextDate);
+      guidanceEl.textContent = daysUntil > 0
+        ? `Next suggested check-in: ${nextLabel} (in ${daysUntil} days).`
+        : `Your 10-day check-in is due; suggested date was ${nextLabel}.`;
+    }
+  }
+  if (chartEl) chartEl.innerHTML = buildWeightTrendChart(metrics, units);
+
+  if (historyEl) {
+    historyEl.innerHTML = metrics.length
+      ? metrics.slice().reverse().slice(0, 20).map((metric) => {
+        const dateLabel = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+          .format(getDateFromProgressKey(metric.dateKey));
+        return `<div class="progress-history-row flex flex-wrap justify-between items-center gap-3 p-3.5 rounded-xl bg-[#EAE4D4] border border-[#D5CDB6] text-sm">
+          <div><p class="font-semibold text-[#091315]">${formatDisplayWeight(metric.weightKg, units)}</p><p class="text-xs text-[#4F5C5E]">${dateLabel}</p></div>
+          <button type="button" class="px-3 py-1.5 rounded-lg border border-[#A9A18D] text-[#2B3A3D] text-xs font-semibold hover:bg-[#F6F2E8]" data-weight-edit="${metric.id}">Edit</button>
+        </div>`;
+      }).join('')
+      : '<p class="text-sm text-[#4F5C5E] bg-[#EAE4D4] border border-[#D5CDB6] rounded-xl px-4 py-3">Your saved weigh-ins will appear here.</p>';
+  }
+
+  const unitLabel = $('progress-weight-unit-label');
+  if (unitLabel) unitLabel.textContent = units;
+  if (weightInput) {
+    weightInput.min = units === 'lb' ? '66.1' : '30';
+    weightInput.max = units === 'lb' ? '661.4' : '300';
+  }
+  if (dateInput && !dateInput.value) {
+    dateInput.value = getProgressDateKey(new Date());
+    dateInput.max = dateInput.value;
+  }
+}
+
+function resetBodyMetricForm() {
+  editingBodyMetricId = null;
+  $('form-weight-checkin')?.reset();
+  $('progress-weight-date').value = getProgressDateKey(new Date());
+  $('progress-weight-date').max = getProgressDateKey(new Date());
+  $('progress-weight-form-title').textContent = 'Add a weigh-in';
+  $('progress-weight-submit').textContent = 'Save weigh-in';
+  $('progress-weight-cancel')?.classList.add('hidden');
+  $('progress-weight-feedback').textContent = '';
+}
+
+function beginBodyMetricEdit(id) {
+  const metric = getBodyMetricEntries().find((entry) => entry.id === Number(id));
+  if (!metric) {
+    showToast('That weigh-in is no longer available.');
+    return;
+  }
+  const units = getWeightUnit();
+  editingBodyMetricId = metric.id;
+  $('progress-weight-value').value = toDisplayWeight(metric.weightKg, units).toFixed(1);
+  $('progress-weight-date').value = metric.dateKey;
+  $('progress-weight-form-title').textContent = 'Edit weigh-in';
+  $('progress-weight-submit').textContent = 'Update check-in';
+  $('progress-weight-cancel').classList.remove('hidden');
+  $('progress-weight-feedback').textContent = `Editing the ${metric.dateKey} check-in.`;
+  $('progress-weight-value').focus();
+}
+
+function bindWeightTracking() {
+  const form = $('form-weight-checkin');
+  const history = $('progress-weight-history');
+  const weightInput = $('progress-weight-value');
+  const dateInput = $('progress-weight-date');
+  const submitButton = $('progress-weight-submit');
+  const feedback = $('progress-weight-feedback');
+
+  history?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-weight-edit]');
+    if (button) beginBodyMetricEdit(button.dataset.weightEdit);
+  });
+  $('progress-weight-cancel')?.addEventListener('click', resetBodyMetricForm);
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const units = getWeightUnit();
+    const enteredWeight = Number(weightInput.value);
+    const weightKg = units === 'lb' ? enteredWeight / 2.20462 : enteredWeight;
+    const recordedAt = dateInput.value;
+    if (!Number.isFinite(weightKg) || weightKg < 30 || weightKg > 300 || getProgressDateKey(recordedAt) !== recordedAt) {
+      feedback.textContent = `Enter a weight between ${units === 'lb' ? '66.1 and 661.4 lb' : '30 and 300 kg'} and a valid check-in date.`;
+      return;
+    }
+
+    const isEditing = editingBodyMetricId !== null;
+    const path = isEditing ? `/me/body-metrics/${editingBodyMetricId}` : '/me/body-metrics';
+    let metric;
+    if (store.state.token) {
+      submitButton.disabled = true;
+      const result = await store.api(path, {
+        method: isEditing ? 'PUT' : 'POST',
+        body: JSON.stringify({ weight: Number(weightKg.toFixed(2)), recordedAt })
+      });
+      submitButton.disabled = false;
+      if (!result?.metric) {
+        feedback.textContent = 'The check-in could not be saved to your account. Please try again.';
+        showToast('Weight check-in was not synced. Please try again.');
+        return;
+      }
+      metric = {
+        ...result.metric,
+        id: Number(result.metric.id),
+        weight: Number(result.metric.weight),
+        recordedAt: result.metric.recordedAt || recordedAt
+      };
+    } else {
+      metric = {
+        id: isEditing ? editingBodyMetricId : Date.now(),
+        weight: Number(weightKg.toFixed(2)),
+        recordedAt
+      };
+    }
+
+    const entries = Array.isArray(store.state.bodyMetrics) ? store.state.bodyMetrics : [];
+    store.state.bodyMetrics = isEditing
+      ? entries.map((entry) => Number(entry.id) === editingBodyMetricId ? metric : entry)
+      : [...entries, metric];
+    const latest = getBodyMetricEntries().at(-1);
+    if (latest) store.state.profile.weightKg = latest.weightKg;
+    store.syncToFitWithAI?.();
+    store.save();
+    resetBodyMetricForm();
+    renderProgress();
+    showToast(store.state.token
+      ? `Weight check-in ${isEditing ? 'updated' : 'saved'} and synced.`
+      : `Weight check-in ${isEditing ? 'updated' : 'saved'} on this device.`);
+  });
+}
+
 function renderProgress() {
   const logs = Array.isArray(store.state.workoutLogs)
     ? store.state.workoutLogs.filter((log) => log && typeof log === 'object' && !Array.isArray(log))
@@ -1721,6 +1971,8 @@ function renderProgress() {
       .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
     formChart.innerHTML = buildFormScoreChart(datedScores);
   }
+
+  renderWeightTracking();
 
   const historyEl = $('progress-history');
   if (!historyEl) return;

@@ -496,4 +496,28 @@ export function initLandingAndAuth(onEnterMainApp) {
     showView('app');
     onEnterMainApp();
   });
+
+  document.getElementById('btn-planner-enter-app')?.addEventListener('click', () => {
+    const weightField = document.getElementById('lp-calc-weight');
+    const heightField = document.getElementById('lp-calc-height');
+    if (!weightField?.reportValidity() || !heightField?.reportValidity()) return;
+
+    const goalMap = {
+      strength: 'build_strength',
+      fatloss: 'lose_weight',
+      mobility: 'stay_mobile'
+    };
+
+    store.enterOfflineDemo({
+      displayName: store.state.user.displayName || 'Athlete',
+      age: store.state.user.age || 23,
+      gender: store.state.profile.gender || 'male',
+      heightCm: Number(heightField.value),
+      weightKg: Number(weightField.value),
+      goal: goalMap[document.getElementById('lp-calc-goal')?.value] || 'build_strength',
+      equipment: store.state.profile.equipment || 'none'
+    });
+    showView('app');
+    onEnterMainApp();
+  });
 }

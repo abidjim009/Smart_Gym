@@ -4322,7 +4322,8 @@
 
       <!-- Hero Content -->
       <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full">
-        <div class="landing-hero-copy space-y-6">
+        <div class="flex items-center">
+          <div class="landing-hero-copy max-w-3xl space-y-6">
           <p class="font-display text-base sm:text-lg font-bold tracking-[0.22em] uppercase text-[#4A9DAE]">
             Adaptive Strength &amp; AI Form Coaching
           </p>
@@ -4341,10 +4342,14 @@
             <button type="button" id="btn-enter-demo-mode" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
               Demo of my website <span class="auth-arrow">→</span>
             </button>
+            <button type="button" data-open-chatbot data-chat-prompt="" aria-controls="sg-chatbot-drawer" aria-expanded="false" class="btn-red-solid px-7 py-4 text-sm sm:text-base font-bold">
+              Chat with my AI Coach <span class="auth-arrow">→</span>
+            </button>
             <a href="#section-manual" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
               User Manual
             </a>
           </div>
+          <div id="sg-chatbot-inline-host" class="hidden mt-4 w-full max-w-xl" role="region" aria-label="Smart Gym AI Coach"></div>
 
           <!-- Quick Metrics -->
           <div class="pt-6 border-t border-[#091315]/15">
@@ -4355,7 +4360,9 @@
             </div>
           </div>
         </div>
-      </div>
+          </div>
+
+        </div>
     </section>
 
     <!-- MAIN LANDING SECTIONS -->
@@ -4370,7 +4377,7 @@
               <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-[#091315] mt-1">Test Your Biometric Plan</h2>
             </div>
             <p class="text-xs sm:text-sm text-[#4F5C5E] max-w-md">
-              Calculate your live BMI, resting metabolic rate, and preview today's AI-calibrated session before registering.
+              Calculate your live BMI and energy estimate, then use your measurements in the Smart Gym workspace.
             </p>
           </div>
 
@@ -4388,11 +4395,11 @@
               <div class="grid grid-cols-3 gap-3 text-xs">
                 <div>
                   <label class="text-[#2B3A3D] font-semibold block mb-1.5 uppercase tracking-wider">Weight (kg)</label>
-                  <input id="lp-calc-weight" type="number" value="72" min="35" max="250" class="w-full bg-[#EAE4D4] border border-[#D5CDB6] px-3 py-2.5 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]">
+                  <input id="lp-calc-weight" type="number" value="72" min="35" max="250" required class="w-full bg-[#EAE4D4] border border-[#D5CDB6] px-3 py-2.5 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]">
                 </div>
                 <div>
                   <label class="text-[#2B3A3D] font-semibold block mb-1.5 uppercase tracking-wider">Height (cm)</label>
-                  <input id="lp-calc-height" type="number" value="175" min="120" max="230" class="w-full bg-[#EAE4D4] border border-[#D5CDB6] px-3 py-2.5 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]">
+                  <input id="lp-calc-height" type="number" value="175" min="120" max="230" required class="w-full bg-[#EAE4D4] border border-[#D5CDB6] px-3 py-2.5 text-sm text-[#091315] focus:outline-none focus:border-[#4A9DAE]">
                 </div>
                 <div>
                   <label class="text-[#2B3A3D] font-semibold block mb-1.5 uppercase tracking-wider">Goal</label>
@@ -4415,7 +4422,7 @@
                 </div>
               </div>
 
-              <button type="button" onclick="openAuthGateway('register')" class="btn-red-solid w-full py-3.5 text-sm font-bold">
+              <button type="button" id="btn-planner-enter-app" class="btn-red-solid w-full py-3.5 text-sm font-bold">
                 Save Metrics &amp; Generate Full Plan →
               </button>
             </div>
@@ -5122,7 +5129,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
           <div>
             <p class="font-display text-xs uppercase tracking-wider text-[#4A9DAE] font-bold">Training snapshot</p>
             <h1 class="font-display text-3xl font-bold uppercase text-[#091315]">Your Progress</h1>
-            <p class="text-sm text-[#4F5C5E] mt-1">A clear view of your saved workouts and form-check scores.</p>
+            <p class="text-sm text-[#4F5C5E] mt-1">A clear view of your saved workouts, weight check-ins and form-check scores.</p>
           </div>
           <span class="text-xs font-medium text-[#4F5C5E] bg-[#F6F2E8] border border-[#D5CDB6] px-3 py-1.5 rounded-full">Based on your activity</span>
         </div>
@@ -5147,6 +5154,43 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
             <div id="progress-form-chart"></div>
           </section>
         </div>
+
+        <section class="progress-motion-item progress-chart-card bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-4 sm:p-5 shadow-sm mb-5" aria-labelledby="progress-weight-title">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
+            <div>
+              <h2 id="progress-weight-title" class="font-display text-lg font-bold uppercase text-[#091315]">Weight check-ins</h2>
+              <p class="text-xs text-[#4F5C5E] mt-0.5">Log each measurement and follow the trend over time.</p>
+            </div>
+            <span id="progress-weight-latest" class="text-xs font-semibold text-[#2A6B7A] bg-[#E4EFF1] border border-[#B7D8DF] px-2.5 py-1 rounded-full">No weight logged</span>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-2">
+            <span id="progress-weight-change" class="text-xs text-[#4F5C5E] bg-[#EAE4D4] border border-[#D5CDB6] px-2.5 py-1 rounded-full">Record two check-ins to see your change.</span>
+            <p id="progress-weight-guidance" class="text-xs text-[#4F5C5E] self-center" aria-live="polite">A check-in about every 10 days is suggested; you can log whenever you measure.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-4 items-start">
+            <div id="progress-weight-chart"></div>
+            <form id="form-weight-checkin" class="bg-[#EAE4D4] border border-[#D5CDB6] rounded-2xl p-4 space-y-3">
+              <h3 id="progress-weight-form-title" class="font-semibold text-[#091315]">Add a weigh-in</h3>
+              <div>
+                <label for="progress-weight-value" class="block text-xs font-semibold text-[#2B3A3D] mb-1">Weight (<span id="progress-weight-unit-label">kg</span>)</label>
+                <input id="progress-weight-value" type="number" step="0.1" min="30" max="300" required class="w-full bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]" placeholder="Enter your weight">
+              </div>
+              <div>
+                <label for="progress-weight-date" class="block text-xs font-semibold text-[#2B3A3D] mb-1">Check-in date</label>
+                <input id="progress-weight-date" type="date" required class="w-full bg-[#F6F2E8] border border-[#D5CDB6] rounded-xl px-3 py-2 text-sm text-[#091315]">
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="progress-weight-submit" type="submit" class="px-4 py-2 rounded-xl bg-[#4A9DAE] text-white text-sm font-semibold hover:bg-[#3B8595]">Save weigh-in</button>
+                <button id="progress-weight-cancel" type="button" class="hidden px-4 py-2 rounded-xl border border-[#A9A18D] text-[#2B3A3D] text-sm font-semibold">Cancel edit</button>
+              </div>
+              <p id="progress-weight-feedback" class="text-xs text-[#4F5C5E]" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="mt-4">
+            <h3 class="font-semibold text-sm text-[#091315] mb-2">Saved check-ins</h3>
+            <div id="progress-weight-history" class="space-y-2.5"></div>
+          </div>
+        </section>
 
         <section class="progress-motion-item progress-history-card bg-[#F6F2E8] border border-[#D5CDB6] rounded-3xl p-4 sm:p-5 shadow-sm mb-5" aria-labelledby="progress-history-title">
           <div class="mb-3"><h2 id="progress-history-title" class="font-display text-lg font-bold uppercase text-[#091315]">Recent workouts</h2><p class="text-xs text-[#4F5C5E] mt-0.5">Your latest saved training sessions</p></div>
@@ -5413,12 +5457,13 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
     </div>
 
     <script type="module">
-      import * as appModule from './js/app.js?v=23';
+      import * as appModule from './js/app.js?v=25';
       import './js/fatigue.js';
       window.openAuthGateway = appModule.openAuthGateway;
       window.openLandingPage = appModule.openLandingPage;
       window.signOutToLanding = appModule.signOutToLanding;
     </script>
+    <script type="module" src="./js/chatbot.js?v=33"></script>
 
     <!-- Light-surface guard: any black/dark panel rendered into the app pages becomes an ivory card -->
     <script>
@@ -5497,7 +5542,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
 
     <!-- Service Worker -->
     <script>
-      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=33').catch(() => {}));
     </script>
 
     <!-- Auto-Cycling Hero Photos, Parallax & Sticky Navbar -->

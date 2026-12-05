@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-gym-v29';
+const CACHE_NAME = 'smart-gym-v42';
 const ASSETS = [
   './',
   './index.html',
@@ -19,8 +19,10 @@ const ASSETS = [
   './js/fatigue.js',
   './js/coach.js',
   './js/fitwithai.js',
-  './js/app.js?v=23',
-  './js/landing.js?v=23'
+  './js/chat-fallback.mjs',
+  './js/app.js?v=25',
+  './js/landing.js?v=24',
+  './js/chatbot.js?v=33'
 ];
 
 self.addEventListener('install', (event) => {

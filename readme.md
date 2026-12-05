@@ -8,6 +8,7 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 
 > [!IMPORTANT]
 > The live GitHub Pages URL serves the frontend only. Account, workout, and database features require the local Express and MySQL servers described below.
+> The chatbot uses Gemini when `GEMINI_API_KEY` is configured in `backend/.env` (or Claude with `ANTHROPIC_API_KEY`). Without a provider key, it falls back to local rule-based guidance.
 
 > [!WARNING]
 > Smart Gym provides general fitness guidance and tracking information. It is not medical software and does not diagnose or treat injuries or medical conditions. Consult a qualified professional before beginning an exercise program.
@@ -216,6 +217,8 @@ DB_PASSWORD=
 DB_NAME=smart_gym
 GYM_MODE=false
 ANTHROPIC_API_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-2.5-flash
 ML_SERVICE_URL=http://127.0.0.1:8000
 ```
 

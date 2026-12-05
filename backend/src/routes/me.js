@@ -5,6 +5,44 @@ import { requireAuth } from '../middleware/auth.js';
 const router = Router();
 router.use(requireAuth);
 
+function isDateOnly(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function parseBodyMetric(body, requireWeight = false) {
+  const weight = body.weight === undefined || body.weight === null || body.weight === ''
+    ? null
+    : Number(body.weight);
+  const waist = body.waist === undefined || body.waist === null || body.waist === ''
+    ? null
+    : Number(body.waist);
+  const recordedAt = body.recordedAt ?? new Date().toISOString().slice(0, 10);
+
+  if (
+    (requireWeight && weight === null) ||
+    (weight !== null && (!Number.isFinite(weight) || weight < 30 || weight > 300)) ||
+    (waist !== null && (!Number.isFinite(waist) || waist <= 0 || waist > 300)) ||
+    (weight === null && waist === null) ||
+    !isDateOnly(recordedAt)
+  ) {
+    return null;
+  }
+
+  return { weight, waist, recordedAt };
+}
+
+async function syncProfileWeight(userId) {
+  const [[latestMetric]] = await pool.query(
+    'SELECT weight FROM body_metrics WHERE user_id = ? AND weight IS NOT NULL ORDER BY recorded_at DESC, id DESC LIMIT 1',
+    [userId]
+  );
+  if (latestMetric) {
+    await pool.query('UPDATE profiles SET weight_kg = ? WHERE user_id = ?', [latestMetric.weight, userId]);
+  }
+}
+
 router.get('/', async (req, res) => {
   const [[user]] = await pool.query(
     'SELECT id, email, username, display_name AS displayName, units, locale, time_zone AS timeZone, birth_year AS birthYear FROM users WHERE id = ?',
@@ -136,11 +174,32 @@ router.post('/push-token', async (req, res) => {
 });
 
 router.post('/body-metrics', async (req, res) => {
-  const { weight, waist, recordedAt } = req.body;
-  const date = recordedAt || new Date().toISOString().slice(0, 10);
-  await pool.query('INSERT INTO body_metrics (user_id, weight, waist, recorded_at) VALUES (?, ?, ?, ?)',
-    [req.user.id, weight ?? null, waist ?? null, date]);
-  res.status(201).json({ ok: true });
+  const metric = parseBodyMetric(req.body);
+  if (!metric) return res.status(400).json({ error: 'Enter a valid weight and check-in date.' });
+
+  const [result] = await pool.query(
+    'INSERT INTO body_metrics (user_id, weight, waist, recorded_at) VALUES (?, ?, ?, ?)',
+    [req.user.id, metric.weight, metric.waist, metric.recordedAt]
+  );
+  await syncProfileWeight(req.user.id);
+  res.status(201).json({ ok: true, metric: { id: result.insertId, ...metric } });
+});
+
+router.put('/body-metrics/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  const metric = parseBodyMetric(req.body, true);
+  if (!Number.isSafeInteger(id) || id < 1 || !metric) {
+    return res.status(400).json({ error: 'Enter a valid weight and check-in date.' });
+  }
+
+  const [result] = await pool.query(
+    'UPDATE body_metrics SET weight = ?, recorded_at = ? WHERE id = ? AND user_id = ?',
+    [metric.weight, metric.recordedAt, id, req.user.id]
+  );
+  if (!result.affectedRows) return res.status(404).json({ error: 'Weight check-in not found.' });
+
+  await syncProfileWeight(req.user.id);
+  res.json({ ok: true, metric: { id, ...metric } });
 });
 
 router.get('/notifications', async (req, res) => {
@@ -162,8 +221,12 @@ router.post('/export', async (req, res) => {
   const [liveSessions] = await pool.query('SELECT * FROM live_sessions WHERE user_id = ?', [req.user.id]);
   const [bodyMetrics] = await pool.query('SELECT * FROM body_metrics WHERE user_id = ?', [req.user.id]);
   const [prescriptions] = await pool.query('SELECT * FROM prescriptions WHERE user_id = ?', [req.user.id]);
+  const [chatHistory] = await pool.query(
+    'SELECT user_message, assistant_message, source, created_at FROM chat_history WHERE user_id = ? ORDER BY id ASC',
+    [req.user.id]
+  );
   await pool.query('INSERT INTO data_requests (user_id, request_type, status) VALUES (?, "export", "completed")', [req.user.id]);
-  res.json({ exportedAt: new Date().toISOString(), user, profile, screenings, limitations, workouts, liveSessions, bodyMetrics, prescriptions });
+  res.json({ exportedAt: new Date().toISOString(), user, profile, screenings, limitations, workouts, liveSessions, bodyMetrics, prescriptions, chatHistory });
 });
 
 router.delete('/', async (req, res) => {

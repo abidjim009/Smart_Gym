@@ -11,7 +11,7 @@ vi.mock('../src/db.js', () => ({
 
 import meRoutes from '../src/routes/me.js';
 
-describe('PUT /api/me/profile', () => {
+describe('/api/me account data', () => {
   let server;
   let origin;
   let previousJwtSecret;
@@ -69,5 +69,106 @@ describe('PUT /api/me/profile', () => {
 
     expect(response.status).toBe(200);
     expect(query.mock.calls.some(([sql]) => sql.includes('INSERT INTO health_screenings'))).toBe(false);
+  });
+
+  it('includes saved chat exchanges in the account data export', async () => {
+    const token = jwt.sign({ id: 42 }, process.env.JWT_SECRET);
+    const response = await fetch(`${origin}/api/me/export`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body).toHaveProperty('chatHistory');
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('FROM chat_history WHERE user_id = ?'),
+      [42]
+    );
+  });
+
+  it('rejects invalid weight check-ins before writing to the database', async () => {
+    const token = jwt.sign({ id: 42 }, process.env.JWT_SECRET);
+    const response = await fetch(`${origin}/api/me/body-metrics`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ weight: 71, recordedAt: '2026-02-30' })
+    });
+
+    expect(response.status).toBe(400);
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('saves a weight check-in and syncs the latest weight to the profile', async () => {
+    query.mockReset()
+      .mockResolvedValueOnce([{ insertId: 9 }, []])
+      .mockResolvedValueOnce([[{ weight: 72.5 }], []])
+      .mockResolvedValueOnce([{ affectedRows: 1 }, []]);
+    const token = jwt.sign({ id: 42 }, process.env.JWT_SECRET);
+    const response = await fetch(`${origin}/api/me/body-metrics`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ weight: 72.5, recordedAt: '2026-03-10' })
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(body.metric).toEqual({ id: 9, weight: 72.5, waist: null, recordedAt: '2026-03-10' });
+    expect(query).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('INSERT INTO body_metrics'),
+      [42, 72.5, null, '2026-03-10']
+    );
+    expect(query).toHaveBeenNthCalledWith(
+      3,
+      'UPDATE profiles SET weight_kg = ? WHERE user_id = ?',
+      [72.5, 42]
+    );
+  });
+
+  it('edits only the authenticated user’s weight check-in', async () => {
+    query.mockReset()
+      .mockResolvedValueOnce([{ affectedRows: 1 }, []])
+      .mockResolvedValueOnce([[{ weight: 71 }], []])
+      .mockResolvedValueOnce([{ affectedRows: 1 }, []]);
+    const token = jwt.sign({ id: 42 }, process.env.JWT_SECRET);
+    const response = await fetch(`${origin}/api/me/body-metrics/9`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ weight: 71, recordedAt: '2026-03-11' })
+    });
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.metric).toEqual({ id: 9, weight: 71, waist: null, recordedAt: '2026-03-11' });
+    expect(query).toHaveBeenCalledWith(
+      'UPDATE body_metrics SET weight = ?, recorded_at = ? WHERE id = ? AND user_id = ?',
+      [71, '2026-03-11', 9, 42]
+    );
+  });
+
+  it('returns not found when an edited check-in does not belong to the user', async () => {
+    query.mockReset().mockResolvedValueOnce([{ affectedRows: 0 }, []]);
+    const token = jwt.sign({ id: 42 }, process.env.JWT_SECRET);
+    const response = await fetch(`${origin}/api/me/body-metrics/9`, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ weight: 71, recordedAt: '2026-03-11' })
+    });
+
+    expect(response.status).toBe(404);
+    expect(query).toHaveBeenCalledTimes(1);
   });
 });

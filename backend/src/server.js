@@ -19,6 +19,7 @@ import adminRoutes from './routes/admin.js';
 import fitwithaiRoutes from './routes/fitwithai.js';
 import nutritionRoutes from './routes/nutrition.js';
 import mlRoutes from './routes/ml.js';
+import chatRoutes from './routes/chat.js';
 import { startReminderScheduler } from './jobs/reminders.js';
 
 dotenv.config();
@@ -32,8 +33,9 @@ app.use(
   })
 );
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '8mb' }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 60 }));
+app.use('/api/chat', rateLimit({ windowMs: 15 * 60 * 1000, max: 90 }));
 
 app.get('/api/health', async (_req, res) => {
   try {
@@ -45,6 +47,7 @@ app.get('/api/health', async (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api', chatRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api', workoutRoutes);
 app.use('/api/plans', planRoutes);

@@ -45,8 +45,14 @@ DB_PASSWORD=
 DB_NAME=smart_gym
 GYM_MODE=false
 ANTHROPIC_API_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
 ML_SERVICE_URL=http://127.0.0.1:8000
 ```
+To enable conversational AI, add a Google Gemini API key to `GEMINI_API_KEY` (or use
+`ANTHROPIC_API_KEY` for the existing Claude integration), then restart the backend. Gemini is
+preferred when both keys are set. Without either key, the assistant uses local rule-based guidance.
+Keep provider keys in `backend/.env`; never put them in frontend code or commit them.
 Generate a strong secret:
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
