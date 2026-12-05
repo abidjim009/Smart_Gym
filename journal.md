@@ -3,7 +3,9 @@ Personal Work Journal
 
 2026-12-05
 -----------
-10:38:56 - Created journal.md and and store word record.
+10:38:56 - Created journal.md and started the personal work record.
+11:12:03 - Fixed startup navigation so opening the project displays the
+           landing page instead of automatically opening the Today app page.
 
 2026-12-04
 -----------

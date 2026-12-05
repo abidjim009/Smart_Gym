@@ -357,8 +357,6 @@ export function initLandingAndAuth(onEnterMainApp) {
       store.logout();
     }
     window.openAuthGateway(requestedMode);
-  } else if (store.state.isAuthenticated) {
-    showView('app');
   } else {
     showView('landing');
   }

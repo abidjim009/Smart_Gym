@@ -2,7 +2,7 @@ import { EXERCISES, EXERCISE_RULES } from './exercises.js';
 import { store } from './store.js';
 import { LiveCameraCoach } from './coach.js';
 import { initFitWithAI, renderFitWithAI } from './fitwithai.js';
-import { initLandingAndAuth } from './landing.js';
+import { initLandingAndAuth } from './landing.js?v=23';
 
 // Onboarding, PAR-Q+, Today, Coach, Prescription, Library, Plan, Progress & Profile UI.
 
