@@ -40,6 +40,63 @@ const FOOD_OPTIONS = [
   { id: 'seeds', label: 'Seeds', group: 'fats', diets: ['balanced', 'halal', 'vegetarian', 'vegan', 'keto'] }
 ];
 
+const FOOD_NUTRITION_PER_100G = {
+  chicken: { calories: 165, proteinG: 31, carbsG: 0, fatG: 3.6, basis: 'cooked' },
+  salmon: { calories: 206, proteinG: 22, carbsG: 0, fatG: 12.4, basis: 'cooked' },
+  eggs: { calories: 155, proteinG: 13, carbsG: 1.1, fatG: 11, basis: 'cooked' },
+  greek_yogurt: { calories: 59, proteinG: 10.3, carbsG: 3.6, fatG: 0.4, basis: 'plain, nonfat' },
+  tofu: { calories: 144, proteinG: 17.3, carbsG: 2.8, fatG: 8.7, basis: 'firm' },
+  lentils: { calories: 116, proteinG: 9, carbsG: 20, fatG: 0.4, basis: 'cooked' },
+  chickpeas: { calories: 164, proteinG: 8.9, carbsG: 27.4, fatG: 2.6, basis: 'cooked' },
+  turkey: { calories: 135, proteinG: 29, carbsG: 0, fatG: 1.6, basis: 'cooked' },
+  lean_beef: { calories: 217, proteinG: 26, carbsG: 0, fatG: 11, basis: 'cooked, lean' },
+  black_beans: { calories: 132, proteinG: 8.9, carbsG: 23.7, fatG: 0.5, basis: 'cooked' },
+  brown_rice: { calories: 123, proteinG: 2.7, carbsG: 25.6, fatG: 1, basis: 'cooked' },
+  white_rice: { calories: 130, proteinG: 2.7, carbsG: 28.2, fatG: 0.3, basis: 'cooked' },
+  oats: { calories: 389, proteinG: 16.9, carbsG: 66.3, fatG: 6.9, basis: 'dry' },
+  quinoa: { calories: 120, proteinG: 4.4, carbsG: 21.3, fatG: 1.9, basis: 'cooked' },
+  sweet_potato: { calories: 90, proteinG: 2, carbsG: 20.7, fatG: 0.2, basis: 'baked' },
+  potato: { calories: 93, proteinG: 2.5, carbsG: 21.2, fatG: 0.1, basis: 'cooked' },
+  whole_wheat_pasta: { calories: 149, proteinG: 5.8, carbsG: 30.9, fatG: 0.9, basis: 'cooked' },
+  whole_wheat_bread: { calories: 247, proteinG: 13, carbsG: 41, fatG: 4.2, basis: 'as sold' },
+  cauliflower_rice: { calories: 25, proteinG: 1.9, carbsG: 5, fatG: 0.3, basis: 'cooked' },
+  zucchini_noodles: { calories: 17, proteinG: 1.2, carbsG: 3.1, fatG: 0.3, basis: 'raw' },
+  broccoli: { calories: 35, proteinG: 2.4, carbsG: 7.2, fatG: 0.4, basis: 'cooked' },
+  spinach: { calories: 23, proteinG: 3, carbsG: 3.8, fatG: 0.3, basis: 'cooked' },
+  bell_peppers: { calories: 31, proteinG: 1, carbsG: 6, fatG: 0.3, basis: 'raw' },
+  carrots: { calories: 35, proteinG: 0.8, carbsG: 8.2, fatG: 0.2, basis: 'cooked' },
+  mixed_vegetables: { calories: 65, proteinG: 3, carbsG: 12, fatG: 0.5, basis: 'cooked, varies by mix' },
+  tomatoes: { calories: 18, proteinG: 0.9, carbsG: 3.9, fatG: 0.2, basis: 'raw' },
+  cucumber: { calories: 15, proteinG: 0.7, carbsG: 3.6, fatG: 0.1, basis: 'raw' },
+  banana: { calories: 89, proteinG: 1.1, carbsG: 22.8, fatG: 0.3, basis: 'raw, peeled' },
+  berries: { calories: 57, proteinG: 0.7, carbsG: 14.5, fatG: 0.3, basis: 'raw, mixed' },
+  apple: { calories: 52, proteinG: 0.3, carbsG: 13.8, fatG: 0.2, basis: 'raw, edible portion' },
+  orange: { calories: 47, proteinG: 0.9, carbsG: 11.8, fatG: 0.1, basis: 'raw, peeled' },
+  avocado: { calories: 160, proteinG: 2, carbsG: 8.5, fatG: 14.7, basis: 'raw, edible portion' },
+  olive_oil: { calories: 884, proteinG: 0, carbsG: 0, fatG: 100, basis: 'as sold' },
+  seeds: { calories: 560, proteinG: 20, carbsG: 20, fatG: 48, basis: 'mixed seeds, dry' }
+};
+
+const FOOD_PORTIONS_G = {
+  protein: 130,
+  carbs: 150,
+  vegetables: 120,
+  fruit: 120,
+  fats: 10
+};
+
+const FOOD_PORTION_OVERRIDES_G = {
+  oats: 40,
+  whole_wheat_bread: 70,
+  avocado: 50,
+  olive_oil: 5,
+  seeds: 10
+};
+
+function getFoodPortionGrams(food) {
+  return FOOD_PORTION_OVERRIDES_G[food.id] || FOOD_PORTIONS_G[food.group];
+}
+
 const DEFAULT_FOODS = {
   balanced: ['chicken', 'brown_rice', 'broccoli', 'banana', 'olive_oil'],
   halal: ['chicken', 'brown_rice', 'spinach', 'banana', 'olive_oil'],
@@ -128,7 +185,20 @@ function personalizeMeals(meals, inputs) {
         );
       if (!fallback.length) return [];
 
-      return [fallback[mealIndex % fallback.length].label];
+      const food = fallback[mealIndex % fallback.length];
+      const profile = FOOD_NUTRITION_PER_100G[food.id];
+      const grams = getFoodPortionGrams(food);
+      return [{
+        id: food.id,
+        label: food.label,
+        group: food.group,
+        grams,
+        ...profile,
+        calories: Math.round(profile.calories * grams / 100),
+        proteinG: Number((profile.proteinG * grams / 100).toFixed(1)),
+        carbsG: Number((profile.carbsG * grams / 100).toFixed(1)),
+        fatG: Number((profile.fatG * grams / 100).toFixed(1))
+      }];
     });
 
     return {
@@ -306,8 +376,54 @@ function renderAthleteDetails(inputs = {}) {
   setText('details-goal', goalLabels[inputs.goal || $('goal').value] || '—');
 }
 
+function renderFoodItem(item) {
+  const savedLabel = typeof item === 'string' ? item : item.label;
+  const food = FOOD_OPTIONS.find((option) =>
+    option.id === item?.id || option.label.toLowerCase() === String(savedLabel || '').toLowerCase()
+  );
+  const profile = food && FOOD_NUTRITION_PER_100G[food.id];
+  const grams = Number(item?.grams) || (food ? getFoodPortionGrams(food) : 0);
+  const nutrition = item && typeof item === 'object' && Number.isFinite(item.calories)
+    ? item
+    : profile && grams
+      ? {
+        calories: Math.round(profile.calories * grams / 100),
+        proteinG: Number((profile.proteinG * grams / 100).toFixed(1)),
+        carbsG: Number((profile.carbsG * grams / 100).toFixed(1)),
+        fatG: Number((profile.fatG * grams / 100).toFixed(1))
+      }
+      : null;
+  const groupLabels = {
+    protein: 'Protein',
+    carbs: 'Carbohydrate',
+    vegetables: 'Vegetable',
+    fruit: 'Fruit',
+    fats: 'Healthy fat'
+  };
+  const label = savedLabel || food?.label || 'Food';
+
+  return `
+    <li class="meal-food-card">
+      <div class="meal-food-heading">
+        <div>
+          <span class="meal-food-group">${escapeHtml(groupLabels[food?.group] || 'Food')}</span>
+          <h4>${escapeHtml(label)}</h4>
+        </div>
+        ${grams ? `<span class="food-portion">${grams} g <small>${escapeHtml(profile?.basis || item?.basis || '')}</small></span>` : ''}
+      </div>
+      ${nutrition ? `
+        <div class="food-nutrients" aria-label="Estimated nutrition for this portion">
+          <span><strong>${Math.round(nutrition.calories)}</strong> kcal</span>
+          <span><strong>${Number(nutrition.proteinG).toFixed(1)}g</strong> protein</span>
+          <span><strong>${Number(nutrition.carbsG).toFixed(1)}g</strong> carbs</span>
+          <span><strong>${Number(nutrition.fatG).toFixed(1)}g</strong> fat</span>
+        </div>
+      ` : ''}
+    </li>`;
+}
+
 function mealCard(meal, index) {
-  const items = (meal.items || []).map((item) => `<li class="text-sm text-slate-300">${escapeHtml(item)}</li>`).join('');
+  const items = (meal.items || []).map(renderFoodItem).join('');
   return `
     <article class="diet-panel bg-slate-900 border border-slate-800 rounded-2xl p-5">
       <div class="flex items-start justify-between gap-4">
@@ -321,14 +437,23 @@ function mealCard(meal, index) {
           Complete
         </label>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 text-xs">
-        <span class="meal-target rounded-lg px-3 py-2">${escapeHtml(meal.calories)} kcal</span>
-        <span class="meal-target rounded-lg px-3 py-2">${escapeHtml(meal.proteinG)}g protein</span>
-        <span class="meal-target rounded-lg px-3 py-2">${escapeHtml(meal.carbsG)}g carbs</span>
-        <span class="meal-target rounded-lg px-3 py-2">${escapeHtml(meal.fatG)}g fat</span>
+      <div class="meal-macros mt-4">
+        <div><strong>${escapeHtml(meal.calories)}</strong><span>kcal target</span></div>
+        <div><strong>${escapeHtml(meal.proteinG)}g</strong><span>protein</span></div>
+        <div><strong>${escapeHtml(meal.carbsG)}g</strong><span>carbs</span></div>
+        <div><strong>${escapeHtml(meal.fatG)}g</strong><span>fat</span></div>
       </div>
-      <p class="mt-4 text-[11px] leading-relaxed text-slate-500">Targets are a proportional split of your daily estimate. Portions and actual nutrition depend on ingredients and preparation.</p>
-      ${items ? `<ul class="list-disc pl-5 mt-4 space-y-1">${items}</ul>` : ''}
+      ${items ? `
+        <div class="meal-food-section mt-5">
+          <div class="meal-food-section-heading">
+            <h4>Food portions</h4>
+            <span>Suggested weights</span>
+          </div>
+          <ul class="meal-food-grid">${items}</ul>
+          <p class="meal-food-note">Food weights and nutrition are estimates for the preparation shown. Weigh cooked foods unless noted; actual values vary by brand, recipe, and cooking method.</p>
+        </div>
+      ` : ''}
+      <p class="meal-target-note mt-3">Meal targets are a proportional split of your daily estimate; food portions are flexible examples, not a prescribed or verified recipe.</p>
     </article>`;
 }
 

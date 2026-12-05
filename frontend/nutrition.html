@@ -244,9 +244,178 @@
       color: #2B3A3D;
     }
 
+    #diet-plan-page .meal-macros {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .55rem;
+    }
+
+    #diet-plan-page .meal-macros > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .35rem;
+      min-width: 0;
+      padding: .65rem .75rem;
+      border: 1px solid var(--ivory-low);
+      border-radius: .75rem;
+      background: #F6F2E8;
+    }
+
+    #diet-plan-page .meal-macros strong {
+      color: var(--ink);
+      font-size: .82rem;
+      white-space: nowrap;
+    }
+
+    #diet-plan-page .meal-macros span {
+      color: var(--muted);
+      font-size: .68rem;
+      text-align: right;
+    }
+
+    #diet-plan-page .meal-food-section {
+      padding-top: 1rem;
+      border-top: 1px solid var(--ivory-low);
+    }
+
+    #diet-plan-page .meal-food-section-heading,
+    #diet-plan-page .meal-food-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+
+    #diet-plan-page .meal-food-section-heading {
+      margin-bottom: .7rem;
+    }
+
+    #diet-plan-page .meal-food-section-heading h4 {
+      color: var(--ink);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    #diet-plan-page .meal-food-section-heading > span {
+      color: var(--muted);
+      font-size: .68rem;
+    }
+
+    #diet-plan-page .meal-food-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .6rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #diet-plan-page .meal-food-card {
+      min-width: 0;
+      padding: .75rem;
+      border: 1px solid #D5CDB6;
+      border-radius: .9rem;
+      background: linear-gradient(135deg, #FBF9F3, #F1EBDD);
+    }
+
+    #diet-plan-page .meal-food-group {
+      color: var(--teal-dark);
+      font-size: .59rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    #diet-plan-page .meal-food-heading h4 {
+      margin-top: .12rem;
+      color: var(--ink);
+      font-size: .82rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    #diet-plan-page .food-portion {
+      flex: 0 0 auto;
+      padding: .35rem .5rem;
+      border: 1px solid #B7D8DF;
+      border-radius: .6rem;
+      background: #E4EFF1;
+      color: var(--teal-dark);
+      font-size: .75rem;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    #diet-plan-page .food-portion small {
+      display: block;
+      color: var(--muted);
+      font-size: .55rem;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    #diet-plan-page .food-nutrients {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: .25rem;
+      margin-top: .65rem;
+      padding-top: .55rem;
+      border-top: 1px solid rgba(213, 205, 182, .75);
+    }
+
+    #diet-plan-page .food-nutrients span {
+      color: var(--muted);
+      font-size: .58rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    #diet-plan-page .food-nutrients strong {
+      display: block;
+      color: var(--ink);
+      font-size: .68rem;
+      font-weight: 700;
+    }
+
+    #diet-plan-page .meal-food-note,
+    #diet-plan-page .meal-target-note {
+      color: var(--muted);
+      font-size: .65rem;
+      line-height: 1.55;
+    }
+
+    #diet-plan-page .meal-food-note {
+      margin-top: .65rem;
+    }
+
     #diet-plan-page :focus-visible {
       outline: 3px solid rgba(74, 157, 174, 0.55);
       outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      #diet-plan-page .meal-macros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #diet-plan-page .meal-food-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 360px) {
+      #diet-plan-page .meal-food-heading {
+        align-items: flex-start;
+      }
+
+      #diet-plan-page .food-nutrients {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: .45rem;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -618,6 +787,6 @@
     </section>
   </main>
 
-  <script type="module" src="./js/nutrition.js"></script>
+  <script type="module" src="./js/nutrition.js?v=2"></script>
 </body>
 </html>
