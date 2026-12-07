@@ -332,6 +332,7 @@ export function initLandingAndAuth(onEnterMainApp) {
     loginForm?.reset();
     registerForm?.querySelectorAll('input').forEach((input) => { input.value = ''; });
     loginForm?.querySelectorAll('input').forEach((input) => { input.value = ''; });
+    registerForm?.querySelectorAll('input').forEach((input) => { input.setAttribute('autocomplete', 'off'); });
     document.getElementById('reg-error')?.classList.add('hidden');
     document.getElementById('login-error')?.classList.add('hidden');
     regState.gender = 'male';
@@ -362,6 +363,10 @@ export function initLandingAndAuth(onEnterMainApp) {
     showView('auth');
     switchTab(tab);
     updateMetrics();
+    if (tab === 'register') {
+      clearAuthForms();
+      window.setTimeout(clearAuthForms, 100);
+    }
   };
   window.signOutToLanding = () => {
     store.logout();
@@ -379,6 +384,7 @@ export function initLandingAndAuth(onEnterMainApp) {
     window.openAuthGateway(requestedMode);
   } else {
     showView('landing');
+    window.setTimeout(clearAuthForms, 250);
   }
 
   document.getElementById('tab-btn-register')?.addEventListener('click', () => switchTab('register'));
