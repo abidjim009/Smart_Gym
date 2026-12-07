@@ -137,7 +137,7 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   const identifier = String(req.body?.identifier || req.body?.email || '').trim();
   const { password } = req.body || {};
-  if (!identifier || !password) return res.status(400).json({ error: 'Username or email and password are required.' });
+  if (!identifier || typeof password !== 'string' || !password) return res.status(400).json({ error: 'Username or email and password are required.' });
   try {
     const normalizedIdentifier = identifier.toLowerCase();
     const [rows] = await pool.query(
@@ -187,35 +187,51 @@ router.post('/login', async (req, res) => {
       profile: profile || null
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error('Login failed.', err);
+    res.status(500).json({ error: 'Login failed. Please try again.' });
   }
 });
 
 router.get('/verify', async (req, res) => {
   const { token } = req.query;
   if (!token) return res.status(400).json({ error: 'Verification token required.' });
-  const [result] = await pool.query('UPDATE users SET email_verified = 1, verify_token = NULL WHERE verify_token = ?', [String(token)]);
-  if (!result.affectedRows) return res.status(400).json({ error: 'Invalid or already used token.' });
-  res.json({ ok: true, message: 'Email verified.' });
+  try {
+    const [result] = await pool.query('UPDATE users SET email_verified = 1, verify_token = NULL WHERE verify_token = ?', [String(token)]);
+    if (!result.affectedRows) return res.status(400).json({ error: 'Invalid or already used token.' });
+    res.json({ ok: true, message: 'Email verified.' });
+  } catch (err) {
+    console.error('Email verification failed.', err);
+    res.status(500).json({ error: 'Email verification failed. Please try again.' });
+  }
 });
 
 router.post('/forgot', async (req, res) => {
   const { email } = req.body || {};
   if (!email) return res.status(400).json({ error: 'Email required.' });
-  const resetToken = crypto.randomBytes(24).toString('hex');
-  const expires = new Date(Date.now() + 60 * 60000);
-  await pool.query('UPDATE users SET reset_token = ?, reset_expires = ? WHERE email = ?', [resetToken, expires, email]);
-  res.json({ ok: true, message: 'If that email exists, a reset token has been generated.' });
+  try {
+    const resetToken = crypto.randomBytes(24).toString('hex');
+    const expires = new Date(Date.now() + 60 * 60000);
+    await pool.query('UPDATE users SET reset_token = ?, reset_expires = ? WHERE email = ?', [resetToken, expires, email]);
+    res.json({ ok: true, message: 'If that email exists, a reset token has been generated.' });
+  } catch (err) {
+    console.error('Password reset request failed.', err);
+    res.status(500).json({ error: 'Password reset request failed. Please try again.' });
+  }
 });
 
 router.post('/reset', async (req, res) => {
   const { token, newPassword } = req.body || {};
-  if (!token || !newPassword || newPassword.length < 6) return res.status(400).json({ error: 'Valid token and password (min 6 chars) required.' });
-  const [rows] = await pool.query('SELECT id FROM users WHERE reset_token = ? AND reset_expires > NOW()', [token]);
-  if (!rows.length) return res.status(400).json({ error: 'Invalid or expired reset token.' });
-  const hash = await bcrypt.hash(newPassword, 10);
-  await pool.query('UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL WHERE id = ?', [hash, rows[0].id]);
-  res.json({ ok: true });
+  if (!token || typeof newPassword !== 'string' || newPassword.length < 6) return res.status(400).json({ error: 'Valid token and password (min 6 chars) required.' });
+  try {
+    const [rows] = await pool.query('SELECT id FROM users WHERE reset_token = ? AND reset_expires > NOW()', [token]);
+    if (!rows.length) return res.status(400).json({ error: 'Invalid or expired reset token.' });
+    const hash = await bcrypt.hash(newPassword, 10);
+    await pool.query('UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL, failed_attempts = 0, locked_until = NULL WHERE id = ?', [hash, rows[0].id]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Password reset failed.', err);
+    res.status(500).json({ error: 'Password reset failed. Please try again.' });
+  }
 });
 
 export default router;

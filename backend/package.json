@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:jest": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
@@ -22,6 +23,8 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "jest": "^30.2.0",
+    "supertest": "^7.1.4"
   }
 }

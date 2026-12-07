@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { pool, parseJson } from '../db.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const router = Router();
 router.use(requireAuth);
+const requireAdmin = requireRole('admin');
 
 router.get('/billing', async (req, res) => {
   const [[sub]] = await pool.query('SELECT plan, status, provider_ref FROM subscriptions WHERE user_id = ?', [req.user.id]);
@@ -21,12 +22,12 @@ router.post('/billing/checkout', async (req, res) => {
   res.json({ ok: true, plan });
 });
 
-router.get('/admin/exercises', async (_req, res) => {
+router.get('/admin/exercises', requireAdmin, async (_req, res) => {
   const [rows] = await pool.query('SELECT id, slug, name, equipment, difficulty, has_live_coach FROM exercises ORDER BY id ASC');
   res.json({ exercises: rows });
 });
 
-router.put('/admin/rules/:exercise', async (req, res) => {
+router.put('/admin/rules/:exercise', requireAdmin, async (req, res) => {
   const ruleJson = JSON.stringify(req.body || {});
   await pool.query(
     `INSERT INTO exercise_rules (exercise_slug, rule_json)
@@ -38,7 +39,7 @@ router.put('/admin/rules/:exercise', async (req, res) => {
   res.json({ rule: parseJson(updated.rule_json, {}) });
 });
 
-router.get('/admin/usage', async (_req, res) => {
+router.get('/admin/usage', requireAdmin, async (_req, res) => {
   const [rows] = await pool.query('SELECT * FROM ai_usage ORDER BY usage_date DESC LIMIT 30');
   res.json({ usage: rows });
 });
