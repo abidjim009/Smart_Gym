@@ -292,7 +292,7 @@ function bindNavigation() {
   });
 
   $('btn-header-auth')?.addEventListener('click', () => {
-    if (store.state.token) {
+    if (store.state.authProvider !== 'guest') {
       store.logout();
       renderAll();
       showToast('Signed out. Switched to local offline mode.');
@@ -2425,7 +2425,7 @@ function bindProfilePage() {
   $('btn-retake-screening')?.addEventListener('click', () => openWelcomeOverlay(4));
 
   $('btn-prof-auth-action')?.addEventListener('click', () => {
-    if (store.state.token) {
+    if (store.state.authProvider !== 'guest') {
       store.logout();
       renderAll();
       showToast('Signed out. Switched to local offline mode.');
@@ -2525,7 +2525,8 @@ function bindProfilePage() {
 
 function renderProfile() {
   const name = store.state.user.displayName || 'Athlete';
-  const isSynced = Boolean(store.state.token);
+  const isSynced = store.state.authProvider === 'server';
+  const hasLocalAccount = store.state.authProvider === 'local';
 
   if ($('prof-hero-avatar')) $('prof-hero-avatar').textContent = name.charAt(0).toUpperCase();
   if ($('prof-hero-name')) $('prof-hero-name').textContent = name;
@@ -2533,10 +2534,10 @@ function renderProfile() {
     $('prof-hero-meta').textContent = `${store.state.user.email} • Units: ${(store.state.user.units || 'kg').toUpperCase()} • Time Zone: ${store.state.user.timeZone || 'UTC'}`;
   }
   if ($('prof-hero-status')) {
-    $('prof-hero-status').textContent = isSynced ? 'Synced with MySQL' : 'Guest Mode';
+    $('prof-hero-status').textContent = isSynced ? 'Synced with MySQL' : hasLocalAccount ? 'Local Account' : 'Guest Mode';
   }
   if ($('btn-prof-auth-action')) {
-    $('btn-prof-auth-action').textContent = isSynced ? 'Sign Out' : 'Connect Account';
+    $('btn-prof-auth-action').textContent = isSynced || hasLocalAccount ? 'Sign Out' : 'Connect Account';
   }
 
   if ($('prof-name')) $('prof-name').value = name;
@@ -2589,13 +2590,14 @@ function renderProfile() {
 function renderAll() {
   const name = store.state.user.displayName || 'Athlete';
   const initial = name.charAt(0).toUpperCase();
-  const isSynced = Boolean(store.state.token);
+  const isSynced = store.state.authProvider === 'server';
+  const isLocalAccount = store.state.authProvider === 'local';
   $('btn-header-auth')?.classList.toggle('hidden', store.state.isAuthenticated);
 
   if ($('header-user-name')) $('header-user-name').textContent = name;
   if ($('header-user-avatar')) $('header-user-avatar').textContent = initial;
   if ($('header-sync-badge')) {
-    $('header-sync-badge').textContent = isSynced ? 'Synced' : 'Guest';
+    $('header-sync-badge').textContent = isSynced ? 'Synced' : isLocalAccount ? 'Local' : 'Guest';
   }
 
   renderToday();

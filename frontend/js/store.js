@@ -9,11 +9,13 @@ const API_BASE = configuredApi
 const isGitHubPagesDemo = window.location.hostname.endsWith('.github.io') && !configuredApi;
 const STORAGE_KEY = 'smart_gym_state_v1';
 const FITAI_KEY = 'smart_gym_fitwithai_v1';
+const LOCAL_ACCOUNT_KEY = 'smart_gym_local_account_v1';
 const detectedTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 const defaultState = {
   isAuthenticated: false,
   token: null,
+  authProvider: 'guest',
   user: {
     id: null,
     email: 'athlete@smartgym.local',
@@ -75,6 +77,7 @@ class Store {
       return {
         ...structuredClone(defaultState),
         ...parsed,
+        authProvider: parsed.authProvider || (parsed.token ? 'server' : 'guest'),
         user: { ...structuredClone(defaultState.user), ...(parsed.user || {}) },
         profile: { ...structuredClone(defaultState.profile), ...(parsed.profile || {}) },
         screening: { ...structuredClone(defaultState.screening), ...(parsed.screening || {}) }
@@ -134,18 +137,16 @@ class Store {
   }
 
   async loginOrRegister(mode, payload) {
-    if (isGitHubPagesDemo && mode === 'register') {
+    if (isGitHubPagesDemo) {
+      if (mode === 'register') {
+        await this.createLocalAccount(payload);
+      } else {
+        await this.loginLocalAccount(payload);
+      }
       this.enterOfflineDemo({
         ...payload,
-        email: payload.email,
-        username: payload.username,
-        displayName: payload.displayName,
-        age: payload.age,
-        gender: payload.gender,
-        heightCm: payload.heightCm,
-        weightKg: payload.weightKg,
-        goal: payload.goal,
-        equipment: payload.equipment
+        ...(mode === 'login' ? this.localAccountProfile : {}),
+        authProvider: 'local'
       });
       return { offline: true, user: this.state.user, profile: this.state.profile };
     }
@@ -174,6 +175,7 @@ class Store {
     }
     this.state.isAuthenticated = true;
     this.state.token = data.token;
+    this.state.authProvider = 'server';
     this.state.user = { ...this.state.user, ...data.user };
     if (data.profile) this.state.profile = { ...this.state.profile, ...data.profile, onboarded: true };
     this.save();
@@ -185,13 +187,16 @@ class Store {
   enterOfflineDemo(payload = {}) {
     this.state.isAuthenticated = true;
     this.state.token = null;
+    this.state.authProvider = payload.authProvider || 'guest';
     this.state.user = {
       ...this.state.user,
       displayName: payload.displayName || 'Athlete',
       email: payload.email || 'guest@smartgym.local',
       username: payload.username || null,
       age: Number(payload.age || 23),
-      birthYear: new Date().getFullYear() - Number(payload.age || 23)
+      birthYear: new Date().getFullYear() - Number(payload.age || 23),
+      units: payload.units || this.state.user.units,
+      timeZone: payload.timeZone || this.state.user.timeZone
     };
     this.state.profile = {
       ...this.state.profile,
@@ -206,9 +211,45 @@ class Store {
     this.syncToFitWithAI();
   }
 
+  async hashLocalPassword(password) {
+    if (!window.crypto?.subtle) throw new Error('Secure local sign in is unavailable in this browser.');
+    const bytes = new TextEncoder().encode(password);
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  async createLocalAccount(payload) {
+    const username = String(payload.username || '').trim().toLowerCase();
+    const email = String(payload.email || '').trim().toLowerCase();
+    const existing = JSON.parse(localStorage.getItem(LOCAL_ACCOUNT_KEY) || 'null');
+    if (existing && (existing.username === username || existing.email === email)) {
+      throw new Error('A local account with that username or email already exists. Sign in instead.');
+    }
+    const passwordHash = await this.hashLocalPassword(payload.password);
+    localStorage.setItem(LOCAL_ACCOUNT_KEY, JSON.stringify({
+      username,
+      email,
+      passwordHash,
+      profile: { ...payload, password: undefined }
+    }));
+    this.localAccountProfile = payload;
+  }
+
+  async loginLocalAccount(payload) {
+    const account = JSON.parse(localStorage.getItem(LOCAL_ACCOUNT_KEY) || 'null');
+    const identifier = String(payload.identifier || '').trim().toLowerCase();
+    if (!account || ![account.username, account.email].includes(identifier)) {
+      throw new Error('No local account was found for that username or email. Register on this device first.');
+    }
+    const passwordHash = await this.hashLocalPassword(payload.password);
+    if (passwordHash !== account.passwordHash) throw new Error('Invalid username/email or password.');
+    this.localAccountProfile = account.profile || {};
+  }
+
   logout() {
     this.state.isAuthenticated = false;
     this.state.token = null;
+    this.state.authProvider = 'guest';
     this.save();
   }
 

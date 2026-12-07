@@ -343,7 +343,7 @@ The main schema is in `backend/database/smart_gym.sql`. It includes tables for:
 
 ## Deployment Notes
 
-The repository's GitHub Actions workflow publishes the contents of `frontend/` to GitHub Pages. That deployment does not include MySQL or the Express backend. When `frontend/config.js` has no API URL, registration on GitHub Pages uses device-local demo mode so the page remains usable. It does not create a server account.
+The repository's GitHub Actions workflow publishes the contents of `frontend/` to GitHub Pages. That deployment does not include MySQL or the Express backend. When `frontend/config.js` has no API URL, registration on GitHub Pages creates a device-local account so users can sign out and sign back in on the same browser. It does not create a server account.
 
 For a complete hosted deployment, deploy `backend/` to a Node.js server and provide:
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-gym-v44';
+const CACHE_NAME = 'smart-gym-v45';
 const ASSETS = [
   './',
   './index.html',

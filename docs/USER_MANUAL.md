@@ -12,7 +12,7 @@ Open the published app at:
 
 <https://abidjim009.github.io/Smart_Gym/>
 
-GitHub Pages provides the frontend. If no public backend is configured, account registration runs in device local demo mode. Your data stays in that browser and is not saved to a server account.
+GitHub Pages provides the frontend. If no public backend is configured, account registration creates a device local account. You can sign out and sign back in on the same browser, but the account is not saved to a server.
 
 ### Local installation
 
@@ -27,7 +27,7 @@ For server backed accounts and database synchronization:
 
 ### Explore demo mode
 
-Select **Explore Demo** to open the app immediately. Demo data is stored in your browser with `localStorage`. Use this mode to explore the interface, create plans, log workouts, and test the main features without an account.
+Select **Explore Demo** to open the app immediately. Demo data is stored in your browser with `localStorage`. Use this mode to explore the interface, create plans, log workouts, and test the main features without creating an account.
 
 ### Create an account
 
@@ -44,11 +44,11 @@ Select **Join Now** or **Create Account**, then enter:
 - Training goal
 - Available equipment
 
-Select **Create Account & Continue**. With a connected backend, the account is saved to Smart Gym. On GitHub Pages without a configured backend, the app continues in local demo mode.
+Select **Create Account & Continue**. With a connected backend, the account is saved to Smart Gym. On GitHub Pages without a configured backend, the app creates a local account for this browser and labels the session **Local Account**.
 
 ### Sign in
 
-Use your username or email and password. A connected backend is required for server backed sign in.
+Use your username or email and password. On GitHub Pages, sign in works for a local account previously created in the same browser. A connected backend is required for server backed sign in from other devices.
 
 ## 3. Complete onboarding
 
