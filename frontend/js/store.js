@@ -1,6 +1,12 @@
 // Offline localStorage data and backend API synchronization.
 
-const API_BASE = 'http://localhost:4000/api';
+const configuredApi = String(window.SMART_GYM_API || '').trim().replace(/\/+$/, '');
+const API_BASE = configuredApi
+  ? (configuredApi.endsWith('/api') ? configuredApi : `${configuredApi}/api`)
+  : (window.location.port === '4000'
+    ? `${window.location.origin}/api`
+    : 'http://localhost:4000/api');
+const isGitHubPagesDemo = window.location.hostname.endsWith('.github.io') && !configuredApi;
 const STORAGE_KEY = 'smart_gym_state_v1';
 const FITAI_KEY = 'smart_gym_fitwithai_v1';
 const detectedTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -128,11 +134,37 @@ class Store {
   }
 
   async loginOrRegister(mode, payload) {
-    const res = await fetch(`${API_BASE}/auth/${mode}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    if (isGitHubPagesDemo && mode === 'register') {
+      this.enterOfflineDemo({
+        ...payload,
+        email: payload.email,
+        username: payload.username,
+        displayName: payload.displayName,
+        age: payload.age,
+        gender: payload.gender,
+        heightCm: payload.heightCm,
+        weightKg: payload.weightKg,
+        goal: payload.goal,
+        equipment: payload.equipment
+      });
+      return { offline: true, user: this.state.user, profile: this.state.profile };
+    }
+
+    let res;
+    try {
+      res = await fetch(`${API_BASE}/auth/${mode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (cause) {
+      const error = new Error(isGitHubPagesDemo
+        ? 'Account sync is not configured for this GitHub Pages demo. Use Create Account to continue locally or deploy the backend and set SMART_GYM_API.'
+        : 'The account service is unavailable. Start the backend and try again.');
+      error.cause = cause;
+      throw error;
+    }
+
     const data = await res.json();
     if (!res.ok) {
       const error = new Error(data.error || 'Authentication failed');

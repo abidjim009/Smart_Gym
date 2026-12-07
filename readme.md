@@ -282,7 +282,8 @@ Authentication and API-backed features use:
 http://localhost:4000/api
 ```
 
-If the backend is moved to another host or port, update `API_BASE` and the direct API URLs in the frontend JavaScript.
+If the backend is moved to another host or port, set `window.SMART_GYM_API` in
+`frontend/config.js` to its public origin. The client appends `/api` automatically.
 
 ## Mobile Camera Testing
 
@@ -342,7 +343,7 @@ The main schema is in `backend/database/smart_gym.sql`. It includes tables for:
 
 ## Deployment Notes
 
-The repository's GitHub Actions workflow publishes the contents of `frontend/` to GitHub Pages. That deployment does not include MySQL or the Express backend, so pages hosted there should be treated as a static frontend demo.
+The repository's GitHub Actions workflow publishes the contents of `frontend/` to GitHub Pages. That deployment does not include MySQL or the Express backend. When `frontend/config.js` has no API URL, registration on GitHub Pages uses device-local demo mode so the page remains usable. It does not create a server account.
 
 For a complete hosted deployment, deploy `backend/` to a Node.js server and provide:
 
