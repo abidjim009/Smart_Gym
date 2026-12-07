@@ -317,6 +317,7 @@ function initLandingMotion() {
 }
 
 export function initLandingAndAuth(onEnterMainApp) {
+  let loginLockTimer = null;
   const landing = document.getElementById('landing-page');
   const auth = document.getElementById('auth-page');
   const app = document.getElementById('main-app-shell');
@@ -449,12 +450,10 @@ export function initLandingAndAuth(onEnterMainApp) {
       showView('app');
       onEnterMainApp();
     } catch (caught) {
-      if (String(caught.message).includes('Failed to fetch')) {
-        store.enterOfflineDemo(payload);
-        showView('app');
-        onEnterMainApp();
-      } else if (err) {
-        err.textContent = caught.message;
+      if (err) {
+        err.textContent = String(caught.message).includes('Failed to fetch')
+          ? 'The account service is unavailable. Start the backend and try again.'
+          : caught.message;
         err.classList.remove('hidden');
       }
     }
@@ -473,23 +472,40 @@ export function initLandingAndAuth(onEnterMainApp) {
       showView('app');
       onEnterMainApp();
     } catch (caught) {
-      if (String(caught.message).includes('Failed to fetch')) {
-        store.enterOfflineDemo({
-          displayName: identifier.includes('@') ? identifier.split('@')[0] : identifier,
-          email: identifier.includes('@') ? identifier : 'guest@smartgym.local',
-          age: 23,
-          gender: 'male',
-          heightCm: 178,
-          weightKg: 70
-        });
-        showView('app');
-        onEnterMainApp();
-      } else if (err) {
-        err.textContent = caught.message;
+      if (err) {
+        const retryAfter = Number(caught.retryAfter || 0);
+        err.textContent = String(caught.message).includes('Failed to fetch')
+          ? 'The account service is unavailable. Start the backend and try again.'
+          : caught.message;
         err.classList.remove('hidden');
+        if (retryAfter > 0) startLoginLockout(retryAfter, err);
       }
     }
   });
+
+  function startLoginLockout(seconds, errorElement) {
+    const form = document.getElementById('form-athlete-login');
+    const button = document.getElementById('btn-login-submit');
+    if (!form || !button) return;
+    if (loginLockTimer) clearInterval(loginLockTimer);
+    let remaining = Math.max(1, Math.ceil(seconds));
+    form.querySelectorAll('input').forEach((input) => { input.disabled = true; });
+    button.disabled = true;
+    const tick = () => {
+      errorElement.textContent = `Too many failed password attempts. Try again in ${remaining} seconds.`;
+      if (remaining <= 0) {
+        clearInterval(loginLockTimer);
+        loginLockTimer = null;
+        form.querySelectorAll('input').forEach((input) => { input.disabled = false; });
+        button.disabled = false;
+        errorElement.textContent = 'You can try signing in again now.';
+        return;
+      }
+      remaining -= 1;
+    };
+    tick();
+    loginLockTimer = setInterval(tick, 1000);
+  }
 
   document.getElementById('btn-enter-demo-mode')?.addEventListener('click', () => {
     store.enterOfflineDemo({ displayName: 'Athlete', age: 23, gender: 'male', heightCm: 178, weightKg: 70 });

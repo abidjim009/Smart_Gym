@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-gym-v42';
+const CACHE_NAME = 'smart-gym-v43';
 const ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ const ASSETS = [
   './js/fitwithai.js',
   './js/chat-fallback.mjs',
   './js/app.js?v=25',
-  './js/landing.js?v=24',
+  './js/landing.js?v=25',
   './js/chatbot.js?v=33'
 ];
 

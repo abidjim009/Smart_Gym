@@ -2,7 +2,7 @@ import { EXERCISES, EXERCISE_RULES } from './exercises.js';
 import { store } from './store.js';
 import { LiveCameraCoach } from './coach.js';
 import { initFitWithAI, renderFitWithAI } from './fitwithai.js';
-import { initLandingAndAuth } from './landing.js?v=24';
+import { initLandingAndAuth } from './landing.js?v=25';
 
 // Onboarding, PAR-Q+, Today, Coach, Prescription, Library, Plan, Progress & Profile UI.
 
@@ -91,7 +91,7 @@ function renderVideoPreviewCard(containerId, youtubeId, title, compact = false) 
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js?v=32').catch(() => {});
+    navigator.serviceWorker.register('./sw.js?v=34').catch(() => {});
   }
 
   initLandingAndAuth(() => {

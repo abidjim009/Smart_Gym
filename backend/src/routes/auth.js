@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { parseJson, pool } from '../db.js';
 
 const router = Router();
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCK_SECONDS = 30;
 
 const registerSchema = z.object({
   email: z.string().trim().email().transform((value) => value.toLowerCase()),
@@ -158,15 +160,25 @@ router.post('/login', async (req, res) => {
     if (!user) return res.status(401).json({ error: 'Invalid username/email or password.' });
 
     if (user.locked_until && new Date(user.locked_until) > new Date()) {
-      return res.status(423).json({ error: 'Account temporarily locked after failed logins. Try again in 15 minutes.' });
+      const retryAfter = Math.max(1, Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 1000));
+      return res.status(423)
+        .set('Retry-After', String(retryAfter))
+        .json({ error: `Too many failed password attempts. Try again in ${retryAfter} seconds.`, retryAfter });
     }
 
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) {
       const attempts = (user.failed_attempts || 0) + 1;
-      const lockUntil = attempts >= 5 ? new Date(Date.now() + 15 * 60000) : null;
+      const lockUntil = attempts >= MAX_LOGIN_ATTEMPTS
+        ? new Date(Date.now() + LOGIN_LOCK_SECONDS * 1000)
+        : null;
       await pool.query('UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?', [attempts, lockUntil, user.id]);
       await pool.query('INSERT INTO audit (user_id, action) VALUES (?, ?)', [user.id, 'LOGIN_FAILED']);
+      if (lockUntil) {
+        return res.status(423)
+          .set('Retry-After', String(LOGIN_LOCK_SECONDS))
+          .json({ error: `Too many failed password attempts. Try again in ${LOGIN_LOCK_SECONDS} seconds.`, retryAfter: LOGIN_LOCK_SECONDS });
+      }
       return res.status(401).json({ error: 'Invalid username/email or password.' });
     }
 

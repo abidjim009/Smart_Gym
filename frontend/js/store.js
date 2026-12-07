@@ -134,7 +134,12 @@ class Store {
       body: JSON.stringify(payload)
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Authentication failed');
+    if (!res.ok) {
+      const error = new Error(data.error || 'Authentication failed');
+      error.status = res.status;
+      error.retryAfter = Number(data.retryAfter || res.headers.get('Retry-After') || (res.status === 423 ? 30 : 0));
+      throw error;
+    }
     this.state.isAuthenticated = true;
     this.state.token = data.token;
     this.state.user = { ...this.state.user, ...data.user };
