@@ -325,7 +325,26 @@ export function initLandingAndAuth(onEnterMainApp) {
   bindLandingInteractivity();
   initLandingMotion();
 
+  function clearAuthForms() {
+    const registerForm = document.getElementById('form-athlete-register');
+    const loginForm = document.getElementById('form-athlete-login');
+    registerForm?.reset();
+    loginForm?.reset();
+    registerForm?.querySelectorAll('input').forEach((input) => { input.value = ''; });
+    loginForm?.querySelectorAll('input').forEach((input) => { input.value = ''; });
+    document.getElementById('reg-error')?.classList.add('hidden');
+    document.getElementById('login-error')?.classList.add('hidden');
+    regState.gender = 'male';
+    document.querySelectorAll('[data-reg-gender]').forEach((button) => {
+      button.className = button.dataset.regGender === 'male'
+        ? 'py-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/50 text-sm font-semibold'
+        : 'py-2.5 rounded-xl border border-slate-700 text-sm font-semibold';
+    });
+    updateMetrics();
+  }
+
   function showView(view) {
+    if (view !== 'auth') clearAuthForms();
     landing?.classList.toggle('hidden', view !== 'landing');
     auth?.classList.toggle('hidden', view !== 'auth');
     app?.classList.toggle('hidden', view !== 'app');
