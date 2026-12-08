@@ -3566,6 +3566,29 @@
 
     #tab-coach .coach-camera-stage::after { width: 38%; border-color: rgba(125, 185, 183, 0.1); }
 
+    #tab-coach .coach-camera-stage.is-exercise-mismatch {
+      border: 3px solid #ef4444;
+      box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.35), 0 0 18px rgba(239, 68, 68, 0.42);
+    }
+
+    #tab-coach .coach-exercise-warning:not(.hidden) {
+      position: absolute;
+      z-index: 4;
+      right: 0.65rem;
+      bottom: 0.65rem;
+      left: 0.65rem;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid rgba(254, 202, 202, 0.8);
+      border-radius: 0.75rem;
+      background: rgba(127, 29, 29, 0.94);
+      color: #fff7f7;
+      font-size: 0.66rem;
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+      backdrop-filter: blur(7px);
+    }
+
     #tab-coach .coach-camera-stage video {
       position: relative;
       z-index: 1;
@@ -5070,8 +5093,9 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
                   <p id="coach-live-cue" aria-live="polite">Ready when you are</p>
                   <div class="coach-live-metric coach-live-metric-last"><span>LAST REP</span><strong id="coach-last-score" aria-live="polite">—</strong></div>
                 </div>
+                <div id="coach-exercise-warning" class="hidden coach-exercise-warning" role="alert" aria-live="assertive"></div>
               </div>
-              <p class="coach-preview-caption"><span class="coach-caption-dot"></span>Position yourself inside the frame before starting your setup check.</p>
+              <p class="coach-preview-caption"><span class="coach-caption-dot"></span><span id="coach-detected-exercise">Position yourself inside the frame before starting your setup check.</span></p>
             </section>
             <div id="coach-report-box" class="hidden coach-report-box"></div>
           </div>

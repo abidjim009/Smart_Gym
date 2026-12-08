@@ -10,7 +10,7 @@ const MIRRORED_LANDMARKS = new Map([
 ]);
 
 export class LiveCameraCoach {
-  constructor({ videoEl, canvasEl, onStatus, onCue, onRep, onFinish }) {
+  constructor({ videoEl, canvasEl, onStatus, onCue, onRep, onFinish, onExerciseMatch }) {
     this.video = videoEl;
     this.canvas = canvasEl;
     this.ctx = canvasEl.getContext('2d');
@@ -18,6 +18,8 @@ export class LiveCameraCoach {
     this.onCue = onCue;
     this.onRep = onRep;
     this.onFinish = onFinish;
+    this.onExerciseMatch = onExerciseMatch || (() => {});
+    this.drawer = new DrawingUtils(this.ctx);
 
     this.landmarker = null;
     this.stream = null;
@@ -46,8 +48,17 @@ export class LiveCameraCoach {
     this.activeJoints = null;
     this.angleHistory = [];
     this.lastMlAnalysisAt = 0;
+    this.mlRequestPending = false;
     this.modelInitPromise = null;
     this.lastDetectionTs = 0;
+    this.exerciseSamples = [];
+    this.mismatchStreak = 0;
+    this.exerciseCandidateSlug = null;
+    this.exerciseMismatchFound = false;
+    this.mismatchDetectedExercise = null;
+    this.lastDetectedExercise = null;
+    this.lastReportedDetectedExercise = null;
+    this.lastMismatchState = false;
 
     this.video.addEventListener('ended', () => {
       if (this.running && this.mode === 'upload') this.stopCamera(true);
@@ -116,6 +127,15 @@ export class LiveCameraCoach {
     this.confidenceSampleCount = 0;
     this.activeJoints = null;
     this.angleHistory = [];
+    this.exerciseSamples = [];
+    this.mismatchStreak = 0;
+    this.exerciseCandidateSlug = null;
+    this.exerciseMismatchFound = false;
+    this.mismatchDetectedExercise = null;
+    this.lastDetectedExercise = null;
+    this.lastReportedDetectedExercise = null;
+    this.lastMismatchState = false;
+    this.onExerciseMatch({ mismatch: false, selectedName: this.rule.name, detectedName: null });
   }
 
   async startCamera(beginImmediately = false) {
@@ -224,6 +244,8 @@ export class LiveCameraCoach {
         sourceMode: finishedMode,
         exerciseSlug: this.rule.id,
         exerciseName: this.rule.name,
+        detectedExercise: this.lastDetectedExercise || this.mismatchDetectedExercise,
+        exerciseMismatchFound: this.exerciseMismatchFound,
         reps: this.rule.repType === 'hold' ? Math.round(this.holdMs / 1000) : this.repCount,
         repType: this.rule.repType,
         score: avgConfidence < 50 || !this.repScores.length ? null : setScore,
@@ -232,6 +254,7 @@ export class LiveCameraCoach {
       });
     }
 
+    this.onExerciseMatch({ mismatch: false, selectedName: this.rule.name, detectedName: null });
     this.phase = 'idle';
   }
 
@@ -258,6 +281,101 @@ export class LiveCameraCoach {
     const dot = ab.reduce((sum, value, index) => sum + value * cb[index], 0);
     const cosine = Math.max(-1, Math.min(1, dot / (abLength * cbLength)));
     return Math.acos(cosine) * (180 / Math.PI);
+  }
+
+  classifyObservedExercise(lm, worldLm, frameTimeMs) {
+    const required = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+    if (required.some((index) => Number(lm[index]?.visibility || 0) < 0.4)) return null;
+    const mid = (first, second) => ({
+      x: (lm[first].x + lm[second].x) / 2,
+      y: (lm[first].y + lm[second].y) / 2
+    });
+    const meanAngle = (triplets) => {
+      const angleLandmarks = worldLm?.length >= 33 ? worldLm : lm;
+      const angles = triplets.map(([a, b, c]) => this.calcAngle(angleLandmarks[a], angleLandmarks[b], angleLandmarks[c]));
+      return angles.reduce((sum, value) => sum + value, 0) / angles.length;
+    };
+    const shoulder = mid(11, 12);
+    const hip = mid(23, 24);
+    const ankle = mid(27, 28);
+    const bodyDx = Math.abs(shoulder.x - ankle.x);
+    const bodyDy = Math.abs(shoulder.y - ankle.y);
+    const features = {
+      knee: meanAngle([[23, 25, 27], [24, 26, 28]]),
+      elbow: meanAngle([[11, 13, 15], [12, 14, 16]]),
+      hip: meanAngle([[11, 23, 25], [12, 24, 26]]),
+      horizontal: bodyDx > bodyDy * 1.2
+    };
+    this.exerciseSamples.push({ time: frameTimeMs, ...features });
+    this.exerciseSamples = this.exerciseSamples.filter((sample) => frameTimeMs - sample.time <= 2400);
+    if (this.exerciseSamples.length < 10 || frameTimeMs - this.exerciseSamples[0].time < 900) return null;
+
+    const range = (key) => {
+      const values = this.exerciseSamples.map((sample) => sample[key]);
+      return Math.max(...values) - Math.min(...values);
+    };
+    const average = (key) => this.exerciseSamples.reduce((sum, sample) => sum + sample[key], 0) / this.exerciseSamples.length;
+    const kneeRange = range('knee');
+    const elbowRange = range('elbow');
+    const hipRange = range('hip');
+    const horizontalRatio = this.exerciseSamples.filter((sample) => sample.horizontal).length / this.exerciseSamples.length;
+    const elbowAverage = average('elbow');
+    const kneeAverage = average('knee');
+
+    if (horizontalRatio >= 0.7) {
+      if (hipRange >= 18 && kneeAverage < 155) return 'glute_bridge';
+      if (elbowRange >= 22) return 'pushup';
+      if (elbowAverage < 140 && elbowRange < 24) return 'plank';
+    } else {
+      if (kneeRange >= 22 && kneeAverage < 160 && elbowRange < 25) return 'squat';
+      if (elbowRange >= 22 && kneeRange < 22) return 'row';
+    }
+    return null;
+  }
+
+  updateExerciseMatch(lm, worldLm, frameTimeMs) {
+    const detectedSlug = this.classifyObservedExercise(lm, worldLm, frameTimeMs);
+    const selectedGroup = this.rule.id === 'dumbbell_row' || this.rule.id === 'band_row' ? 'row' : this.rule.id;
+    if (!detectedSlug) return this.lastMismatchState;
+    if (detectedSlug === this.exerciseCandidateSlug) {
+      this.mismatchStreak += 1;
+    } else {
+      this.exerciseCandidateSlug = detectedSlug;
+      this.mismatchStreak = 1;
+    }
+    const isMismatch = detectedSlug !== selectedGroup;
+    const confirmedMismatch = this.mismatchStreak >= 5 && isMismatch;
+    const confirmedMatch = this.mismatchStreak >= 5 && !isMismatch;
+    const detectedName = detectedSlug === 'row'
+      ? 'Row movement (dumbbell or band row)'
+      : detectedSlug ? EXERCISE_RULES[detectedSlug]?.name || detectedSlug : null;
+    if (detectedName) this.lastDetectedExercise = detectedName;
+    const previousDetectedName = this.mismatchDetectedExercise;
+
+    if (confirmedMismatch) {
+      this.exerciseMismatchFound = true;
+      this.mismatchDetectedExercise = detectedName;
+    }
+    const nextMismatchState = confirmedMatch ? false : confirmedMismatch ? true : this.lastMismatchState;
+    const nextDetectedName = confirmedMismatch ? detectedName : this.mismatchDetectedExercise;
+    const stableDetectionChanged = (confirmedMismatch || confirmedMatch)
+      && detectedName !== this.lastReportedDetectedExercise;
+    if (nextMismatchState !== this.lastMismatchState || (nextMismatchState && nextDetectedName !== previousDetectedName) || stableDetectionChanged) {
+      const startedMismatch = nextMismatchState && !this.lastMismatchState;
+      this.lastMismatchState = nextMismatchState;
+      this.lastReportedDetectedExercise = detectedName;
+      this.onExerciseMatch({
+        mismatch: nextMismatchState,
+        selectedName: this.rule.name,
+        detectedName: nextMismatchState ? nextDetectedName : detectedName
+      });
+      if (startedMismatch || confirmedMatch) {
+        this.speak(nextMismatchState
+          ? `Wrong exercise. You selected ${this.rule.name}, but I detect ${nextDetectedName}.`
+          : 'Movement is back in the selected exercise range.');
+      }
+    }
+    return this.lastMismatchState;
   }
 
   selectJointTriplet(lm) {
@@ -313,8 +431,11 @@ export class LiveCameraCoach {
 
   async analyzePoseWithMl(lm) {
     const token = store.state.token || localStorage.getItem('token') || localStorage.getItem('sg_token');
-    if (!token || lm.length < 33) return;
+    if (!token || lm.length < 33 || this.mode !== 'live' || this.mlRequestPending) return;
 
+    this.mlRequestPending = true;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
     try {
       const response = await fetch('http://localhost:4000/api/analyze-form', {
         method: 'POST',
@@ -322,16 +443,20 @@ export class LiveCameraCoach {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
+        signal: controller.signal,
         body: JSON.stringify({
           exercise: this.exerciseSlug,
           landmarks: lm.map(({ x, y, z = 0 }) => ({ x, y, z }))
         })
       });
-      if (!response.ok) return;
+      if (!response.ok || this.lastMismatchState || !this.running) return;
       const prediction = await response.json();
-      if (prediction.cue) this.onCue(prediction.cue);
+      if (prediction.cue && !this.lastMismatchState && this.running) this.onCue(prediction.cue);
     } catch {
       // The local MediaPipe heuristic remains the primary coach.
+    } finally {
+      clearTimeout(timeoutId);
+      this.mlRequestPending = false;
     }
   }
 
@@ -495,7 +620,9 @@ export class LiveCameraCoach {
     const now = performance.now();
     const frameTimeMs = this.mode === 'upload' ? this.video.currentTime * 1000 : now;
     const hasNewVideoFrame = this.mode !== 'upload' || frameTimeMs > this.lastFrameTs;
-    const detectIntervalMs = this.mode === 'upload' ? 100 : 33;
+    // Pose inference is the expensive step. A steady 20 fps feels real-time
+    // while leaving more room for rendering on mid-range devices.
+    const detectIntervalMs = this.mode === 'upload' ? 100 : 50;
     const isDetectionDue = now - this.lastDetectionTs >= detectIntervalMs;
 
     if (!this.video.paused && !this.video.ended && this.video.readyState >= 2 && this.landmarker && hasNewVideoFrame && isDetectionDue) {
@@ -505,7 +632,9 @@ export class LiveCameraCoach {
       const results = this.landmarker.detectForVideo(this.video, now);
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-      const setup = this.checkSetup(results.landmarks);
+      const setup = this.phase === 'setup_check'
+        ? this.checkSetup(results.landmarks)
+        : { ok: true, reason: '' };
 
       if (this.phase === 'setup_check') {
         this.onStatus(setup.reason, setup.ok);
@@ -516,20 +645,20 @@ export class LiveCameraCoach {
         let formGood = setup.ok;
 
         if (this.phase === 'active') {
-          formGood = this.processExercise(lm, results.worldLandmarks?.[0], dtMs, frameTimeMs);
-          if (now - this.lastMlAnalysisAt >= 1800) {
+          const exerciseMismatch = this.updateExerciseMatch(lm, results.worldLandmarks?.[0], frameTimeMs);
+          formGood = !exerciseMismatch && this.processExercise(lm, results.worldLandmarks?.[0], dtMs, frameTimeMs);
+          if (this.mode === 'live' && !exerciseMismatch && now - this.lastMlAnalysisAt >= 2500) {
             this.lastMlAnalysisAt = now;
             void this.analyzePoseWithMl(lm);
           }
         }
 
-        const drawer = new DrawingUtils(this.ctx);
-        drawer.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, {
-          color: formGood ? '#10b981' : '#f59e0b',
+        this.drawer.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, {
+          color: this.lastMismatchState ? '#ef4444' : formGood ? '#10b981' : '#f59e0b',
           lineWidth: 3
         });
-        drawer.drawLandmarks(lm, {
-          color: formGood ? '#34d399' : '#ef4444',
+        this.drawer.drawLandmarks(lm, {
+          color: this.lastMismatchState ? '#f87171' : formGood ? '#34d399' : '#ef4444',
           radius: 4
         });
       }

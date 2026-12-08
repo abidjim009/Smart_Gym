@@ -1188,6 +1188,23 @@ function initCoach() {
     onCue: (cue) => {
       if ($('coach-live-cue')) $('coach-live-cue').textContent = cue;
     },
+    onExerciseMatch: ({ mismatch, selectedName, detectedName }) => {
+      const stage = document.querySelector('.coach-camera-stage');
+      const warning = $('coach-exercise-warning');
+      const detectedLabel = $('coach-detected-exercise');
+      stage?.classList.toggle('is-exercise-mismatch', Boolean(mismatch));
+      if (warning) {
+        warning.classList.toggle('hidden', !mismatch);
+        warning.textContent = mismatch
+          ? `Wrong exercise: camera sees ${detectedName}. Selected exercise: ${selectedName}.`
+          : '';
+      }
+      if (detectedLabel) {
+        detectedLabel.textContent = detectedName
+          ? `Movement detected: ${detectedName}${mismatch ? ` (selected: ${selectedName})` : ''}`
+          : 'Position yourself inside the frame before starting your setup check.';
+      }
+    },
     onRep: (count, score) => {
       if ($('coach-rep-count')) $('coach-rep-count').textContent = count;
       if ($('coach-last-score')) $('coach-last-score').textContent = `${score}/100`;
@@ -1225,7 +1242,10 @@ function initCoach() {
       const box = $('coach-report-box');
       box?.classList.remove('hidden');
       if (box) {
-        box.innerHTML = `<h4 class="font-bold text-emerald-400 text-lg">Analysis Report — ${escapeHtml(report.exerciseName)}${sourceBadge}</h4><p class="text-sm">Detected: <strong>${report.reps} ${report.repType === 'hold' ? 'seconds' : 'reps'}</strong> · Confidence: <strong>${report.confidence}%</strong></p><p class="text-sm mt-1">Overall Form Score: <strong>${report.score === null ? 'Low confidence — ensure full body is visible' : `${report.score}/100`}</strong></p>${returnButton}<p class="text-xs text-slate-400 mt-2">Coaching is informational only. Stop if you feel pain.</p>`;
+        const movementCheck = report.exerciseMismatchFound
+          ? `<p class="text-sm mt-1 text-rose-700"><strong>Exercise mismatch:</strong> Selected ${escapeHtml(report.exerciseName)}; camera detected ${escapeHtml(report.detectedExercise || 'a different movement')}.</p>`
+          : `<p class="text-sm mt-1"><strong>Movement detected:</strong> ${escapeHtml(report.detectedExercise || 'Not enough clear movement to identify confidently')}.</p>`;
+        box.innerHTML = `<h4 class="font-bold text-emerald-400 text-lg">Analysis Report — ${escapeHtml(report.exerciseName)}${sourceBadge}</h4><p class="text-sm">Detected: <strong>${report.reps} ${report.repType === 'hold' ? 'seconds' : 'reps'}</strong> · Confidence: <strong>${report.confidence}%</strong></p>${movementCheck}<p class="text-sm mt-1">Overall Form Score: <strong>${report.score === null ? 'Low confidence — ensure full body is visible' : `${report.score}/100`}</strong></p>${returnButton}<p class="text-xs text-slate-400 mt-2">Coaching is informational only. Stop if you feel pain.</p>`;
       }
       renderProgress();
       showToast('Analysis report saved!');
