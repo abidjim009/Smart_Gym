@@ -1,11 +1,31 @@
 Personal Work Journal
 =====================
 
+2026-12-08
+-----------
+10:03:17 - Fixed session refresh, rep tracking, account deletion, and
+           landing-page account state handling.
+10:19:03 - Improved adaptive rep counting in the AI coach.
+10:33:46 - Added athlete profile photo support across the frontend and backend.
+11:00:17 - Fixed coach option handling and expanded coach interactions.
+
+2026-12-07
+-----------
+13:05:20 - Added authentication security tests and QA documentation.
+19:40:25 - Fixed login lockout behavior and accidental automatic login.
+23:20:39 - Added a GitHub Pages account-registration fallback.
+23:36:27 - Improved hero image quality and added the user manual.
+23:43:49 - Fixed GitHub Pages local-account login behavior.
+23:49:39 - Cleared authentication forms after leaving registration.
+23:58:46 - Prevented browser autofill on the registration form.
+
 2026-12-05
 -----------
 10:38:56 - Created journal.md and started the personal work record.
 11:12:03 - Fixed startup navigation so opening the project displays the
            landing page instead of automatically opening the Today app page.
+11:27:04 - Added additional information to the diet planner.
+18:49:47 - Fixed navigation and added AI coach updates.
 
 2026-12-04
 -----------
