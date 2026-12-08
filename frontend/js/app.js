@@ -320,7 +320,7 @@ function bindOnboarding() {
     };
     store.state.profile.trainingDays = defaultTrainingDays(store.state.profile.daysPerWeek);
     store.save();
-    await store.api('/me/profile', {
+    const profileSync = await store.api('/me/profile', {
       method: 'PUT',
       body: JSON.stringify(store.state.profile)
     });
@@ -2433,6 +2433,43 @@ function bindProfilePage() {
   $('btn-prof-wizard')?.addEventListener('click', () => openWelcomeOverlay(1));
   $('btn-retake-screening')?.addEventListener('click', () => openWelcomeOverlay(4));
 
+  $('prof-photo')?.addEventListener('change', async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Choose an image file for your profile photo.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Choose an image smaller than 10 MB.');
+      event.target.value = '';
+      return;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      store.state.profile.avatarPhoto = canvas.toDataURL('image/jpeg', 0.82);
+      renderProfile();
+      showToast('Photo added. Save preferences to keep it on your profile.');
+    } catch {
+      showToast('This image could not be opened. Try another photo.');
+    }
+    event.target.value = '';
+  });
+
+  $('btn-prof-photo-remove')?.addEventListener('click', () => {
+    store.state.profile.avatarPhoto = null;
+    renderProfile();
+    showToast('Photo removed. Save preferences to apply the change.');
+  });
+
   $('btn-prof-auth-action')?.addEventListener('click', () => {
     if (store.state.authProvider !== 'guest') {
       store.logout();
@@ -2481,6 +2518,7 @@ function bindProfilePage() {
       method: 'PUT',
       body: JSON.stringify({
         ...store.state.profile,
+        avatarPhoto: store.state.profile.avatarPhoto || null,
         displayName: store.state.user.displayName,
         units: store.state.user.units,
         locale: store.state.user.language,
@@ -2489,7 +2527,9 @@ function bindProfilePage() {
     });
     generateMonthlyPlan();
     renderAll();
-    showToast('Workout days successfully added!');
+    showToast(store.state.token && !profileSync
+      ? 'Profile saved on this device, but account sync failed. Try again when the server is available.'
+      : 'Athlete profile saved.');
   });
 
   document.querySelectorAll('.prof-lim-check').forEach((chk) => {
@@ -2537,7 +2577,19 @@ function renderProfile() {
   const isSynced = store.state.authProvider === 'server';
   const hasLocalAccount = store.state.authProvider === 'local';
 
-  if ($('prof-hero-avatar')) $('prof-hero-avatar').textContent = name.charAt(0).toUpperCase();
+  const avatar = $('prof-hero-avatar');
+  if (avatar) {
+    avatar.replaceChildren();
+    if (store.state.profile.avatarPhoto) {
+      const image = document.createElement('img');
+      image.src = store.state.profile.avatarPhoto;
+      image.alt = `${name}'s profile photo`;
+      avatar.append(image);
+    } else {
+      avatar.textContent = name.charAt(0).toUpperCase();
+    }
+  }
+  $('btn-prof-photo-remove')?.classList.toggle('hidden', !store.state.profile.avatarPhoto);
   if ($('prof-hero-name')) $('prof-hero-name').textContent = name;
   if ($('prof-hero-meta')) {
     $('prof-hero-meta').textContent = `${store.state.user.email} • Units: ${(store.state.user.units || 'kg').toUpperCase()} • Time Zone: ${store.state.user.timeZone || 'UTC'}`;
@@ -2604,7 +2656,18 @@ function renderAll() {
   $('btn-header-auth')?.classList.toggle('hidden', store.state.isAuthenticated);
 
   if ($('header-user-name')) $('header-user-name').textContent = name;
-  if ($('header-user-avatar')) $('header-user-avatar').textContent = initial;
+  const headerAvatar = $('header-user-avatar');
+  if (headerAvatar) {
+    headerAvatar.replaceChildren();
+    if (store.state.profile.avatarPhoto) {
+      const image = document.createElement('img');
+      image.src = store.state.profile.avatarPhoto;
+      image.alt = `${name}'s profile photo`;
+      headerAvatar.append(image);
+    } else {
+      headerAvatar.textContent = initial;
+    }
+  }
   if ($('header-sync-badge')) {
     $('header-sync-badge').textContent = isSynced ? 'Synced' : isLocalAccount ? 'Local' : 'Guest';
   }

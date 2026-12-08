@@ -36,6 +36,7 @@ const defaultState = {
     goal: 'build_strength',
     experience: 'new',
     equipment: 'none',
+    avatarPhoto: null,
     daysPerWeek: 4,
     minutesPerSession: 30
   },

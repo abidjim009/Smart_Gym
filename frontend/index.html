@@ -895,7 +895,9 @@
       background-color: var(--teal-tint) !important;
       border-color: var(--teal-line) !important;
       color: var(--teal-text) !important;
+      overflow: hidden;
     }
+    #main-app-shell #header-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
     #main-app-shell #btn-header-auth {
       color: var(--ink) !important;
       box-shadow: var(--shadow-teal);
@@ -1791,7 +1793,14 @@
       font-family: 'Oswald', sans-serif;
       font-size: 1.85rem;
       font-weight: 700;
+      overflow: hidden;
     }
+
+    #tab-profile .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    #tab-profile .profile-photo-control { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+    #tab-profile .profile-photo-control input[type="file"] { max-width: 100%; color: var(--profile-muted); font-size: 0.68rem; }
+    #tab-profile .profile-photo-help { flex-basis: 100%; margin: 0; color: var(--profile-muted); font-size: 0.65rem; }
 
     #tab-profile .profile-identity-copy { min-width: 0; }
 
@@ -5320,6 +5329,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
             </div>
             <div class="profile-fields-grid">
               <div class="profile-field"><label for="prof-name">Display name</label><input id="prof-name" type="text" required title="Display name" class="profile-control"></div>
+              <div class="profile-field profile-field-wide"><label for="prof-photo">Profile photo <span class="font-normal text-slate-500">(optional)</span></label><div class="profile-photo-control"><input id="prof-photo" type="file" accept="image/*" aria-describedby="prof-photo-help"><button id="btn-prof-photo-remove" type="button" class="profile-button profile-button-outline">Remove photo</button><p id="prof-photo-help" class="profile-photo-help">Choose an image. It is resized before saving to your athlete profile.</p></div></div>
               <div class="profile-field"><label for="prof-goal">Primary goal</label><select id="prof-goal" title="Primary goal" class="profile-control"><option value="build_strength">Build Strength</option><option value="lose_weight">Lose Weight</option><option value="move_more">Move More</option><option value="stay_mobile">Stay Mobile</option><option value="recover">Recover Gently</option></select></div>
               <div class="profile-field"><label for="prof-height">Height (cm)</label><input id="prof-height" type="number" step="0.1" min="100" max="250" title="Height in centimeters" class="profile-control"></div>
               <div class="profile-field"><label for="prof-weight">Weight (kg)</label><input id="prof-weight" type="number" step="0.1" min="30" max="300" title="Weight in kilograms" class="profile-control"></div>
