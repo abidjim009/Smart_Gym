@@ -383,8 +383,12 @@ function bindProfileActions() {
 
   $('btn-delete-account')?.addEventListener('click', async () => {
     if (!confirm('Delete all personal data, screening answers, logs, and account? This cannot be undone.')) return;
-    await store.deleteAccount();
-    location.reload();
+    try {
+      await store.deleteAccount();
+      location.reload();
+    } catch (error) {
+      alert(error.message || 'The account could not be deleted. Please try again.');
+    }
   });
 }
 
@@ -1113,6 +1117,11 @@ function renderToday() {
 // ============================================================================
 function switchTab(target) {
   if (target !== 'coach' && coach?.running) coach.stopCamera(false);
+  try {
+    sessionStorage.setItem('smart_gym_active_tab_v1', target);
+  } catch {
+    // Session storage may be unavailable in restricted browser contexts.
+  }
   document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.add('hidden'));
   $(`tab-${target}`)?.classList.remove('hidden');
   document.querySelectorAll('#app-taskbar [data-tab]').forEach((item) => {

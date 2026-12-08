@@ -36,7 +36,6 @@ export class LiveCameraCoach {
     this.repScores = [];
     this.repStartTime = 0;
     this.minAngleInRep = 180;
-    this.maxAngleInRep = 0;
     this.lastSpokenAt = 0;
     this.holdMs = 0;
     this.lastHoldSecond = 0;
@@ -109,7 +108,6 @@ export class LiveCameraCoach {
     this.repScores = [];
     this.repStartTime = performance.now();
     this.minAngleInRep = 180;
-    this.maxAngleInRep = 0;
     this.holdMs = 0;
     this.lastHoldSecond = 0;
     this.confidenceTotal = 0;
@@ -395,33 +393,44 @@ export class LiveCameraCoach {
       }
     }
 
+    // Leave a wider detection band than the ideal form targets. Pose estimates
+    // vary by camera angle and body proportions, so a good rep should not need
+    // to hit an exact textbook angle to complete the state transition.
+    const downEntryAngle = targetDown + 25;
+    const upReturnAngle = this.rule.upAngle - 15;
+
     if (!this.rule.inverted) {
-      if (this.repState === 'up' && smoothedAngle < targetDown + 15) {
+      if (this.repState === 'up' && smoothedAngle <= downEntryAngle) {
         this.repState = 'down';
         this.repStartTime = frameTimeMs;
         this.minAngleInRep = smoothedAngle;
       } else if (this.repState === 'down') {
         this.minAngleInRep = Math.min(this.minAngleInRep, smoothedAngle);
 
-        if (smoothedAngle > this.rule.upAngle) {
+        if (smoothedAngle >= upReturnAngle) {
           this.repState = 'up';
           const durationMs = frameTimeMs - this.repStartTime;
-          this.scoreDynamicRep(this.minAngleInRep <= targetDown, durationMs);
+          this.scoreDynamicRep(this.minAngleInRep <= targetDown + 15, durationMs);
         }
       }
     } else {
-      if (this.repState === 'up' && smoothedAngle > targetDown + 15) {
+      // For pulling movements the extended arm is the start position and the
+      // contracted arm completes the rep. Keep a clear hysteresis gap so small
+      // landmark jitters cannot repeatedly switch the phase.
+      const extendedStartAngle = this.rule.upAngle - 20;
+      const contractedReturnAngle = targetDown + 20;
+      if (this.repState === 'up' && smoothedAngle >= extendedStartAngle) {
         this.repState = 'down';
         this.repStartTime = frameTimeMs;
-        this.maxAngleInRep = smoothedAngle;
+        this.minAngleInRep = smoothedAngle;
       } else if (this.repState === 'down') {
-        this.maxAngleInRep = Math.max(this.maxAngleInRep, smoothedAngle);
+        this.minAngleInRep = Math.min(this.minAngleInRep, smoothedAngle);
 
-        if (smoothedAngle < this.rule.downAngle) {
+        if (smoothedAngle <= contractedReturnAngle) {
           this.repState = 'up';
           const durationMs = frameTimeMs - this.repStartTime;
           this.scoreDynamicRep(
-            this.maxAngleInRep >= this.rule.upAngle - 5,
+            this.minAngleInRep <= targetDown + 10,
             durationMs
           );
         }
@@ -432,7 +441,7 @@ export class LiveCameraCoach {
   }
 
   scoreDynamicRep(depthOk, durationMs) {
-    if (durationMs < 450) return;
+    if (durationMs < 350) return;
 
     this.repCount += 1;
     let score = 100;

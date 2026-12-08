@@ -4239,6 +4239,44 @@
     /* ---- Mobile browser chrome ---- */
     /* (theme-color meta stays ivory to match the 60% base) */
   </style>
+  <style id="smart-gym-product-ui">
+    :root { --sg-ink:#102326; --sg-paper:#f3f0e6; --sg-surface:#fffdf7; --sg-line:#ded9c9; --sg-teal:#397f89; --sg-shadow:0 18px 48px -34px rgba(16,35,38,.42); }
+    html { scroll-behavior:smooth; }
+    :where(button,a,input,select,textarea) { -webkit-tap-highlight-color:transparent; }
+    :where(button,a,input,select,textarea):focus-visible { outline:3px solid rgba(57,127,137,.35); outline-offset:2px; }
+    #landing-page { background:var(--sg-paper); }
+    #lp-header { transition:background-color .22s ease,box-shadow .22s ease,border-color .22s ease; }
+    #lp-header:not(.border-transparent) { background:rgba(255,253,247,.94); box-shadow:0 8px 30px -22px rgba(16,35,38,.45); border-color:var(--sg-line); }
+    #landing-page section[id^="section-"] { scroll-margin-top:5rem; }
+    #landing-page .lp-card { border-radius:1.25rem; box-shadow:var(--sg-shadow); }
+    #landing-page .btn-red-solid { border-radius:.9rem; }
+    #main-app-shell { background-color:var(--sg-paper)!important; background-image:radial-gradient(ellipse at 95% 0%,rgba(74,157,174,.12),transparent 34rem)!important; }
+    #main-app-shell > header { background:rgba(255,253,247,.94)!important; border-color:var(--sg-line)!important; box-shadow:0 12px 32px -28px rgba(16,35,38,.55); }
+    #main-app-shell > header > div:first-child,#main-app-shell #app-taskbar { max-width:80rem; }
+    #main-app-shell #app-taskbar { padding-top:.35rem; padding-bottom:.65rem; scrollbar-width:thin; }
+    #app-taskbar button,#app-taskbar a { min-height:40px; border-radius:.8rem; transition:background .18s ease,color .18s ease,transform .18s ease; }
+    #app-taskbar button:hover,#app-taskbar a:hover { transform:translateY(-1px); }
+    #main-app-shell > main { max-width:80rem; padding-top:clamp(1.25rem,3vw,2.5rem); padding-bottom:3rem; }
+    #main-app-shell .tab-panel:not(.hidden) { animation:sg-page-in .24s ease both; }
+    @keyframes sg-page-in { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+    #main-app-shell :is(.coach-card,.rx-card,.profile-card,.progress-chart-card,.progress-stat-card) { border-radius:1.25rem; border-color:var(--sg-line); box-shadow:var(--sg-shadow); }
+    #main-app-shell :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) { min-height:2.8rem; border-radius:.75rem; }
+    /* The chatbot markup is injected from JavaScript, so Tailwind cannot discover its inset utilities. */
+    #sg-chatbot-fab { position:fixed; right:1.25rem; bottom:1.25rem; z-index:50; }
+    #sg-chatbot-drawer { position:fixed; right:1.25rem; bottom:5rem; z-index:50; width:min(25rem,calc(100vw - 2rem)); max-height:78vh; }
+    #diet-plan-page .diet-panel,#diet-plan-page .diet-stat { border-radius:1.15rem; }
+    #diet-plan-page .diet-panel { box-shadow:var(--sg-shadow); }
+    #diet-plan-page input,#diet-plan-page select { min-height:2.75rem; border-radius:.75rem; }
+    @media(max-width:700px) {
+      #main-app-shell > header > div:first-child { align-items:center; }
+      #main-app-shell > header > div:first-child > div:last-child { width:100%; justify-content:space-between; }
+      #main-app-shell #app-taskbar { padding-left:1rem; padding-right:1rem; scroll-snap-type:x proximity; }
+      #app-taskbar > * { scroll-snap-align:start; }
+      #main-app-shell > main { padding-left:1rem; padding-right:1rem; }
+      #diet-plan-page header .max-w-7xl > div:last-child { width:100%; justify-content:flex-start; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
+  </style>
   <link rel="stylesheet" href="fitwithai.css">
 </head>
 <body class="bg-[#EAE4D4] text-[#091315] min-h-screen antialiased selection:bg-[#4A9DAE] selection:text-[#F6F2E8]">

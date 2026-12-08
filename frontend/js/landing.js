@@ -370,6 +370,11 @@ export function initLandingAndAuth(onEnterMainApp) {
   };
   window.signOutToLanding = () => {
     store.logout();
+    try {
+      sessionStorage.removeItem('smart_gym_active_tab_v1');
+    } catch {
+      // Session storage may be unavailable in restricted browser contexts.
+    }
     showView('landing');
   };
 
@@ -378,10 +383,21 @@ export function initLandingAndAuth(onEnterMainApp) {
   const requestedMode = urlParams.get('mode');
 
   if (requestedMode === 'register' || requestedMode === 'login') {
-    if (store.state.isAuthenticated) {
-      store.logout();
-    }
     window.openAuthGateway(requestedMode);
+  } else if (store.state.isAuthenticated) {
+    showView('app');
+    const allowedTabs = new Set([
+      'today', 'fitwithai', 'coach', 'prescription',
+      'plan', 'library', 'progress', 'profile'
+    ]);
+    let activeTab = 'today';
+    try {
+      const savedTab = sessionStorage.getItem('smart_gym_active_tab_v1');
+      if (allowedTabs.has(savedTab)) activeTab = savedTab;
+    } catch {
+      // The app still opens on Today when session storage is unavailable.
+    }
+    window.switchTab?.(activeTab);
   } else {
     showView('landing');
     window.setTimeout(clearAuthForms, 250);

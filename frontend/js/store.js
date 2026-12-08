@@ -283,11 +283,31 @@ class Store {
   }
 
   async deleteAccount() {
-    await this.api('/me', { method: 'DELETE' });
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(FITAI_KEY);
+    if (this.state.token && this.state.authProvider === 'server') {
+      const response = await fetch(`${API_BASE}/me`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${this.state.token}` }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'The server could not delete this account. Please try again.');
+      }
+    }
+
+    // Local accounts and all account-scoped app data live in this browser.
+    // Clear by app prefix so newly added Smart Gym data is included as well.
+    for (let index = localStorage.length - 1; index >= 0; index -= 1) {
+      const key = localStorage.key(index);
+      if (key?.startsWith('smart_gym_')) localStorage.removeItem(key);
+    }
+    localStorage.removeItem('token');
+    localStorage.removeItem('sg_token');
+    try {
+      sessionStorage.removeItem('smart_gym_active_tab_v1');
+    } catch {
+      // Session storage may be unavailable in restricted browser contexts.
+    }
     this.state = structuredClone(defaultState);
-    this.save();
   }
 }
 
