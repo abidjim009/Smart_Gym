@@ -4310,6 +4310,13 @@
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
   </style>
   <link rel="stylesheet" href="fitwithai.css">
+  <style id="member-portal-redesign">
+    #main-app-shell .member-page{--member-ink:#091315;--member-teal:#4A9DAE;--member-ivory:#F6F2E8;--member-line:#D5CDB6;--member-muted:#4F5C5E;color:var(--member-ink)}
+    #main-app-shell .member-hero{display:flex;align-items:end;justify-content:space-between;gap:1.5rem;padding:clamp(1.5rem,4vw,3rem);border-radius:2rem;background:#091315;color:#F6F2E8;overflow:hidden;position:relative;min-height:230px;margin-bottom:1.25rem}
+    #main-app-shell .member-hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid rgba(74,157,174,.45);border-radius:50%;right:7%;top:-210px;box-shadow:0 0 0 38px rgba(74,157,174,.08),0 0 0 78px rgba(74,157,174,.05)}
+    #main-app-shell .member-hero>div:first-child{max-width:620px;position:relative;z-index:1}.member-eyebrow,.member-kicker{font-size:.66rem;letter-spacing:.14em;font-weight:800;color:#4A9DAE}.member-hero h1{font-size:clamp(2rem,4.8vw,4rem);line-height:.98;margin:.55rem 0 1rem;max-width:570px}.member-hero p:last-child{color:#bdd0d1;max-width:560px;line-height:1.65;margin:0}.member-hero-mark{position:relative;z-index:1;text-align:right;color:#75bfd0}.member-hero-mark span{display:block}.member-hero-mark span:first-child{font-size:3.4rem;line-height:1;font-weight:800}.member-hero-mark span:last-child{font-size:.63rem;letter-spacing:.16em;font-weight:800}
+    #main-app-shell .member-stats{margin-bottom:1.25rem}.member-stat{padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:1.35rem;background:#F6F2E8;box-shadow:var(--shadow-card)}.member-stat span,.member-stat small{display:block;color:var(--member-muted);font-size:.68rem}.member-stat span{text-transform:uppercase;letter-spacing:.1em;font-weight:800}.member-stat strong{display:block;font-size:1.45rem;margin:.45rem 0 .22rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.member-card{padding:1.25rem;border:1px solid var(--line);border-radius:1.55rem;background:#F6F2E8;box-shadow:var(--shadow-card)}.member-card-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;margin-bottom:1rem}.member-card h2{font-size:1.25rem;margin:.22rem 0}.member-card-heading p:last-child{font-size:.76rem;color:var(--member-muted);margin:0;line-height:1.5}.member-mark{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:.75rem;background:#E4EFF1;color:#2A6B7A;font-size:.65rem;font-weight:800}.member-table-wrap{overflow:auto}.member-table{width:100%;border-collapse:collapse;min-width:480px}.member-table th,.member-table td{padding:.72rem .5rem;border-bottom:1px solid var(--line);text-align:left;font-size:.76rem;vertical-align:top}.member-table th{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--member-muted)}.member-pill{display:inline-flex;padding:.28rem .55rem;border-radius:999px;background:#E4EFF1;color:#2A6B7A;font-size:.64rem;font-weight:800}.member-pill.warn{background:#fff0e7;color:#a95c34}.member-pill.good{background:#e6f2e9;color:#26704e}.member-empty{padding:1.1rem;border-radius:1rem;background:#EAE4D4;color:var(--member-muted);font-size:.78rem}.member-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.member-form-grid input,.member-form-grid select,.member-form-grid textarea,.member-extension-form select,.member-extension-form textarea{width:100%;padding:.72rem .8rem;border:1px solid var(--line);border-radius:.8rem;background:#EAE4D4;color:var(--member-ink);font:inherit;font-size:.78rem}.member-form-grid textarea,.member-extension-form textarea{grid-column:1/-1;min-height:88px;resize:vertical}.member-button{border:0;border-radius:.8rem;padding:.72rem .9rem;font:inherit;font-size:.75rem;font-weight:800;cursor:pointer}.member-button-primary{background:var(--member-teal);color:#fff}.member-button-secondary{background:#E4EFF1;color:#2A6B7A;border:1px solid #B7D8DF}.member-list{display:grid;gap:.55rem}.member-list-item{display:flex;justify-content:space-between;gap:.9rem;padding:.75rem;border-radius:.85rem;background:#EAE4D4;font-size:.76rem}.member-list-item strong{display:block}.member-list-item small{display:block;color:var(--member-muted);margin-top:.2rem;line-height:1.45}.member-extension-form{display:grid;gap:.65rem}.member-motion-item{animation:memberRise .6s ease both}@keyframes memberRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@media(max-width:640px){#main-app-shell .member-hero{align-items:flex-start;flex-direction:column;min-height:0}.member-hero-mark{text-align:left}.member-form-grid{grid-template-columns:1fr}.member-form-grid textarea{grid-column:auto}.member-stat strong{font-size:1.15rem}}
+  </style>
 </head>
 <body class="bg-[#EAE4D4] text-[#091315] min-h-screen antialiased selection:bg-[#4A9DAE] selection:text-[#F6F2E8]">
 
@@ -4335,6 +4342,7 @@
           <a href="#section-about" class="hover:text-[#091315] transition">About</a>
           <a href="#section-strength" class="hover:text-[#091315] transition">Strength</a>
           <a href="#section-modules" class="hover:text-[#091315] transition">Features</a>
+          <a href="#section-gym" class="hover:text-[#091315] transition">For Gyms</a>
           <a href="#section-ml" class="hover:text-[#091315] transition">ML &amp; Privacy</a>
           <a href="#section-manual" class="hover:text-[#091315] transition">User Manual</a>
         </nav>
@@ -4417,6 +4425,9 @@
             </button>
             <a href="#section-manual" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
               User Manual
+            </a>
+            <a href="#section-gym" class="btn-outline-light px-7 py-4 text-sm sm:text-base font-bold">
+              For Gym Teams
             </a>
           </div>
           <div id="sg-chatbot-inline-host" class="hidden mt-4 w-full max-w-xl" role="region" aria-label="Smart Gym AI Coach"></div>
@@ -4737,7 +4748,49 @@
         </div>
       </section>
 
-      <!-- SECTION 6: ML INTEGRATION & PRIVACY -->
+      <!-- SECTION 6: GYM MANAGEMENT -->
+      <section id="section-gym" class="scroll-mt-24 border-t border-[#D5CDB6] bg-[#091315] py-16">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-5">
+            <div class="max-w-3xl space-y-3">
+              <span class="font-display text-sm font-bold uppercase tracking-widest text-[#4A9DAE]">For Gym Teams</span>
+              <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase text-[#F6F2E8] leading-tight">Run the floor. Keep the athlete experience personal.</h2>
+              <p class="text-sm sm:text-base text-[#D5E3E1] leading-relaxed">Switch on Gym Management Mode when your studio is ready. Admins and trainers get a focused portal for members, attendance, billing, assignments, equipment, and class schedules while the athlete workspace stays familiar.</p>
+            </div>
+            <a href="./gym-auth.html" class="btn-red-solid px-6 py-3 text-xs font-bold">Gym Portal <span class="auth-arrow">→</span></a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <article class="lp-card p-6 space-y-3 bg-[#102326] border border-[#284348]">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">OVERVIEW</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#F6F2E8]">One clear operating view</h3>
+              <p class="text-xs text-[#D5E3E1] leading-relaxed">See active members, daily check-ins, trainer coverage, and memberships that need attention.</p>
+            </article>
+            <article class="lp-card p-6 space-y-3 bg-[#102326] border border-[#284348]">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">MEMBERS &amp; TRAINERS</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#F6F2E8]">Connect coaching to progress</h3>
+              <p class="text-xs text-[#D5E3E1] leading-relaxed">Create member accounts, assign trainers, and let coaches review assigned athletes’ workout and form history.</p>
+            </article>
+            <article class="lp-card p-6 space-y-3 bg-[#102326] border border-[#284348]">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">ATTENDANCE &amp; BILLING</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#F6F2E8]">Keep the daily rhythm visible</h3>
+              <p class="text-xs text-[#D5E3E1] leading-relaxed">Record check-ins and check-outs, activate membership plans, and keep payment records beside member status.</p>
+            </article>
+            <article class="lp-card p-6 space-y-3 bg-[#102326] border border-[#284348]">
+              <span class="font-display text-xs font-bold tracking-widest text-[#4A9DAE]">FACILITY</span>
+              <h3 class="font-display text-lg font-bold uppercase text-[#F6F2E8]">Know what keeps moving</h3>
+              <p class="text-xs text-[#D5E3E1] leading-relaxed">Track equipment, maintenance, and upcoming classes from a dedicated management portal.</p>
+            </article>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 p-5 bg-[#102326] border border-[#284348]">
+            <div><p class="font-display text-xs font-bold uppercase tracking-widest text-[#4A9DAE]">Safe rollout</p><p class="text-sm text-[#D5E3E1] mt-1">Gym mode is feature-flagged, role-protected, and isolated from the existing athlete API.</p></div>
+            <span class="text-xs font-bold uppercase tracking-wider px-3 py-2 bg-[#E4EFF1] text-[#2A6B7A]">GYM_MODE=true</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: ML INTEGRATION & PRIVACY -->
       <section id="section-ml" class="scroll-mt-24 border-t border-[#D5CDB6] bg-[#F6F2E8] py-16">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
           <div class="max-w-3xl space-y-3">
@@ -5012,6 +5065,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
         <button type="button" data-tab="plan" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Monthly Plan</button>
         <button type="button" data-tab="library" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Library</button>
         <button type="button" data-tab="progress" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Progress</button>
+        <button type="button" data-tab="membership" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Gym Membership</button>
         <button type="button" data-tab="profile" class="min-h-[38px] px-4 py-1.5 rounded-xl text-[#2B3A3D] hover:bg-[#EAE4D4] whitespace-nowrap">Athlete &amp; Safety</button>
         <a href="./nutrition.html" class="font-display uppercase tracking-wider min-h-[38px] px-4 py-1.5 rounded-xl bg-[#4A9DAE] hover:bg-[#3B8595] text-[#F6F2E8] whitespace-nowrap inline-flex items-center shadow-sm font-semibold">Diet Planner</a>
       </nav>
@@ -5313,6 +5367,23 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
         </div>
       </section>
 
+      <section id="tab-membership" class="tab-panel hidden member-page">
+        <div class="member-hero member-motion-item"><div><p class="member-eyebrow">MEMBER SELF SERVICE</p><h1>Stay on top of your gym life.</h1><p>See your membership, monthly fees, attendance and issue reports in one calm, transparent workspace.</p></div><div class="member-hero-mark" aria-hidden="true"><span>01</span><span>MEMBER</span></div></div>
+        <div class="member-stats grid sm:grid-cols-4 gap-3 mb-5"><div class="member-stat"><span>Membership</span><strong id="member-plan-name">—</strong><small id="member-plan-status">Loading plan</small></div><div class="member-stat"><span>Next due</span><strong id="member-next-due">—</strong><small id="member-next-due-status">Your monthly ledger</small></div><div class="member-stat"><span>Outstanding</span><strong id="member-outstanding">—</strong><small>Keep your account current</small></div><div class="member-stat"><span>Check-ins</span><strong id="member-checkins">—</strong><small>This month at Smart Gym</small></div></div>
+        <div class="member-layout grid lg:grid-cols-[1.05fr_.95fr] gap-4">
+          <div class="space-y-4">
+            <section class="member-card member-motion-item"><div class="member-card-heading"><div><p class="member-kicker">MY FEES</p><h2>Monthly ledger</h2><p>Every due stays visible, even when a month is missed.</p></div><span class="member-mark">02</span></div><div id="member-fees-table" class="member-table-wrap"></div></section>
+            <section class="member-card member-motion-item"><div class="member-card-heading"><div><p class="member-kicker">MY REPORTS</p><h2>Issue reporting</h2><p>Tell the gym team what needs attention and follow the full history.</p></div><span class="member-mark">03</span></div><form id="member-issue-form" class="member-form-grid"><input name="category" required placeholder="Category e.g. Equipment"><input name="location" required placeholder="Location e.g. Weight room"><select name="priority" title="Issue priority"><option value="normal">Normal priority</option><option value="low">Low priority</option><option value="high">High priority</option><option value="urgent">Urgent</option></select><input name="title" required placeholder="Short issue title"><textarea name="description" required minlength="10" placeholder="Describe what happened and what the team should know"></textarea><button class="member-button member-button-primary" type="submit">Submit issue report →</button></form><div id="member-issues-list" class="member-list"></div></section>
+          </div>
+          <div class="space-y-4">
+            <section class="member-card member-motion-item"><div class="member-card-heading"><div><p class="member-kicker">YOUR COACH</p><h2 id="member-trainer-name">Trainer assignment</h2><p id="member-trainer-copy">An assigned trainer will appear here.</p></div><span class="member-mark">04</span></div></section>
+            <section class="member-card member-motion-item"><div class="member-card-heading"><div><p class="member-kicker">ATTENDANCE</p><h2>My check-ins</h2><p>Your latest visits to the gym floor.</p></div><span class="member-mark">05</span></div><div id="member-attendance-list" class="member-list"></div></section>
+            <section class="member-card member-motion-item"><div class="member-card-heading"><div><p class="member-kicker">PAYMENT SUPPORT</p><h2>Request an extension</h2><p>Explain a missed deadline and send it to the Gym Admin for review.</p></div><span class="member-mark">06</span></div><form id="member-extension-form" class="member-extension-form"><select id="member-extension-due" name="dueId" title="Choose fee due"><option value="">Select an unpaid due</option></select><textarea name="reason" minlength="10" required placeholder="Why do you need a short extension?"></textarea><button class="member-button member-button-secondary" type="submit">Request 5-day extension</button></form></section>
+            <section class="member-card member-motion-item"><div class="member-card-heading"><div><p class="member-kicker">NOTIFICATIONS</p><h2>Gym updates</h2><p>Submission, assignment and fee notices stay connected to your account.</p></div><span class="member-mark">07</span></div><div id="member-notifications-list" class="member-list"></div></section>
+          </div>
+        </div>
+      </section>
+
       <section id="tab-profile" class="tab-panel hidden space-y-5 profile-page">
         <div class="profile-hero profile-motion-item">
           <div class="profile-hero-glow" aria-hidden="true"></div>
@@ -5532,6 +5603,7 @@ py -m uvicorn ml_service.api:app --host 127.0.0.1 --port 8000</code></pre>
     <script type="module">
       import * as appModule from './js/app.js?v=25';
       import './js/fatigue.js';
+      import './js/member-portal.js?v=1';
       window.openAuthGateway = appModule.openAuthGateway;
       window.openLandingPage = appModule.openLandingPage;
       window.signOutToLanding = appModule.signOutToLanding;

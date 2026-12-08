@@ -44,6 +44,7 @@ DB_USER=root
 DB_PASSWORD=
 DB_NAME=smart_gym
 GYM_MODE=false
+GYM_REGISTRATION_CODE=replace_with_a_private_gym_invite_code
 ANTHROPIC_API_KEY=
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-3.5-flash-lite

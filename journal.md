@@ -3,6 +3,10 @@ Personal Work Journal
 
 2026-12-08
 -----------
+12:05:00 - Added feature-flagged gym management mode with additive database migration,
+           role-protected management API, and a separate admin/trainer portal.
+12:20:00 - Added separate gym staff login/registration with invite-code protection and
+           direct redirect into the gym portal dashboard.
 10:03:17 - Fixed session refresh, rep tracking, account deletion, and
            landing-page account state handling.
 10:19:03 - Improved adaptive rep counting in the AI coach.

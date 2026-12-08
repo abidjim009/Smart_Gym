@@ -30,10 +30,69 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 - Consent-gated prescription and physio-note analysis with rule-based exercise-library matching; TXT files and text-based PDFs are read automatically in the browser, while scanned PDFs and images require pasted text
 - Local guest/offline mode using browser `localStorage`
 - Progress, reminder, consent, data export, and account deletion controls
+- Athlete profile photo upload and display across the profile and app header
 - PWA manifest and service worker support
+
+## Gym Management Mode
+
+Smart Gym can run in individual-athlete mode or gym-management mode using the existing
+`GYM_MODE` feature flag:
+
+```env
+GYM_MODE=false   # individual athlete mode (default)
+GYM_MODE=true    # enables the staff management portal and /api/gym endpoints
+GYM_REGISTRATION_CODE=replace_with_a_private_gym_invite_code
+```
+
+Gym management is additive. Existing athlete endpoints such as `/api/auth`, `/api/me`, and
+`/api/workouts` remain in place. The management API uses the isolated `/api/gym/...` namespace,
+and the startup migration in [`backend/database/migrations/add_gym_management.sql`](backend/database/migrations/add_gym_management.sql)
+adds the role, membership, payment, attendance, trainer, equipment, maintenance, and class
+schedule tables without removing existing data.
+
+To promote a test account after enabling gym mode:
+
+```sql
+UPDATE smart_gym.users SET role = 'admin' WHERE email = 'admin@example.com';
+-- Use role = 'trainer' for trainer access.
+```
+
+Gym staff use the separate staff access page at `http://localhost:4000/gym-auth.html`. After
+staff sign-in or invite-code registration, admins and trainers land directly on the gym portal at
+`http://localhost:4000/admin.html`. Admins can manage roles, members,
+plans, payments, attendance, trainer assignments, equipment, maintenance, and classes. Trainers
+can view the portal, attendance, assignments, and the workout/form history of assigned members.
+All management mutations are written to the existing `audit` table.
+
+The migration creates three local demo profiles for portal review:
+
+| Role | Login | Password | Access |
+| --- | --- | --- | --- |
+| Admin | `admin@smartgym.local` | `SmartGymAdmin123!` | Full gym portal control |
+| Trainer | `trainer@smartgym.local` | `SmartGymTrainer123!` | Assigned-member coaching and operations |
+| User/member | `user@smartgym.local` | `SmartGymUser123!` | Existing athlete application |
+
+Use the **Admin demo login** or **Trainer demo login** buttons on `frontend/gym-auth.html` to
+open the portal. The user/member account is intentionally excluded from staff login and stays in
+the athlete experience. The older `demo-admin@smartgym.local` account is retained for migration
+compatibility. Change or remove all demo accounts before deploying outside local development.
+
+New trainer registrations and gym-created member accounts start as `pending`. An admin must open
+the Members tab and change their Access status to `approved` before they can sign in. Admin accounts
+always require their own password and are the only role allowed to approve or revoke access and
+change roles.
+
+The Gym Portal now includes the SRS operations areas: overview metrics, issue reports with priority
+and status workflow, member and staff role management, admin approval, monthly fee dues and fee
+adjustments, extension-request review, attendance, trainer assignments, equipment maintenance, and
+class scheduling. The SRS-backed tables are added by the same additive migration in
+[`backend/database/migrations/add_gym_management.sql`](backend/database/migrations/add_gym_management.sql).
 
 ## Recent Updates
 
+- **December 8, 2026:** Fixed session refresh and rep tracking, improved adaptive rep counting, added athlete profile photos, and expanded coach option handling and interactions
+- **December 7, 2026:** Added authentication security tests and QA documentation, improved login lockout behavior, added GitHub Pages local-account registration/sign-in fallback, and published the user manual
+- **December 5, 2026:** Fixed startup navigation, expanded Diet Planner information, and added AI coach updates
 - Added unique usernames at registration and username-or-email login; existing databases have a one-time migration
 - Refreshed the landing and authentication experience with staggered landing animations, animated auth panels, the system logo, responsive layouts, and reduced-motion support
 - Redesigned Progress with saved-data weekly workout and form-score charts, activity summaries, and recent workout history; charts show clear empty states, and Diet Planner now follows Athlete & Safety in the app navigation
@@ -49,6 +108,14 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 - Updated GitHub Pages deployment to publish the static frontend from `frontend/`
 - Added deterministic local fallbacks when the FastAPI ML service or some backend services are unavailable
 
+## Documentation
+
+- [User Manual](docs/USER_MANUAL.md) — sign-in, onboarding, workouts, Form Coach, nutrition, progress, and privacy workflows
+- [Setup Guide](docs/SETUP.md) — local installation and environment configuration
+- [Testing and QA](docs/TESTING.md) — smoke tests, security checks, and release criteria
+- [Security Notes](docs/SECURITY.md) — authentication, uploads, privacy, and deployment considerations
+- [Architecture](docs/ARCHITECTURE.md) — frontend, backend, database, and ML service structure
+
 ## Tech Stack
 
 | Area | Technology |
@@ -62,6 +129,7 @@ The project includes a browser-based frontend, an Express API, and a MySQL/Maria
 | Validation and security | Zod, Helmet, CORS, Express Rate Limit |
 | Scheduling and uploads | `node-cron`, Multer |
 | Optional text assistance | Anthropic Claude SDK |
+| Gym management | Role-protected `/api/gym` routes and `frontend/admin.html` portal |
 
 Tailwind CSS is compiled locally for production; the frontend does not load Tailwind from its CDN.
 After changing Tailwind classes, rebuild the stylesheet from the repository root with:
@@ -218,7 +286,7 @@ DB_NAME=smart_gym
 GYM_MODE=false
 ANTHROPIC_API_KEY=
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ML_SERVICE_URL=http://127.0.0.1:8000
 ```
 

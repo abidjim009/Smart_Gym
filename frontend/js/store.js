@@ -20,6 +20,7 @@ const defaultState = {
     id: null,
     email: 'athlete@smartgym.local',
     username: null,
+    role: 'member',
     displayName: 'Athlete',
     units: 'kg',
     language: 'en',

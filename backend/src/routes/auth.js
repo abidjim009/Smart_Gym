@@ -101,8 +101,8 @@ router.post('/register', async (req, res) => {
       }
 
       const [result] = await connection.query(
-        `INSERT INTO users (email, username, password_hash, display_name, birth_year, units, time_zone, locale, verify_token)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO users (email, username, password_hash, display_name, birth_year, units, time_zone, locale, verify_token, gym_access_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
         [email, username, hash, displayName, resolvedBirthYear, units, timeZone, locale, verifyToken]
       );
       userId = result.insertId;
@@ -114,7 +114,7 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({
       token,
-      user: { id: userId, email, username, displayName, units, timeZone, locale, birthYear: resolvedBirthYear, age: currentYear - resolvedBirthYear },
+      user: { id: userId, email, username, displayName, role: 'member', units, timeZone, locale, birthYear: resolvedBirthYear, age: currentYear - resolvedBirthYear },
       profile: { onboarded: true, gender, heightCm, weightKg, goal, equipment, experience: 'new', daysPerWeek: 4, minutesPerSession: 30 }
     });
   } catch (err) {
@@ -159,6 +159,10 @@ router.post('/login', async (req, res) => {
     }
     if (!user) return res.status(401).json({ error: 'Invalid username/email or password.' });
 
+    if (user.role === 'member' && user.gym_access_status === 'pending') {
+      return res.status(403).json({ error: 'Your account is waiting for gym admin authorization.' });
+    }
+
     if (user.locked_until && new Date(user.locked_until) > new Date()) {
       const retryAfter = Math.max(1, Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 1000));
       return res.status(423)
@@ -195,7 +199,7 @@ router.post('/login', async (req, res) => {
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: '14d' });
     res.json({
       token,
-      user: { id: user.id, email: user.email, username: user.username, displayName: user.display_name, units: user.units, timeZone: user.time_zone, locale: user.locale, birthYear: user.birth_year, age: currentYear - user.birth_year },
+      user: { id: user.id, email: user.email, username: user.username, displayName: user.display_name, role: user.role, units: user.units, timeZone: user.time_zone, locale: user.locale, birthYear: user.birth_year, age: currentYear - user.birth_year },
       profile: profile || null
     });
   } catch (err) {

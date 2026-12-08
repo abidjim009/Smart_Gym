@@ -1,4 +1,7 @@
 import { pool } from './db.js';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 async function columnExists(tableName, columnName) {
   const [rows] = await pool.query(
@@ -49,6 +52,22 @@ async function ensureUsernameMigration() {
   }
 }
 
+async function applyGymManagementMigration() {
+  const migrationPath = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../database/migrations/add_gym_management.sql'
+  );
+  const sql = fs.readFileSync(migrationPath, 'utf8');
+  const statements = sql
+    .split(/;\s*(?:\r?\n|$)/)
+    .map((statement) => statement.trim())
+    .filter(Boolean);
+
+  for (const statement of statements) {
+    await pool.query(statement);
+  }
+}
+
 export async function runMigrations() {
   await ensureUsernameMigration();
   await pool.query(
@@ -72,4 +91,5 @@ export async function runMigrations() {
       CONSTRAINT fk_chat_history_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB`
   );
+  await applyGymManagementMigration();
 }

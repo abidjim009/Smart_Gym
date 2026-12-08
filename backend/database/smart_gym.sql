@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   locale VARCHAR(16) NOT NULL DEFAULT 'en',
   time_zone VARCHAR(100) NOT NULL DEFAULT 'UTC',
   role VARCHAR(20) NOT NULL DEFAULT 'member',
+  gym_access_status VARCHAR(20) NOT NULL DEFAULT 'approved',
   email_verified TINYINT(1) NOT NULL DEFAULT 0,
   verify_token VARCHAR(64) NULL,
   reset_token VARCHAR(64) NULL,

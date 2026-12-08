@@ -15,6 +15,8 @@ import planRoutes from './routes/plans.js';
 import liveRoutes from './routes/live.js';
 import prescriptionRoutes from './routes/prescriptions.js';
 import adminRoutes from './routes/admin.js';
+import gymRoutes from './routes/gym.js';
+import gymAuthRoutes from './routes/gymAuth.js';
 import fitwithaiRoutes from './routes/fitwithai.js';
 import nutritionRoutes from './routes/nutrition.js';
 import mlRoutes from './routes/ml.js';
@@ -49,6 +51,8 @@ app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/fitwithai', fitwithaiRoutes);
 app.use('/api/nutrition', nutritionRoutes);
 app.use('/api', mlRoutes);
+app.use('/api/gym/auth', gymAuthRoutes);
+app.use('/api/gym', gymRoutes);
 app.use('/api', adminRoutes);
 
 app.get('/api/screening', requireAuth, async (req, res) => {
@@ -60,11 +64,6 @@ app.post('/api/screening', requireAuth, async (req, res) => {
   const { answers, riskFlagged, version = 'parq-v1' } = req.body;
   await pool.query('INSERT INTO health_screenings (user_id, screening_version, answers, risk_flagged) VALUES (?, ?, ?, ?)', [req.user.id, version, JSON.stringify(answers || {}), riskFlagged ? 1 : 0]);
   res.status(201).json({ ok: true });
-});
-
-app.use('/api/gym', (_req, res) => {
-  if (process.env.GYM_MODE !== 'true') return res.status(404).json({ error: 'Gym mode is switched off in Individual Edition.' });
-  res.status(404).json({ error: 'Gym mode route not configured.' });
 });
 
 app.use(express.static(path.join(__dirname, '../../frontend')));

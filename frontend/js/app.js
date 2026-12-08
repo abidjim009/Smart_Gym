@@ -2691,6 +2691,7 @@ function renderAll() {
   if ($('header-sync-badge')) {
     $('header-sync-badge').textContent = isSynced ? 'Synced' : isLocalAccount ? 'Local' : 'Guest';
   }
+  renderGymPortalLink();
 
   renderToday();
   renderFitWithAI();
@@ -2699,6 +2700,26 @@ function renderAll() {
   renderProgress();
   renderPrescriptionHistory();
   renderProfile();
+}
+
+function renderGymPortalLink() {
+  const authButton = $('btn-header-auth');
+  const headerActions = authButton?.parentElement;
+  if (!headerActions) return;
+  let link = $('btn-gym-portal');
+  const isStaff = ['admin', 'trainer'].includes(store.state.user?.role);
+  if (!isStaff) {
+    link?.remove();
+    return;
+  }
+  if (!link) {
+    link = document.createElement('a');
+    link.id = 'btn-gym-portal';
+    link.href = store.state.user?.role === 'trainer' ? './trainer.html' : './admin.html';
+    link.textContent = 'Gym Portal';
+    link.className = 'font-display uppercase tracking-wider min-h-[38px] px-3.5 py-2 rounded-xl border border-[#B7D8DF] bg-[#E4EFF1] text-[#2A6B7A] font-bold text-xs inline-flex items-center';
+    headerActions.insertBefore(link, authButton);
+  }
 }
 
 function bindModalCloseButtons() {

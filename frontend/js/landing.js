@@ -510,6 +510,10 @@ export function initLandingAndAuth(onEnterMainApp) {
 
     try {
       await store.loginOrRegister('login', { identifier, password });
+      if (['admin', 'trainer'].includes(store.state.user?.role)) {
+        window.location.href = store.state.user.role === 'trainer' ? './trainer.html' : './admin.html';
+        return;
+      }
       showView('app');
       onEnterMainApp();
     } catch (caught) {
